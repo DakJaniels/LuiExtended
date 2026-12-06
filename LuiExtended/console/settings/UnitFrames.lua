@@ -1466,6 +1466,25 @@ function UnitFrames.CreateConsoleSettings()
 
         settings[#settings + 1] =
         {
+            type = LHAS.ST_CHECKBOX,
+            label = GetString(LUIE_STRING_LAM_UF_CFRAMESPT_VETERANCYBAR),
+            tooltip = GetString(LUIE_STRING_LAM_UF_CFRAMESPT_VETERANCYBAR_TP),
+            getFunction = function ()
+                return Settings.PlayerEnableAltbarVeterancy
+            end,
+            setFunction = function (value)
+                Settings.PlayerEnableAltbarVeterancy = value
+                UnitFrames.CustomFramesSetupAlternative()
+                UnitFrames.CustomFramesApplyLayoutPlayerFrame(false)
+            end,
+            disable = function ()
+                return not (LUIE.SV.UnitFrames_Enabled and Settings.CustomFramesPlayer)
+            end,
+            default = Defaults.PlayerEnableAltbarVeterancy,
+        }
+
+        settings[#settings + 1] =
+        {
             type = LHAS.ST_SLIDER,
             label = GetString(LUIE_STRING_LAM_UF_LOWRESOURCE_HEALTH),
             tooltip = GetString(LUIE_STRING_LAM_UF_LOWRESOURCE_HEALTH_TP),

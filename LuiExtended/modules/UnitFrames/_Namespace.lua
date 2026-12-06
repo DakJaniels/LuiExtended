@@ -291,6 +291,7 @@ UnitFrames.Defaults =
     PlayerEnableYourname = true,
     PlayerEnableAltbarMSW = true,
     PlayerEnableAltbarXP = true,
+    PlayerEnableAltbarVeterancy = false,
     PlayerChampionColour = true,
     PlayerEnableArmor = true,
     PlayerEnablePower = false,
