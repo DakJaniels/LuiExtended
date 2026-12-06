@@ -15,6 +15,7 @@ local eventManager = GetEventManager()
 
 local XP_BAR_COLORS = ZO_XP_BAR_GRADIENT_COLORS[2]
 local CP_BAR_COLORS = ZO_CP_BAR_GRADIENT_COLORS
+local VETERANCY_BAR_COLORS = ZO_SKILL_XP_BAR_GRADIENT_COLORS[2]
 
 local g_PendingUpdateChampionXP = { flag = false, delay = 5000, name = moduleName .. "PendingChampionXP" }
 
@@ -124,6 +125,28 @@ function UnitFrames.AltBar_OnMouseEnterSiege(control)
     eventManager:AddFilterForEvent(TOOLTIP_POWER_NAMESPACE_SIEGE, EVENT_POWER_UPDATE, REGISTER_FILTER_POWER_TYPE, COMBAT_MECHANIC_FLAGS_HEALTH, REGISTER_FILTER_UNIT_TAG, "controlledsiege")
 end
 
+function UnitFrames.AltBar_OnMouseEnterVeterancy(control)
+    ZO_VETERANCY_MANAGER:RefreshRankData()
+    if not ZO_VETERANCY_MANAGER:GetCurrentRankData() then
+        return
+    end
+
+    InitializeTooltip(InformationTooltip, control, BOTTOM, 0, -10)
+    local bodyFont = LUIE.Font.GetTooltipBodyFont()
+    if ZO_VETERANCY_MANAGER:IsOnMaxRank() then
+        InformationTooltip:AddLine(zo_strformat(SI_VETERANCY_ACTIVE_MAX_RANK_TOOLTIP,
+            ZO_VETERANCY_MANAGER:GetCurrentRank(),
+            ZO_CommaDelimitNumber(ZO_VETERANCY_MANAGER:GetCurrentTierProgress()),
+            ZO_CommaDelimitNumber(ZO_VETERANCY_MANAGER:GetCurrentTierTotal())), bodyFont)
+    else
+        InformationTooltip:AddLine(zo_strformat(SI_VETERANCY_ACTIVE_TOOLTIP,
+            ZO_VETERANCY_MANAGER:GetCurrentRank(),
+            ZO_VETERANCY_MANAGER:GetCurrentRankRawName(),
+            ZO_CommaDelimitNumber(ZO_VETERANCY_MANAGER:GetCurrentTierProgress()),
+            ZO_CommaDelimitNumber(ZO_VETERANCY_MANAGER:GetCurrentTierTotal())), bodyFont)
+    end
+end
+
 function UnitFrames.AltBar_OnMouseExit(control)
     ClearTooltip(InformationTooltip)
     eventManager:UnregisterForEvent(TOOLTIP_POWER_NAMESPACE_WEREWOLF, EVENT_POWER_UPDATE)
@@ -137,9 +160,39 @@ local function CustomFramesClearAltBarReferences(player)
     player[COMBAT_MECHANIC_FLAGS_MOUNT_STAMINA] = nil
     player.ChampionXP = nil
     player.Experience = nil
+    player.VeterancyXP = nil
     UnitFrames.ClearPowerUpdateSnapshot("player", COMBAT_MECHANIC_FLAGS_WEREWOLF)
     UnitFrames.ClearPowerUpdateSnapshot("player", COMBAT_MECHANIC_FLAGS_MOUNT_STAMINA)
     UnitFrames.ClearPowerUpdateSnapshot("controlledsiege", COMBAT_MECHANIC_FLAGS_HEALTH)
+end
+
+--- Season + progression zone + SV + initialized rank data (mirrors LFG VeterancyRank gate).
+--- @return boolean
+local function CustomFramesCanShowVeterancyAltBar()
+    if not UnitFrames.SV.PlayerEnableAltbarVeterancy then
+        return false
+    end
+    if not IsVeterancySeasonActive() or not IsInVeterancyProgressionZone() then
+        return false
+    end
+    ZO_VETERANCY_MANAGER:RefreshRankData()
+    return ZO_VETERANCY_MANAGER:GetCurrentRankData() ~= nil
+end
+
+--- LFG uses max base-rank icon/title while progress stays on the repeatable tier.
+--- @return ZO_VeterancyRankData|nil
+local function CustomFramesGetVeterancyAltBarDisplayRankData()
+    local veterancyRankData = ZO_VETERANCY_MANAGER:GetCurrentRankData()
+    if not veterancyRankData then
+        return nil
+    end
+    if veterancyRankData == ZO_VETERANCY_MANAGER:GetRepeatableRankData() then
+        local maxRankData = ZO_VETERANCY_MANAGER:GetRankDataByIndex(ZO_VETERANCY_MANAGER:GetNumRanks())
+        if maxRankData then
+            return maxRankData
+        end
+    end
+    return veterancyRankData
 end
 
 local function CustomFramesApplyAltBarPowerUpdate(unitTag, powerType)
@@ -177,7 +230,7 @@ local function CustomFramesPositionAltBar(player, alt, altW, padding, botInfoAnc
     alt.icon:SetAnchor(iconAnchorPoint, alt.backdrop, iconAnchorPoint == RIGHT and LEFT or RIGHT, iconXOffset or (iconAnchorPoint == RIGHT and -2 or 2), 0)
 end
 
--- Priority: Werewolf -> Siege -> Mount -> ChampionXP / Experience
+-- Priority: Werewolf -> Siege -> Mount -> VeterancyXP -> ChampionXP / Experience
 --- @param isWerewolf boolean|nil
 --- @param isSiege boolean|nil
 --- @param isMounted boolean|nil
@@ -250,6 +303,36 @@ function UnitFrames.CustomFramesSetupAlternative(isWerewolf, isSiege, isMounted)
 
         CustomFramesApplyAltBarPowerUpdate("player", COMBAT_MECHANIC_FLAGS_MOUNT_STAMINA)
         CustomFramesSetupAltBarInteraction(alt, UnitFrames.AltBar_OnMouseEnterMounted, false)
+    elseif CustomFramesCanShowVeterancyAltBar() then
+        mode = "veterancyXP"
+        positionMode = "recenter"
+
+        CustomFramesClearAltBarReferences(player)
+        player.VeterancyXP = alt
+
+        local progress = ZO_VETERANCY_MANAGER:GetCurrentTierProgress()
+        local total = ZO_VETERANCY_MANAGER:GetCurrentTierTotal()
+        local displayRankData = CustomFramesGetVeterancyAltBarDisplayRankData()
+        icon = displayRankData and displayRankData:GetIcon()
+        center =
+        {
+            0.1 * VETERANCY_BAR_COLORS.r,
+            0.1 * VETERANCY_BAR_COLORS.g,
+            0.1 * VETERANCY_BAR_COLORS.b,
+            0.9
+        }
+        color =
+        {
+            VETERANCY_BAR_COLORS.r,
+            VETERANCY_BAR_COLORS.g,
+            VETERANCY_BAR_COLORS.b,
+            0.9
+        }
+
+        player.VeterancyXP.bar:SetMinMax(0, total)
+        player.VeterancyXP.bar:SetValue(progress)
+
+        CustomFramesSetupAltBarInteraction(alt, UnitFrames.AltBar_OnMouseEnterVeterancy, false)
     elseif UnitFrames.SV.PlayerEnableAltbarXP and (player.isLevelCap or player.isChampion) then
         mode = "championXP"
         positionMode = "recenter"
@@ -422,6 +505,46 @@ function UnitFrames.UpdateChampionXP()
     g_PendingUpdateChampionXP.flag = false
 end
 
+function UnitFrames.UpdateVeterancyXP()
+    local player = UnitFrames.CustomFrames["player"]
+    if not player or not player.VeterancyXP then
+        return
+    end
+
+    ZO_VETERANCY_MANAGER:RefreshRankData()
+    if not ZO_VETERANCY_MANAGER:GetCurrentRankData() then
+        UnitFrames.CustomFramesSetupAlternative()
+        return
+    end
+
+    local progress = ZO_VETERANCY_MANAGER:GetCurrentTierProgress()
+    local total = ZO_VETERANCY_MANAGER:GetCurrentTierTotal()
+    local displayRankData = CustomFramesGetVeterancyAltBarDisplayRankData()
+    if not displayRankData then
+        UnitFrames.CustomFramesSetupAlternative()
+        return
+    end
+
+    player.VeterancyXP.bar:SetMinMax(0, total)
+    player.VeterancyXP.bar:SetValue(progress)
+    player.VeterancyXP.icon:SetTexture(displayRankData:GetIcon())
+end
+
+-- Runs on EVENT_REWARD_TRACK_PROGRESS_GAINED for REWARD_TRACK_TYPE_AVA_VETERANCY.
+function UnitFrames.OnVeterancyProgressGained(eventCode, rewardTrackType, trackId, previousTier, newTier, newProgress)
+    if rewardTrackType ~= REWARD_TRACK_TYPE_AVA_VETERANCY then
+        return
+    end
+    if not UnitFrames.CustomFrames["player"] then
+        return
+    end
+    if UnitFrames.CustomFrames["player"].VeterancyXP then
+        UnitFrames.UpdateVeterancyXP()
+    else
+        UnitFrames.CustomFramesSetupAlternative()
+    end
+end
+
 function UnitFrames.AlternativeBarApplyTextures(altFrame, texture, isRoundTexture)
     if not altFrame then return end
     UnitFrames.ApplyCustomFrameTextureToBackdrop(altFrame.backdrop, texture, isRoundTexture)
@@ -452,4 +575,5 @@ function UnitFrames.AlternativeBarRegisterEvents()
     eventManager:RegisterForEvent(moduleName, EVENT_MOUNTED_STATE_CHANGED, UnitFrames.OnMount)
     eventManager:RegisterForEvent(moduleName, EVENT_EXPERIENCE_UPDATE, UnitFrames.OnXPUpdate)
     eventManager:RegisterForEvent(moduleName, EVENT_CHAMPION_POINT_GAINED, UnitFrames.OnChampionPointGained)
+    eventManager:RegisterForEvent(moduleName, EVENT_REWARD_TRACK_PROGRESS_GAINED, UnitFrames.OnVeterancyProgressGained)
 end

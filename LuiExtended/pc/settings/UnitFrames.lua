@@ -1723,6 +1723,25 @@ function UnitFrames.CreateSettings()
                 end,
             },
             {
+                -- Display Veterancy Rank Points Bar
+                type = "checkbox",
+                name = GetString(LUIE_STRING_LAM_UF_CFRAMESPT_VETERANCYBAR),
+                tooltip = GetString(LUIE_STRING_LAM_UF_CFRAMESPT_VETERANCYBAR_TP),
+                getFunc = function ()
+                    return Settings.PlayerEnableAltbarVeterancy
+                end,
+                setFunc = function (value)
+                    Settings.PlayerEnableAltbarVeterancy = value
+                    UnitFrames.CustomFramesSetupAlternative()
+                    UnitFrames.CustomFramesApplyLayoutPlayerFrame(false)
+                end,
+                width = "full",
+                default = Defaults.PlayerEnableAltbarVeterancy,
+                disabled = function ()
+                    return not (LUIE.SV.UnitFrames_Enabled and Settings.CustomFramesPlayer)
+                end,
+            },
+            {
                 -- Custom Unit Frames Low Health Warning
                 type = "slider",
                 name = GetString(LUIE_STRING_LAM_UF_LOWRESOURCE_HEALTH),

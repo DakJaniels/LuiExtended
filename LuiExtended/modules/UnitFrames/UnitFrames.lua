@@ -1048,6 +1048,8 @@ function UnitFrames.RefreshVeterancyOverlandFrameStaticControls()
     end
     if UnitFrames.CustomFrames["player"] then
         UnitFrames.UpdateStaticControls(UnitFrames.CustomFrames["player"])
+        -- Season / progression-zone changes can swap Veterancy alt bar vs XP/CP.
+        UnitFrames.CustomFramesSetupAlternative()
     end
     for i = 1, 12 do
         local unitTag = "group" .. i
