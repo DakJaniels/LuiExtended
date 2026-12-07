@@ -20,34 +20,83 @@ local eventManager = GetEventManager()
 -- pChat.db fields stay live reads. Addon enablement is cached in LUIE.IsItEnabled.
 -- -----------------------------------------------------------------------------
 
+--- Session caches: addon enablement cannot change without ReloadUI.
+local cachedPChatAvailable = nil
+local cachedRChatAvailable = nil
+local cachedLibChatMessageAvailable = nil
+local cachedGamepadMiniChatTabsManagingFilters = nil
+--- CombatMetrics addon table. Disabled is sticky; enabled-but-nil retries until CMX publishes.
+--- chatLog fields are still read live from combatMetrics.db.
+local combatMetricsAddonTableResolved = false
+local combatMetricsAddonTable = nil
+
 local function IsPChatAvailable()
+    if cachedPChatAvailable ~= nil then
+        return cachedPChatAvailable
+    end
     if ZO_IsConsoleOrGameCoreUI() or not LUIE.IsItEnabled("pChat") then
+        cachedPChatAvailable = false
         return false
     end
-    return pChat ~= nil
+    cachedPChatAvailable = pChat ~= nil
+    return cachedPChatAvailable
 end
 
 local function IsRChatAvailable()
+    if cachedRChatAvailable ~= nil then
+        return cachedRChatAvailable
+    end
     if ZO_IsConsoleOrGameCoreUI() or not LUIE.IsItEnabled("rChat") then
+        cachedRChatAvailable = false
         return false
     end
-    return rChat ~= nil
+    cachedRChatAvailable = rChat ~= nil
+    return cachedRChatAvailable
 end
 
 --- Gamepad Mini Chat Tabs owns per-tab channel filters on the gamepad chat container.
 --- @return boolean
 function LUIE_ChatOutput:IsGamepadMiniChatTabsManagingFilters()
+    if cachedGamepadMiniChatTabsManagingFilters ~= nil then
+        return cachedGamepadMiniChatTabsManagingFilters
+    end
     if ZO_ChatSystem_ShouldUseKeyboardChatSystem() then
+        cachedGamepadMiniChatTabsManagingFilters = false
         return false
     end
-    return LUIE.IsItEnabled("GamepadMiniChatTabs")
+    cachedGamepadMiniChatTabsManagingFilters = LUIE.IsItEnabled("GamepadMiniChatTabs") == true
+    return cachedGamepadMiniChatTabsManagingFilters
 end
 
 local function IsLibChatMessageAvailable()
+    if cachedLibChatMessageAvailable ~= nil then
+        return cachedLibChatMessageAvailable
+    end
     if not LUIE.IsItEnabled("LibChatMessage") then
+        cachedLibChatMessageAvailable = false
         return false
     end
-    return LibChatMessage ~= nil
+    cachedLibChatMessageAvailable = LibChatMessage ~= nil
+    return cachedLibChatMessageAvailable
+end
+
+--- @return table|nil
+local function GetCombatMetricsAddonTable()
+    if combatMetricsAddonTableResolved then
+        return combatMetricsAddonTable
+    end
+    local enabled, combatMetrics = LUIE.IsItEnabled("CombatMetrics")
+    if not enabled then
+        combatMetricsAddonTableResolved = true
+        combatMetricsAddonTable = nil
+        return nil
+    end
+    if combatMetrics then
+        combatMetricsAddonTableResolved = true
+        combatMetricsAddonTable = combatMetrics
+        return combatMetrics
+    end
+    return nil
 end
 
 --- @return function|nil
@@ -753,11 +802,10 @@ function LUIE_ChatOutput:WouldDeliverToPrimaryTab(chatOutputSettings, tabIndex)
     if not primaryContainer or not primaryContainer.windows or tabIndex < 1 or tabIndex > #primaryContainer.windows then
         return false
     end
-    local _, combatMetrics = LUIE.IsItEnabled("CombatMetrics")
+    local combatMetrics = GetCombatMetricsAddonTable()
     if combatMetrics then
-        local combatMetricsSavedVars = combatMetrics.db
-        local chatLog = combatMetricsSavedVars and combatMetricsSavedVars.chatLog
-        if chatLog and chatLog.enabled and primaryContainer.GetTabName then
+        local chatLog = combatMetrics.db and combatMetrics.db.chatLog
+        if chatLog and chatLog.enabled and chatLog.name and primaryContainer.GetTabName then
             if primaryContainer:GetTabName(tabIndex) == chatLog.name then
                 return false
             end

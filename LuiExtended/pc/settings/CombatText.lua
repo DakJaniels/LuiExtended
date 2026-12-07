@@ -123,7 +123,7 @@ function CombatText.CreateSettings()
             CombatText.ResetPanelPositions()
         end,
     }
-
+    SettingsAPI.RegisterDeferredLamOptions(LUIE.name .. "CombatTextOptions", panelDataCombatText, function ()
     local optionsDataCombatText = {}
 
     -- Combat Text Description
@@ -3624,7 +3624,6 @@ function CombatText.CreateSettings()
         },
     }
 
-    -- Register the settings panel
-    LAM:RegisterAddonPanel(LUIE.name .. "CombatTextOptions", panelDataCombatText)
-    LAM:RegisterOptionControls(LUIE.name .. "CombatTextOptions", optionsDataCombatText)
+    return optionsDataCombatText
+    end)
 end

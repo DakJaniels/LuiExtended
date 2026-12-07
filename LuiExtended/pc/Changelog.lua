@@ -1612,6 +1612,10 @@ end
 local LUIE_Changelog_Manager = ZO_DeferredInitializingObject:Subclass()
 
 function LUIE_Changelog_Manager:Initialize()
+    -- Create-or-get virtual template instance (deferred: only when changelog manager is first built).
+    if not LUIE_Changelog then
+        CreateControlFromVirtual("LUIE_Changelog", GuiRoot, "LUIE_Changelog_Template")
+    end
     self.control = LUIE_Changelog
     self.fragment = ZO_SimpleSceneFragment:New(self.control)
     self.scene = ZO_Scene:New(LUIE_CHANGELOG_SCENE_NAME, SCENE_MANAGER)
@@ -1814,15 +1818,17 @@ function LUIE.ChangelogScreen()
     if not IsChangelogFeatureEnabled() then
         return
     end
+    -- Do not create the TLC / manager unless there is something new to show.
+    if LUIE.SV.WelcomeVersion == LUIE.version then
+        return
+    end
 
     local manager = GetLUIEChangelogManager()
     if not manager then
         return
     end
 
-    if LUIE.SV.WelcomeVersion ~= LUIE.version then
-        manager:Show()
-    end
+    manager:Show()
 end
 
 -- -----------------------------------------------------------------------------

@@ -12,6 +12,7 @@ local LUIE = LUIE
 
 local DEFAULT_GRID_SIZE = 15
 local OVERLAY_CONTROL_NAME = "LUIE_Grid_Overlay"
+local OVERLAY_TEMPLATE_NAME = "LUIE_Grid_Overlay_Template"
 local LINE_TEMPLATE_V = "LUIE_Grid_Overlay_Line_V"
 local LINE_TEMPLATE_H = "LUIE_Grid_Overlay_Line_H"
 
@@ -234,6 +235,9 @@ local SHARED_OVERLAY_ID = "shared"
 local function GetSharedOverlay(manager)
     if not manager.sharedOverlay then
         local control = windowManager:GetControlByName(OVERLAY_CONTROL_NAME)
+        if not control then
+            control = CreateControlFromVirtual(OVERLAY_CONTROL_NAME, GuiRoot, OVERLAY_TEMPLATE_NAME)
+        end
         if not control then
             return nil
         end

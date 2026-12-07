@@ -396,6 +396,11 @@ function CombatText.Initialize(enabled)
     end
     CombatText.Enabled = true
 
+    -- Create-or-get virtual template instance (same global name preserves child panel globals)
+    if not LUIE_CombatText then
+        CreateControlFromVirtual("LUIE_CombatText", GuiRoot, "LUIE_CombatText_Template")
+    end
+
     -- Apply Font
     CombatText.ApplyFont()
 

@@ -190,6 +190,8 @@ do
     local numAddOns = addonManager:GetNumAddOns()
     -- Load state cannot change until ReloadUI. Store false so a missing or disabled addon is not scanned again.
     local enabledByAddOnName = {}
+    --- Manifest name -> AddOnManager index (built once; avoids O(n) GetAddOnInfo scans per unique name).
+    local addOnIndexByName = nil
 
     -- Addon manifest name to the global that holds its table, when those names differ.
     local ADDON_TABLE_GLOBAL_NAME =
@@ -199,6 +201,21 @@ do
         ["DolgubonsLazyWritCreator"] = "WritCreater",
         ["LibMapPins-1.0"] = "LibMapPins",
     }
+
+    local function GetAddOnIndexByNameMap()
+        if addOnIndexByName then
+            return addOnIndexByName
+        end
+        local indexByName = {}
+        for addOnIndex = 1, numAddOns do
+            local name = addonManager:GetAddOnInfo(addOnIndex)
+            if name then
+                indexByName[name] = addOnIndex
+            end
+        end
+        addOnIndexByName = indexByName
+        return indexByName
+    end
 
     --- Enabled state from AddOnManager, plus the addon table when istable confirms the global.
     --- The table is resolved on every call. A nil table is not cached: an addon that is not an
@@ -211,12 +228,10 @@ do
         if cachedEnabled == nil then
             local enabled = false
             if addonManager:WasAddOnDetected(addOnName) then
-                for addOnIndex = 1, numAddOns do
-                    local name, _, _, _, _, state = addonManager:GetAddOnInfo(addOnIndex)
-                    if name == addOnName and state == ADDON_STATE_ENABLED then
-                        enabled = true
-                        break
-                    end
+                local addOnIndex = GetAddOnIndexByNameMap()[addOnName]
+                if addOnIndex then
+                    local _, _, _, _, _, state = addonManager:GetAddOnInfo(addOnIndex)
+                    enabled = state == ADDON_STATE_ENABLED
                 end
             end
             enabledByAddOnName[addOnName] = enabled

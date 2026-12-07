@@ -94,19 +94,28 @@ local STYLE_PAGE_STRING_IDS =
 }
 
 local catalogLookup = {}
-AddPrimaryTextLookup(catalogLookup, CHARACTER_SYSTEM_STRING_IDS, "CharacterSystems")
-AddPrimaryTextLookup(catalogLookup, TRIBUTE_TUTORIAL_STRING_IDS, "TributeTutorial")
-AddPrimaryTextLookup(catalogLookup, INSTRUMENT_STRING_IDS, "InstrumentDisplayed")
-AddPrimaryTextLookup(catalogLookup, INDRIK_STRING_IDS, "IndrikEvent")
-AddPrimaryTextLookup(catalogLookup, ANTIQUITY_STRING_IDS, "AntiquityDiscovery")
-AddPrimaryTextLookup(catalogLookup, STYLE_PAGE_STRING_IDS, "General")
+local catalogLookupBuilt = false
+local stylePageLearnFromInventoryText
 
-local stylePageLearnFromInventoryText = GetString(LUIE_STRING_CA_DISPLAY_STYLE_PAGE_LEARN_FROM_INVENTORY)
+local function CreateCatalogPrimaryTextLookup()
+    if catalogLookupBuilt then
+        return
+    end
+    catalogLookupBuilt = true
+    AddPrimaryTextLookup(catalogLookup, CHARACTER_SYSTEM_STRING_IDS, "CharacterSystems")
+    AddPrimaryTextLookup(catalogLookup, TRIBUTE_TUTORIAL_STRING_IDS, "TributeTutorial")
+    AddPrimaryTextLookup(catalogLookup, INSTRUMENT_STRING_IDS, "InstrumentDisplayed")
+    AddPrimaryTextLookup(catalogLookup, INDRIK_STRING_IDS, "IndrikEvent")
+    AddPrimaryTextLookup(catalogLookup, ANTIQUITY_STRING_IDS, "AntiquityDiscovery")
+    AddPrimaryTextLookup(catalogLookup, STYLE_PAGE_STRING_IDS, "General")
+    stylePageLearnFromInventoryText = GetString(LUIE_STRING_CA_DISPLAY_STYLE_PAGE_LEARN_FROM_INVENTORY)
+end
 
 --- @param primaryText string|nil
 --- @param secondaryText string|nil
 --- @return CADisplayAnnouncementSection|nil settings
 function ChatAnnouncements.ResolveCatalogDisplayAnnouncement(primaryText, secondaryText)
+    CreateCatalogPrimaryTextLookup()
     if primaryText then
         local settingsKey = catalogLookup[primaryText]
         if settingsKey then

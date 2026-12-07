@@ -54,7 +54,14 @@ local PROC_SOUND_THRESHOLDS = ActionBar.PROC_SOUND_THRESHOLDS
 local ACTION_BUTTON_BORDERS = ActionBar.ACTION_BUTTON_BORDERS
 local BOUNCE_DURATION_MS = ActionBar.BOUNCE_DURATION_MS
 
-local isFancyActionBarEnabled = LUIE.IsItEnabled("FancyActionBar\43") or LUIE.IsItEnabled("FancyActionBar")
+--- Resolved on first use (file load must not call IsItEnabled / GetAddOnInfo).
+local isFancyActionBarEnabled = nil
+local function IsFancyActionBarEnabled()
+    if isFancyActionBarEnabled == nil then
+        isFancyActionBarEnabled = LUIE.IsItEnabled("FancyActionBar\43") or LUIE.IsItEnabled("FancyActionBar")
+    end
+    return isFancyActionBarEnabled
+end
 
 local g_ultimateCost = 0    -- Cost of ultimate Ability in Slot
 local g_ultimateCurrent = 0 -- Current ultimate value
@@ -186,8 +193,8 @@ local g_activeWeaponSwapInProgress = false -- Toggled on when weapon swapping, T
 local function GetActionBarControl()
     return ZO_ActionBar1
 end
-local ACTION_BAR = GetActionBarControl()
-ActionBar.AttachPlatformWeaponSwap(ACTION_BAR)
+--- Resolved in ActionBar.Initialize (not at file load).
+local ACTION_BAR = nil
 
 local g_companionUltimateLabelsCreated = false
 
@@ -243,7 +250,7 @@ local function ApplyCompanionAnchors(style, weaponSwapControl)
 end
 
 local function RefreshCompanionQuickslotAnchors()
-    if isFancyActionBarEnabled then
+    if IsFancyActionBarEnabled() then
         return
     end
     local styleConstants = GetPlatformConstants()
@@ -257,7 +264,7 @@ ActionBar.RefreshCompanionQuickslotAnchors = RefreshCompanionQuickslotAnchors
 
 --- Re-applies ZOS keyboard ultimate anchor after LUIE backbar layout (see `Ingame/ActionBar/ActionBar.lua` `ApplyStyle`).
 function ActionBar.SyncMainRowUltimateAnchor()
-    if isFancyActionBarEnabled or IsInGamepadPreferredMode() then
+    if IsFancyActionBarEnabled() or IsInGamepadPreferredMode() then
         return
     end
     local style = KEYBOARD_CONSTANTS
@@ -536,6 +543,8 @@ function ActionBar.Initialize(enabled)
         return
     end
     ActionBar.Enabled = true
+    ACTION_BAR = GetActionBarControl()
+    ActionBar.AttachPlatformWeaponSwap(ACTION_BAR)
 
     if ActionBar.SV.oocAlpha == nil then
         ActionBar.SV.oocAlpha = ActionBar.Defaults.oocAlpha
@@ -1369,7 +1378,7 @@ function ActionBar.IsAutomaticAbilityBarSetting()
 end
 
 -- -----------------------------------------------------------------------------
---- Set action bar and cast bar opacity from in-combat / out-of-combat saved values (0â€“100).
+--- Set action bar and cast bar opacity from in-combat / out-of-combat saved values (0–100).
 function ActionBar.ApplyDisplayAlpha()
     if not ActionBar.Enabled then
         g_actionBarDisplayAlpha = nil
@@ -1495,7 +1504,7 @@ end
 
 --- @return boolean
 local function GameFallbackTimersAreEnabled()
-    if isFancyActionBarEnabled then
+    if IsFancyActionBarEnabled() then
         return false
     end
     if not ActionBar.SV.BarGameFallbackTimers or not ActionBar.SV.ShowToggled or not ActionBar.SV.BarShowLabel then
@@ -1795,7 +1804,7 @@ end
 local g_nativeActionButtonTimersHidden = false
 
 local function ApplyNativeActionButtonTimerVisibility()
-    if isFancyActionBarEnabled then
+    if IsFancyActionBarEnabled() then
         return
     end
     if GameFallbackTimersAreEnabled() then
@@ -2483,7 +2492,7 @@ local function GetSkullChargeSource(trackId)
     return Effects.BarHighlightSkullChargeSource and Effects.BarHighlightSkullChargeSource[trackId]
 end
 
---- Necromancer skull: bar label capped by BarHighlightSkullChargeTrack (Flame/Ricochet 1â€“2, Venom 1â€“3). Proc at label max.
+--- Necromancer skull: bar label capped by BarHighlightSkullChargeTrack (Flame/Ricochet 1–2, Venom 1–3). Proc at label max.
 local function GetSkullDisplayStack(trackId, rawStack)
     if not rawStack or rawStack <= 0 then
         return nil
@@ -3168,7 +3177,7 @@ function ActionBar.OnEffectChanged(changeType, effectSlot, effectName, unitTag, 
     end
 
     -- Slotted bar keys (BarHighlightExtraId) before combatTrack newId remap (e.g. DK molten 76518 --> 31874, not 61665).
-    if not isFancyActionBarEnabled and not passThrough then
+    if not IsFancyActionBarEnabled() and not passThrough then
         local slottedBarKey = Effects.BarHighlightExtraId and Effects.BarHighlightExtraId[abilityId]
         if slottedBarKey then
             abilityId = slottedBarKey
@@ -3212,7 +3221,7 @@ function ActionBar.OnEffectChanged(changeType, effectSlot, effectName, unitTag, 
     end
 
     -- Hijack abilityId for extra bar highlights (skip if FancyActionBar active)
-    if not isFancyActionBarEnabled and not passThrough then
+    if not IsFancyActionBarEnabled() and not passThrough then
         local extraId = Effects.BarHighlightExtraId[abilityId]
         if extraId then
             abilityId = extraId
@@ -4061,7 +4070,7 @@ end
 --- Uses placeholder pattern to prevent race condition during control creation
 --- @param slotNum integer The action slot index
 function ActionBar.ShowCustomToggle(slotNum)
-    if isFancyActionBarEnabled then
+    if IsFancyActionBarEnabled() then
         return
     end
 

@@ -140,4 +140,11 @@ function LUIE_CustomFrames_Manager:CreateFrame(registryKey, builtTable, category
     return frameObject
 end
 
-UnitFrames.CustomFramesManager = LUIE_CustomFrames_Manager:New()
+--- Created on first UnitFrames enable (not at file load).
+--- @return LUIE_CustomFrames_Manager
+function UnitFrames.GetCustomFramesManager()
+    if not UnitFrames.CustomFramesManager then
+        UnitFrames.CustomFramesManager = LUIE_CustomFrames_Manager:New()
+    end
+    return UnitFrames.CustomFramesManager
+end

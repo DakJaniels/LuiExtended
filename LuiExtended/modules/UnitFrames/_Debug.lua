@@ -871,19 +871,22 @@ local DEBUG_COMMANDS =
     ["/luireticlelog"]  = ToggleReticleTargetLog,
 }
 
-SLASH_COMMANDS["/luieufdebug"] = function (arg)
-    local frameArg, presetArg = arg:match("^(%S+)%s+(%S+)$")
-    if frameArg then
-        DebugAttributeVisuals(frameArg, presetArg)
-    else
-        DebugAttributeVisuals(arg, nil)
+--- Registered from UnitFrames.Initialize when the module is enabled (not at file load).
+function UnitFrames.RegisterDebugSlashCommands()
+    SLASH_COMMANDS["/luieufdebug"] = function (arg)
+        local frameArg, presetArg = arg:match("^(%S+)%s+(%S+)$")
+        if frameArg then
+            DebugAttributeVisuals(frameArg, presetArg)
+        else
+            DebugAttributeVisuals(arg, nil)
+        end
     end
-end
 
-for command, handler in pairs(DEBUG_COMMANDS) do
-    SLASH_COMMANDS[command] = handler
-end
+    for command, handler in pairs(DEBUG_COMMANDS) do
+        SLASH_COMMANDS[command] = handler
+    end
 
-SLASH_COMMANDS["/luiufbosshp"] = function (text)
-    DebugBossThresholdHp(text)
+    SLASH_COMMANDS["/luiufbosshp"] = function (text)
+        DebugBossThresholdHp(text)
+    end
 end

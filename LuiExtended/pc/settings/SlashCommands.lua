@@ -43,15 +43,34 @@ local function CreateOptions(collectibleTable)
     return options, optionKeys
 end
 
-local bankerOptions, bankerOptionsKeys = CreateOptions(CollectibleTables.Banker)
-local merchantOptions, merchantOptionsKeys = CreateOptions(CollectibleTables.Merchants)
-local companionOptions, companionOptionsKeys = CreateOptions(CollectibleTables.Companions)
-local armoryOptions, armoryOptionsKeys = CreateOptions(CollectibleTables.Armory)
-local deconOptions, deconOptionsKeys = CreateOptions(CollectibleTables.Decon)
-local fenceOptions, fenceOptionsKeys = CreateOptions(CollectibleTables.Fence)
+local bankerOptions, bankerOptionsKeys
+local merchantOptions, merchantOptionsKeys
+local companionOptions, companionOptionsKeys
+local armoryOptions, armoryOptionsKeys
+local deconOptions, deconOptionsKeys
+local fenceOptions, fenceOptionsKeys
+local collectibleOptionsBuilt = false
+
+--- Build collectible dropdown option tables once (not at file load).
+local function CreateCollectibleOptions()
+    if collectibleOptionsBuilt then
+        return
+    end
+    collectibleOptionsBuilt = true
+    bankerOptions, bankerOptionsKeys = CreateOptions(CollectibleTables.Banker)
+    merchantOptions, merchantOptionsKeys = CreateOptions(CollectibleTables.Merchants)
+    companionOptions, companionOptionsKeys = CreateOptions(CollectibleTables.Companions)
+    armoryOptions, armoryOptionsKeys = CreateOptions(CollectibleTables.Armory)
+    deconOptions, deconOptionsKeys = CreateOptions(CollectibleTables.Decon)
+    fenceOptions, fenceOptionsKeys = CreateOptions(CollectibleTables.Fence)
+end
 
 function SlashCommands.MigrateSettings()
     local Settings = SlashCommands.SV
+    if not Settings then
+        return
+    end
+    CreateCollectibleOptions()
 
     -- Migrate old settings
     if CollectibleTables.Banker[Settings.SlashBankerChoice] == nil then
@@ -127,7 +146,8 @@ function SlashCommands.CreateSettings()
         registerForRefresh = true,
         registerForDefaults = true,
     }
-
+    SettingsAPI.RegisterDeferredLamOptions(LUIE.name .. "SlashCommandsOptions", panelDataSlashCommands, function ()
+    CreateCollectibleOptions()
     local optionsDataSlashCommands = {}
 
     local homeOptions =
@@ -776,7 +796,6 @@ function SlashCommands.CreateSettings()
         holidayCommandsControls
     )
 
-    -- Register the settings panel
-    LAM:RegisterAddonPanel(LUIE.name .. "SlashCommandsOptions", panelDataSlashCommands)
-    LAM:RegisterOptionControls(LUIE.name .. "SlashCommandsOptions", optionsDataSlashCommands)
+    return optionsDataSlashCommands
+    end)
 end

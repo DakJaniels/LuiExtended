@@ -88,6 +88,24 @@ end
 
 -- Create Settings Menu
 function LUIE.CreateSettings()
+    local panelId = LUIE.name .. "AddonOptions"
+    local panelData =
+    {
+        type = "panel",
+        name = LUIE.name,
+        displayName = LUIE.name,
+        author = LUIE.author .. "\n",
+        version = LUIE.version,
+        website = LUIE.website,
+        feedback = LUIE.feedback,
+        translation = LUIE.translation,
+        donation = LUIE.donation,
+        slashCommand = "/luiset",
+        registerForRefresh = true,
+        registerForDefaults = false,
+    }
+
+    SettingsAPI.RegisterDeferredLamOptions(panelId, panelData, function ()
     local Defaults = LUIE.Defaults
     local Settings = LUIE.SV
 
@@ -508,22 +526,6 @@ function LUIE.CreateSettings()
             end
         end
     end
-
-    local panelData =
-    {
-        type = "panel",
-        name = LUIE.name,
-        displayName = LUIE.name,
-        author = LUIE.author .. "\n",
-        version = LUIE.version,
-        website = LUIE.website,
-        feedback = LUIE.feedback,
-        translation = LUIE.translation,
-        donation = LUIE.donation,
-        slashCommand = "/luiset",
-        registerForRefresh = true,
-        registerForDefaults = false,
-    }
 
     -- Changelog Button
     optionsData[#optionsData + 1] = SettingsAPI.CreateButtonOption(
@@ -1275,6 +1277,6 @@ function LUIE.CreateSettings()
             true
         )
     end
-    LAM:RegisterAddonPanel(LUIE.name .. "AddonOptions", panelData)
-    LAM:RegisterOptionControls(LUIE.name .. "AddonOptions", optionsData)
+    return optionsData
+    end)
 end

@@ -23,12 +23,17 @@ function MiniMap.Initialize(enabled)
         if MiniMap.manager then
             MiniMap.manager:Stop()
         end
-        LUIE_MiniMap:SetHidden(true)
+        if LUIE_MiniMap then
+            LUIE_MiniMap:SetHidden(true)
+        end
         MiniMap.Enabled = false
         return
     end
 
     MiniMap.Enabled = true
+    if not LUIE_MiniMap then
+        CreateControlFromVirtual("LUIE_MiniMap", GuiRoot, "LUIE_MiniMap_Template")
+    end
     if not MiniMap.manager then
         MiniMap.manager = LUIE_MiniMap_Manager:New(LUIE_MiniMap)
     end

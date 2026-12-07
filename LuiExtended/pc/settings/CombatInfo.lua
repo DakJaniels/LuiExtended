@@ -75,7 +75,7 @@ function CombatInfo.CreateSettings()
         registerForRefresh = true,
         registerForDefaults = true,
     }
-
+    SettingsAPI.RegisterDeferredLamOptions(LUIE.name .. "CombatInfoOptions", panelDataCombatInfo, function ()
     local optionsDataCombatInfo = {}
 
     -- Combat Info Description
@@ -3290,7 +3290,6 @@ function CombatInfo.CreateSettings()
         },
     }
 
-    -- Register the settings panel
-    LAM:RegisterAddonPanel(LUIE.name .. "CombatInfoOptions", panelDataCombatInfo)
-    LAM:RegisterOptionControls(LUIE.name .. "CombatInfoOptions", optionsDataCombatInfo)
+    return optionsDataCombatInfo
+    end)
 end

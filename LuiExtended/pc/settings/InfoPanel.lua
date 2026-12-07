@@ -41,7 +41,7 @@ function InfoPanel.CreateSettings()
         registerForRefresh = true,
         registerForDefaults = true,
     }
-
+    SettingsAPI.RegisterDeferredLamOptions(LUIE.name .. "InfoPanelOptions", panelDataInfoPanel, function ()
     local optionsDataInfoPanel = {}
 
     -- Info Panel description
@@ -416,7 +416,6 @@ function InfoPanel.CreateSettings()
         panelSubmenuControls
     )
 
-    -- Register the settings panel
-    LAM:RegisterAddonPanel(LUIE.name .. "InfoPanelOptions", panelDataInfoPanel)
-    LAM:RegisterOptionControls(LUIE.name .. "InfoPanelOptions", optionsDataInfoPanel)
+    return optionsDataInfoPanel
+    end)
 end

@@ -53,11 +53,13 @@ local function OnAddOnLoaded(eventId, addonName)
     -- -----------------------------------------------------------------------------
     -- Initialize Hooks
     LUIE.API_Hooks()
-    LUIE.HookActionButton()
-    LUIE.InitializeHooksSkillAdvisor()
-    LUIE.HookGamePadIcons()
-    LUIE.HookGamePadStats()
-    LUIE.HookGamePadMap()
+    if LUIE.SV.CustomIcons then
+        LUIE.HookActionButton()
+        LUIE.InitializeHooksSkillAdvisor()
+        LUIE.HookGamePadIcons()
+        LUIE.HookGamePadStats()
+        LUIE.HookGamePadMap()
+    end
     LUIE.RegisterDebugEnvironmentLogoutHooks()
     -- -----------------------------------------------------------------------------
     -- Toggle Alert Frame Visibility if needed
@@ -69,16 +71,34 @@ local function OnAddOnLoaded(eventId, addonName)
     -- -----------------------------------------------------------------------------
     LUIE.ChatOutput:InitializePrintRouting()
     -- -----------------------------------------------------------------------------
-    -- Initialize this addon modules according to user preferences
-    LUIE.ChatAnnouncements.Initialize(LUIE.SV.ChatAnnouncements_Enable)
-    LUIE.ActionBar.Initialize(LUIE.SV.ActionBar_Enabled)
-    LUIE.CombatInfo.Initialize(LUIE.SV.CombatInfo_Enabled)
-    LUIE.CombatText.Initialize(LUIE.SV.CombatText_Enabled)
-    LUIE.InfoPanel.Initialize(LUIE.SV.InfoPanel_Enabled)
-    LUIE.UnitFrames.Initialize(LUIE.SV.UnitFrames_Enabled)
-    LUIE.SpellCastBuffs.Initialize(LUIE.SV.SpellCastBuff_Enable)
-    LUIE.MiniMap.Initialize(LUIE.SV.MiniMap_Enabled)
-    LUIE.SlashCommands.Initialize(LUIE.SV.SlashCommands_Enable)
+    -- Initialize enabled modules only (disabled modules must not run Initialize / migrations / UI wiring).
+    if LUIE.SV.ChatAnnouncements_Enable then
+        LUIE.ChatAnnouncements.Initialize(true)
+    end
+    if LUIE.SV.ActionBar_Enabled then
+        LUIE.ActionBar.Initialize(true)
+    end
+    if LUIE.SV.CombatInfo_Enabled then
+        LUIE.CombatInfo.Initialize(true)
+    end
+    if LUIE.SV.CombatText_Enabled then
+        LUIE.CombatText.Initialize(true)
+    end
+    if LUIE.SV.InfoPanel_Enabled then
+        LUIE.InfoPanel.Initialize(true)
+    end
+    if LUIE.SV.UnitFrames_Enabled then
+        LUIE.UnitFrames.Initialize(true)
+    end
+    if LUIE.SV.SpellCastBuff_Enable then
+        LUIE.SpellCastBuffs.Initialize(true)
+    end
+    if LUIE.SV.MiniMap_Enabled then
+        LUIE.MiniMap.Initialize(true)
+    end
+    if LUIE.SV.SlashCommands_Enable then
+        LUIE.SlashCommands.Initialize(true)
+    end
     -- -----------------------------------------------------------------------------
     LUIE.ApplyZOBuffDebuffSuppression()
     LUIE.RegisterZOBuffDebuffSuppressionSettingListener()
@@ -86,17 +106,35 @@ local function OnAddOnLoaded(eventId, addonName)
     -- Load Timestamp Color
     LUIE.ChatOutput:UpdateTimeStampColor()
     -- -----------------------------------------------------------------------------
-    -- Create settings menus for our addon
+    -- Core settings always; module panels only when that module is enabled.
     LUIE.CreateConsoleSettings()
-    LUIE.ChatAnnouncements.CreateConsoleSettings()
-    LUIE.ActionBar.CreateConsoleSettings()
-    LUIE.CombatInfo.CreateConsoleSettings()
-    LUIE.CombatText.CreateConsoleSettings()
-    LUIE.InfoPanel.CreateConsoleSettings()
-    LUIE.UnitFrames.CreateConsoleSettings()
-    LUIE.SpellCastBuffs.CreateConsoleSettings()
-    LUIE.MiniMap.CreateConsoleSettings()
-    LUIE.SlashCommands.CreateConsoleSettings()
+    if LUIE.SV.ChatAnnouncements_Enable then
+        LUIE.ChatAnnouncements.CreateConsoleSettings()
+    end
+    if LUIE.SV.ActionBar_Enabled then
+        LUIE.ActionBar.CreateConsoleSettings()
+    end
+    if LUIE.SV.CombatInfo_Enabled then
+        LUIE.CombatInfo.CreateConsoleSettings()
+    end
+    if LUIE.SV.CombatText_Enabled then
+        LUIE.CombatText.CreateConsoleSettings()
+    end
+    if LUIE.SV.InfoPanel_Enabled then
+        LUIE.InfoPanel.CreateConsoleSettings()
+    end
+    if LUIE.SV.UnitFrames_Enabled then
+        LUIE.UnitFrames.CreateConsoleSettings()
+    end
+    if LUIE.SV.SpellCastBuff_Enable then
+        LUIE.SpellCastBuffs.CreateConsoleSettings()
+    end
+    if LUIE.SV.MiniMap_Enabled then
+        LUIE.MiniMap.CreateConsoleSettings()
+    end
+    if LUIE.SV.SlashCommands_Enable then
+        LUIE.SlashCommands.CreateConsoleSettings()
+    end
     -- -----------------------------------------------------------------------------
     -- Register global event listeners
     eventManager:RegisterForEvent(LUIE.name, EVENT_PLAYER_ACTIVATED, LoadScreen)

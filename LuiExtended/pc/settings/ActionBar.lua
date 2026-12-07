@@ -121,7 +121,7 @@ function ActionBar.CreateSettings()
         registerForRefresh = true,
         registerForDefaults = true,
     }
-
+    SettingsAPI.RegisterDeferredLamOptions(LUIE.name .. "ActionBarOptions", panelDataActionBar, function ()
     local optionsDataActionBar = {}
 
     -- Action Bar Description
@@ -1199,7 +1199,6 @@ function ActionBar.CreateSettings()
         },
     }
 
-    -- Register the settings panel
-    LAM:RegisterAddonPanel(LUIE.name .. "ActionBarOptions", panelDataActionBar)
-    LAM:RegisterOptionControls(LUIE.name .. "ActionBarOptions", optionsDataActionBar)
+    return optionsDataActionBar
+    end)
 end

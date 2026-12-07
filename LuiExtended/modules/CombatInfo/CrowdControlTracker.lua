@@ -78,6 +78,9 @@ end
 
 --- Applies the active platform fonts to the tracker text and countdown labels.
 local function ApplyCrowdControlPlatformFonts()
+    if not LUIE_CCTracker_TextFrame_Label or not LUIE_CCTracker_Timer_Label then
+        return
+    end
     local platformFonts = GetCrowdControlPlatformFonts()
     if textFrameUsesStaggerFont then
         LUIE_CCTracker_TextFrame_Label:SetFont(platformFonts.stagger)
@@ -183,12 +186,29 @@ CrowdControlTracker.aoeHitTypes =
     [ACTION_RESULT_DOT_TICK_CRITICAL] = true,
 }
 
-local LUIE_CCTracker = GetControl("LUIE_CCTracker")
+--- @type Control|nil
+local LUIE_CCTracker
+
+--- Create-or-get the CCT top-level from its virtual XML template (same instance name as before).
+--- @return Control
+local function CreateOrGetTrackerFrame()
+    if LUIE_CCTracker then
+        return LUIE_CCTracker
+    end
+    local existing = GetControl("LUIE_CCTracker")
+    if existing then
+        LUIE_CCTracker = existing
+    else
+        LUIE_CCTracker = CreateControlFromVirtual("LUIE_CCTracker", GuiRoot, "LUIE_CCTracker_Template")
+    end
+    return LUIE_CCTracker
+end
 
 function CrowdControlTracker:OnOff()
     if CombatInfo.SV.cct.enabled and not (CombatInfo.SV.cct.enabledOnlyInCyro and LUIE.ResolvePVPZone()) then
         if not self.addonEnabled then
             self.addonEnabled = true
+            CreateOrGetTrackerFrame()
             eventManager:RegisterForEvent(self.name, EVENT_PLAYER_ACTIVATED, function (eventId, initial)
                 self.Initialize()
             end)
@@ -224,7 +244,9 @@ function CrowdControlTracker:OnOff()
             eventManager:UnregisterForEvent(self.name, EVENT_PLAYER_STUNNED_STATE_CHANGED)
             eventManager:UnregisterForEvent(self.name, EVENT_UNIT_DEATH_STATE_CHANGED)
             eventManager:UnregisterForEvent(self.name, EVENT_GAMEPAD_PREFERRED_MODE_CHANGED)
-            LUIE_CCTracker:SetHidden(true)
+            if LUIE_CCTracker then
+                LUIE_CCTracker:SetHidden(true)
+            end
         end
     end
 end
@@ -232,6 +254,7 @@ end
 function CrowdControlTracker.Initialize()
     CrowdControlTracker:OnOff()
     if CombatInfo.SV.cct.enabled then
+        CrowdControlTracker.RegisterPreviewSlashCommand()
         CrowdControlTracker.currentlyPlaying = nil
         CrowdControlTracker.breakFreePlaying = nil
         CrowdControlTracker.immunePlaying = nil
@@ -305,6 +328,7 @@ end
 -- GAP between INIT and code for now
 
 function CrowdControlTracker:SavePosition()
+    CreateOrGetTrackerFrame()
     local coordX, coordY = LUIE_CCTracker:GetCenter()
     CombatInfo.SV.cct.offsetX = coordX - (GuiRoot:GetWidth() * 0.5)
     CombatInfo.SV.cct.offsetY = coordY - (GuiRoot:GetHeight() * 0.5)
@@ -320,6 +344,7 @@ end
 
 --- Apply saved position (center offset from GuiRoot). Used by console X/Y sliders.
 function CrowdControlTracker.ApplyPosition()
+    CreateOrGetTrackerFrame()
     local x = CombatInfo.SV.cct.offsetX or 0
     local y = CombatInfo.SV.cct.offsetY or 0
     LUIE_CCTracker:ClearAnchors()
@@ -1666,6 +1691,7 @@ function CrowdControlTracker:InsertAnimationType(animHandler, animType, control,
 end
 
 function CrowdControlTracker:InitControls()
+    CreateOrGetTrackerFrame()
     CrowdControlTracker.ApplyPosition()
     LUIE_CCTracker:SetScale(CombatInfo.SV.cct.controlScale)
     textFrameUsesStaggerFont = false
@@ -1793,8 +1819,10 @@ local function QueueCrowdControlPreview()
     end
 end
 
-SLASH_COMMANDS[previewCommand] = function ()
-    QueueCrowdControlPreview()
+function CrowdControlTracker.RegisterPreviewSlashCommand()
+    SLASH_COMMANDS[previewCommand] = function ()
+        QueueCrowdControlPreview()
+    end
 end
 
 function CrowdControlTracker:VarReset()
