@@ -34,7 +34,8 @@ function UnitFrames.GetVisualizerForUnit(unitTag)
     return UnitFrames.Visualizers[unitTag]
 end
 
---- Invokes callback for every visualizer tracking game unitTag (custom + default + aliases).
+--- Invokes callback for the visualizer tracking game unitTag (custom / default / Visualizers map).
+--- CustomFrames group aliases (groupN -> RaidGroupN/SmallGroupN) are already keyed in CustomFrames[unitTag].
 --- @param unitTag string
 --- @param callback fun(visualizer: LUIE_UnitAttributeVisualizer)
 function UnitFrames.ForEachVisualizerForUnit(unitTag, callback)
@@ -42,21 +43,9 @@ function UnitFrames.ForEachVisualizerForUnit(unitTag, callback)
         return
     end
 
-    local seen = {}
-
-    local function visit(visualizer)
-        if visualizer and not seen[visualizer] then
-            seen[visualizer] = true
-            callback(visualizer)
-        end
-    end
-
-    visit(UnitFrames.GetVisualizerForUnit(unitTag))
-
-    for _, frame in pairs(UnitFrames.CustomFrames) do
-        if type(frame) == "table" and frame.GetVisualizerUnitTag and frame:GetVisualizerUnitTag() == unitTag then
-            visit(frame.attributeVisualizer)
-        end
+    local visualizer = UnitFrames.GetVisualizerForUnit(unitTag)
+    if visualizer then
+        callback(visualizer)
     end
 end
 
