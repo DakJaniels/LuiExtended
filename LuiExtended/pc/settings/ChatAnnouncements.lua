@@ -5,6 +5,8 @@
 
 --- @class (partial) LuiExtended
 local LUIE = LUIE
+
+local SettingsAPI = LUIE.SettingsAPI
 local LAM = LUIE.LAM
 --- @class (partial) LUIE.ChatAnnouncements
 local ChatAnnouncements = LUIE.ChatAnnouncements
@@ -110,9 +112,7 @@ function ChatAnnouncements.CreateSettings()
         registerForRefresh = true,
         registerForDefaults = true,
     }
-
-    loadQuestCounterFilterDialogs()
-
+    SettingsAPI.RegisterDeferredLamOptions(LUIE.name .. "ChatAnnouncementOptions", panelDataChatAnnouncements, function ()
     local optionsDataChatAnnouncements = {}
 
     -- Chat Announcements Module Description
@@ -11130,7 +11130,6 @@ function ChatAnnouncements.CreateSettings()
         },
     }
 
-    -- Register the settings panel
-    LAM:RegisterAddonPanel(LUIE.name .. "ChatAnnouncementOptions", panelDataChatAnnouncements)
-    LAM:RegisterOptionControls(LUIE.name .. "ChatAnnouncementOptions", optionsDataChatAnnouncements)
+    return optionsDataChatAnnouncements
+    end)
 end

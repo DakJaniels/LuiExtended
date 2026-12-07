@@ -61,7 +61,8 @@
           thickness="8"
           virtual="true" />
 
-    <TopLevelControl name="LUIE_MiniMap"
+    <TopLevelControl name="LUIE_MiniMap_Template"
+                     virtual="true"
                      mouseEnabled="true"
                      movable="true"
                      resizeHandleSize="8"

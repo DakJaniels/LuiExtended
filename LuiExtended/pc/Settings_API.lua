@@ -1051,4 +1051,38 @@ function SettingsAPI.CreateIndentedColorpickerFromTable(name, tooltip, getFunc, 
     )
 end
 
+-- -----------------------------------------------------------------------------
+-- Deferred LAM option registration
+-- -----------------------------------------------------------------------------
+
+local lamBeforePanelControlsCallbackRegistered = false
+--- @type table<string, fun(): table>
+local deferredLamOptionsBuilders = {}
+
+local function OnLamBeforePanelControlsCreated(panel)
+    local panelId = panel:GetName()
+    local buildOptions = deferredLamOptionsBuilders[panelId]
+    if not buildOptions then
+        return
+    end
+    deferredLamOptionsBuilders[panelId] = nil
+    local optionsData = buildOptions()
+    LUIE.LAM:RegisterOptionControls(panelId, optionsData)
+end
+
+--- Register a LAM panel immediately; build and register option controls on first open
+--- via LAM-BeforePanelControlsCreated (avoids building huge options tables at load).
+--- @param panelId string Same string passed to RegisterAddonPanel / panel control name
+--- @param panelData table
+--- @param buildOptions fun(): table Returns the options controls table
+function SettingsAPI.RegisterDeferredLamOptions(panelId, panelData, buildOptions)
+    local LAM = LUIE.LAM
+    LAM:RegisterAddonPanel(panelId, panelData)
+    deferredLamOptionsBuilders[panelId] = buildOptions
+    if not lamBeforePanelControlsCallbackRegistered then
+        lamBeforePanelControlsCallbackRegistered = true
+        CALLBACK_MANAGER:RegisterCallback("LAM-BeforePanelControlsCreated", OnLamBeforePanelControlsCreated)
+    end
+end
+
 return SettingsAPI

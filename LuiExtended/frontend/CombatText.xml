@@ -65,7 +65,8 @@
         </Label>
       </Controls>
     </Backdrop>
-    <TopLevelControl name="LUIE_CombatText"
+    <TopLevelControl name="LUIE_CombatText_Template"
+                     virtual="true"
                      mouseEnabled="false"
                      clampedToScreen="true"
                      movable="false"

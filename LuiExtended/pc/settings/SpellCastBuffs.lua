@@ -199,7 +199,7 @@ function SpellCastBuffs.CreateSettings()
         registerForRefresh = true,
         registerForDefaults = true,
     }
-
+    SettingsAPI.RegisterDeferredLamOptions(LUIE.name .. "BuffsAndDebuffsOptions", panelDataBuffsDebuffs, function ()
     local optionsDataBuffsDebuffs = {}
 
     -- Buffs & Debuffs Description
@@ -3973,11 +3973,10 @@ function SpellCastBuffs.CreateSettings()
         end,
     }
 
-    -- Register the settings panel
-    LAM:RegisterAddonPanel(LUIE.name .. "BuffsAndDebuffsOptions", panelDataBuffsDebuffs)
-    LAM:RegisterOptionControls(LUIE.name .. "BuffsAndDebuffsOptions", optionsDataBuffsDebuffs)
     RefreshProminentDebuffRemoveDropdownChoices()
     if LUIE_Prominent_Debuffs_List and LUIE_Prominent_Debuffs_List.UpdateValue then
         LUIE_Prominent_Debuffs_List:UpdateValue()
     end
+    return optionsDataBuffsDebuffs
+    end)
 end

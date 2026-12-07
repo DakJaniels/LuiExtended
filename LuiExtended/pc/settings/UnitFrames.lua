@@ -155,7 +155,7 @@ local customIconPositionValues =
     UnitFrames.CUSTOM_ICON_POSITION_REPLACE_CLASS,
 }
 
-local formatOptionChoices, formatOptionValues = UnitFrames.GetFormatOptionMenus()
+local formatOptionChoices, formatOptionValues
 
 local Whitelist, WhitelistValues = {}, {}
 
@@ -226,7 +226,8 @@ function UnitFrames.CreateSettings()
             UnitFrames.CustomFramesSetMovingState(false)
         end,
     }
-
+    SettingsAPI.RegisterDeferredLamOptions(LUIE.name .. "UnitFramesOptions", panelDataUnitFrames, function ()
+    formatOptionChoices, formatOptionValues = UnitFrames.GetFormatOptionMenus()
     local optionsDataUnitFrames = {}
 
     -- Unit Frames module description
@@ -6104,7 +6105,6 @@ function UnitFrames.CreateSettings()
         },
     }
 
-    -- Register the settings panel
-    LAM:RegisterAddonPanel(LUIE.name .. "UnitFramesOptions", panelDataUnitFrames)
-    LAM:RegisterOptionControls(LUIE.name .. "UnitFramesOptions", optionsDataUnitFrames)
+    return optionsDataUnitFrames
+    end)
 end

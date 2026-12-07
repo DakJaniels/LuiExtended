@@ -1037,6 +1037,9 @@ end
 --- @return TooltipControl
 local function GetDebugMetaOverflowTooltip()
     if not debugMetaOverflowTooltip then
+        if not LUIE_SCB_DebugOverflowTooltip then
+            CreateControlFromVirtual("LUIE_SCB_DebugOverflowTooltipTopLevel", GuiRoot, "LUIE_SCB_DebugOverflowTooltipTopLevel_Template")
+        end
         debugMetaOverflowTooltip = LUIE_SCB_DebugOverflowTooltip
         debugMetaOverflowTooltip:SetDimensionConstraints(DEBUG_OVERFLOW_TOOLTIP_DEFAULT_WIDTH, 0, DEBUG_OVERFLOW_TOOLTIP_DEFAULT_WIDTH, 0)
         debugMetaOverflowTooltip:SetResizeToFitPadding(32, 40)

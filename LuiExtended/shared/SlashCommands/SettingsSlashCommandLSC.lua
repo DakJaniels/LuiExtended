@@ -75,8 +75,13 @@ function SlashCommandRegistry.WrapModuleExtraSlashCommands()
     if not SlashCommandRegistry.IsAvailable() then
         return
     end
-    SlashCommandRegistry.WrapExisting(slashCommandRegistrationNamespace.ModuleExtra, "/luiecc", GetString(LUIE_STRING_LSC_LUIECC))
-    SlashCommandRegistry.WrapExisting(slashCommandRegistrationNamespace.ModuleExtra, "/luiefoodbuff", GetString(LUIE_STRING_LSC_LUIEFOODBUFF))
+    -- Only wrap aliases that modules registered while enabled (WrapExisting no-ops if missing).
+    if LUIE.SV.CombatInfo_Enabled then
+        SlashCommandRegistry.WrapExisting(slashCommandRegistrationNamespace.ModuleExtra, "/luiecc", GetString(LUIE_STRING_LSC_LUIECC))
+    end
+    if LUIE.SV.UnitFrames_Enabled then
+        SlashCommandRegistry.WrapExisting(slashCommandRegistrationNamespace.ModuleExtra, "/luiefoodbuff", GetString(LUIE_STRING_LSC_LUIEFOODBUFF))
+    end
 end
 
 local DEV_SLASH_COMMAND_DESCRIPTIONS =

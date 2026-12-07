@@ -51,7 +51,14 @@ local HIGH_SEAS_SUPPRESSED_SETTINGS =
     Alert = false,
 }
 
-local highSeasLookup = BuildPrimaryTextLookup(HIGH_SEAS_STRING_IDS)
+local highSeasLookup
+
+local function CreateHighSeasPrimaryTextLookup()
+    if highSeasLookup then
+        return
+    end
+    highSeasLookup = BuildPrimaryTextLookup(HIGH_SEAS_STRING_IDS)
+end
 
 --- @param primaryText string|nil
 --- @param secondaryText string|nil
@@ -61,6 +68,7 @@ function ChatAnnouncements.ResolveHighSeasDisplayAnnouncement(primaryText, secon
     if not primaryText then
         return nil
     end
+    CreateHighSeasPrimaryTextLookup()
     if not highSeasLookup[primaryText] then
         return nil
     end

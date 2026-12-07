@@ -326,8 +326,12 @@ function AbilityAlerts.CreateAlertFrame()
     -- Apply font for alerts
     AbilityAlerts.ApplyFontAlert()
 
-    -- Reference the XML-created top level control
-    uiTlw.alertFrame = windowManager:GetControlByName("LUIE_AlertFrame") --- @type LUIE_AlertFrame
+    -- Create-or-get the virtual template instance (same global name as before)
+    local alertFrame = windowManager:GetControlByName("LUIE_AlertFrame")
+    if not alertFrame then
+        alertFrame = CreateControlFromVirtual("LUIE_AlertFrame", GuiRoot, "LUIE_AlertFrame_Template")
+    end
+    uiTlw.alertFrame = alertFrame --- @type LUIE_AlertFrame
 
     -- Setup references to preview elements
     uiTlw.alertFrame.preview = uiTlw.alertFrame:GetNamedChild("_Preview")                             --- @type LUIE_AlertFrame_Preview

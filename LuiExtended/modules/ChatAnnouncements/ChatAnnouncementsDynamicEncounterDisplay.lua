@@ -139,11 +139,24 @@ local NOWHERE_VAULT_SUPPRESSED_SETTINGS =
     Alert = false,
 }
 
-local vampireHuntLookup = BuildPrimaryTextLookup(VAMPIRE_HUNT_STRING_IDS)
-local flowervineFarmLookup = BuildPrimaryTextLookup(FLOWERVINE_FARM_STRING_IDS)
-local bilsaDeliveryLookup = BuildPrimaryTextLookup(BILSA_DELIVERY_STRING_IDS)
-local nowhereVaultLookup = BuildPrimaryTextLookup(NOWHERE_VAULT_STRING_IDS)
-local miscLookup = BuildPrimaryTextLookup(MISC_STRING_IDS)
+local vampireHuntLookup
+local flowervineFarmLookup
+local bilsaDeliveryLookup
+local nowhereVaultLookup
+local miscLookup
+local primaryTextLookupsBuilt = false
+
+local function CreatePrimaryTextLookups()
+    if primaryTextLookupsBuilt then
+        return
+    end
+    primaryTextLookupsBuilt = true
+    vampireHuntLookup = BuildPrimaryTextLookup(VAMPIRE_HUNT_STRING_IDS)
+    flowervineFarmLookup = BuildPrimaryTextLookup(FLOWERVINE_FARM_STRING_IDS)
+    bilsaDeliveryLookup = BuildPrimaryTextLookup(BILSA_DELIVERY_STRING_IDS)
+    nowhereVaultLookup = BuildPrimaryTextLookup(NOWHERE_VAULT_STRING_IDS)
+    miscLookup = BuildPrimaryTextLookup(MISC_STRING_IDS)
+end
 
 --- @param primaryText string|nil
 --- @param secondaryText string|nil
@@ -153,6 +166,8 @@ function ChatAnnouncements.ResolveDynamicEncounterDisplayAnnouncement(primaryTex
     if not primaryText and not secondaryText then
         return nil
     end
+
+    CreatePrimaryTextLookups()
 
     local function ResolveNowhereVaultSettings()
         local zoneId = GetZoneId(GetCurrentMapZoneIndex())

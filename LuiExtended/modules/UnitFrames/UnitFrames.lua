@@ -169,6 +169,8 @@ function UnitFrames.Initialize(enabled)
         return
     end
     UnitFrames.Enabled = true
+    UnitFrames.GetCustomFramesManager()
+    UnitFrames.RegisterDebugSlashCommands()
 
     UnitFrames.InitializeBossThresholdCrutchCache()
 

@@ -514,4 +514,4 @@ function ChatAnnouncements.FormatGuildBankContextMessage(template, formattedPrim
     return formattedPrimary or ""
 end
 
-ChatAnnouncements.RefreshMessageFormatDefaultsTable()
+-- Defaults refreshed from ChatAnnouncements.Initialize (not at file load).

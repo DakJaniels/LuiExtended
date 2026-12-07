@@ -1291,7 +1291,10 @@ function InfoPanel.Initialize(enabled)
     end
     InfoPanel.Enabled = true
 
-    -- Reference XML-created controls
+    -- Create-or-get virtual template instance (same global name preserves child globals)
+    if not LUIE_InfoPanel then
+        CreateControlFromVirtual("LUIE_InfoPanel", GuiRoot, "LUIE_InfoPanel_Template")
+    end
     uiPanel = LUIE_InfoPanel
     InfoPanel.Panel = uiPanel
 
