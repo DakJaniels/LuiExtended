@@ -2465,40 +2465,136 @@ function UnitFrames.CustomFramesApplyAllLayouts(options)
     end
 end
 
+-- -----------------------------------------------------------------------------
+-- Shield / trauma refresh via Lua coroutine (work sliced across frames).
+-- RegisterForUpdate only resumes the coroutine; the work itself lives in the coroutine.
+-- -----------------------------------------------------------------------------
+
+local SHIELD_REFRESH_COROUTINE_UPDATE_NAME = moduleName .. "ShieldRefreshCoroutine"
+local SHIELD_REFRESH_UNITS_PER_FRAME = 4
+--- @type thread|nil
+local shieldRefreshCoroutine = nil
+-- When true, the worker returns on next resume so the thread becomes dead (profiler-safe close).
+local shieldRefreshCancelRequested = false
+
+--- @param unitTag string
+--- @param saved number[]
+local function RefreshCustomFrameShieldsForUnit(unitTag, saved)
+    UnitFrames.ForEachVisualizerForUnit(unitTag, function (visualizer)
+        local vizTag = visualizer.GetUnitTag and visualizer:GetUnitTag() or unitTag
+        if vizTag and DoesUnitExist(vizTag) then
+            UnitFrames.InvalidateAttributeVisualEffectCache(vizTag)
+            visualizer:OnUnitChanged()
+            return
+        end
+
+        if not visualizer.visualModules then
+            return
+        end
+
+        local shieldValue = saved[4] or 0
+        local traumaValue = saved[5] or 0
+        local healthEffectiveMax = saved[3] or 1
+        for module in pairs(visualizer.visualModules) do
+            if module.UpdateShield then
+                module:UpdateShield(unitTag, shieldValue, healthEffectiveMax)
+            end
+            if module.UpdateTrauma then
+                module:UpdateTrauma(unitTag, traumaValue, healthEffectiveMax)
+            end
+            if module.UpdateNoHealing then
+                module:UpdateNoHealing(unitTag, 0)
+            end
+        end
+    end)
+end
+
+-- ESO profiler leaves open/negative records if a thread is abandoned while suspended.
+-- Always resume until dead (cancel flag makes the body return immediately).
+local function CloseShieldRefreshCoroutine()
+    eventManager:UnregisterForUpdate(SHIELD_REFRESH_COROUTINE_UPDATE_NAME)
+    local worker = shieldRefreshCoroutine
+    shieldRefreshCoroutine = nil
+    if not worker then
+        shieldRefreshCancelRequested = false
+        return
+    end
+
+    if coroutine.status(worker) == "suspended" then
+        shieldRefreshCancelRequested = true
+        local success, err = coroutine.resume(worker)
+        shieldRefreshCancelRequested = false
+        if not success then
+            error(err)
+        end
+    end
+end
+
+local function ResumeShieldRefreshCoroutine()
+    local worker = shieldRefreshCoroutine
+    if not worker then
+        CloseShieldRefreshCoroutine()
+        return
+    end
+
+    local success, err = coroutine.resume(worker)
+    if not success then
+        shieldRefreshCoroutine = nil
+        eventManager:UnregisterForUpdate(SHIELD_REFRESH_COROUTINE_UPDATE_NAME)
+        error(err)
+        return
+    end
+
+    -- One more resume after the last yield is what flips suspended -> dead for the profiler.
+    if coroutine.status(worker) == "dead" then
+        shieldRefreshCoroutine = nil
+        eventManager:UnregisterForUpdate(SHIELD_REFRESH_COROUTINE_UPDATE_NAME)
+    end
+end
+
 -- Re-apply shield, trauma, and no-healing overlay visibility after shield mode or layout changes.
+-- Coalesces overlapping calls into one coroutine job; yields every few unitTags so activate/layout stays responsive.
 function UnitFrames.RefreshCustomFrameShields()
     if not UnitFrames.savedHealth then
         return
     end
-    for unitTag, saved in pairs(UnitFrames.savedHealth) do
-        UnitFrames.ForEachVisualizerForUnit(unitTag, function (visualizer)
-            local vizTag = visualizer.GetUnitTag and visualizer:GetUnitTag() or unitTag
-            if vizTag and DoesUnitExist(vizTag) then
-                UnitFrames.InvalidateAttributeVisualEffectCache(vizTag)
-                visualizer:OnUnitChanged()
-                return
-            end
 
-            if not visualizer.visualModules then
-                return
-            end
+    CloseShieldRefreshCoroutine()
 
-            local shieldValue = saved[4] or 0
-            local traumaValue = saved[5] or 0
-            local healthEffectiveMax = saved[3] or 1
-            for module in pairs(visualizer.visualModules) do
-                if module.UpdateShield then
-                    module:UpdateShield(unitTag, shieldValue, healthEffectiveMax)
-                end
-                if module.UpdateTrauma then
-                    module:UpdateTrauma(unitTag, traumaValue, healthEffectiveMax)
-                end
-                if module.UpdateNoHealing then
-                    module:UpdateNoHealing(unitTag, 0)
-                end
-            end
-        end)
+    -- Snapshot keys: pairs() across yields is unsafe if savedHealth mutates mid-job.
+    local unitTags = {}
+    for unitTag in pairs(UnitFrames.savedHealth) do
+        unitTags[#unitTags + 1] = unitTag
     end
+    local unitTagCount = #unitTags
+
+    shieldRefreshCoroutine = coroutine.create(function ()
+        local unitsThisFrame = 0
+        for unitIndex = 1, unitTagCount do
+            if shieldRefreshCancelRequested then
+                return
+            end
+
+            local unitTag = unitTags[unitIndex]
+            local saved = UnitFrames.savedHealth[unitTag]
+            if saved then
+                RefreshCustomFrameShieldsForUnit(unitTag, saved)
+            end
+
+            unitsThisFrame = unitsThisFrame + 1
+            -- Do not yield after the last unit: let this resume return and become dead.
+            if unitsThisFrame >= SHIELD_REFRESH_UNITS_PER_FRAME and unitIndex < unitTagCount then
+                unitsThisFrame = 0
+                coroutine.yield()
+                if shieldRefreshCancelRequested then
+                    return
+                end
+            end
+        end
+    end)
+    coroutine.setname(shieldRefreshCoroutine, "UnitFrames.RefreshCustomFrameShields")
+
+    eventManager:RegisterForUpdate(SHIELD_REFRESH_COROUTINE_UPDATE_NAME, 0, ResumeShieldRefreshCoroutine)
 end
 
 local function insertRole(list, currentRole)
