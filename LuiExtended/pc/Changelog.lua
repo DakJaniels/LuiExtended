@@ -1566,8 +1566,8 @@ local function ApplyChangelogScrollTheme()
 
     if scrollContainer then
         ZO_Scroll_SetUseFadeGradient(scrollContainer, false)
-        -- Keep the scrollbar lane when a short version is selected so wrap width stays the same.
-        ZO_Scroll_SetHideScrollbarOnDisable(scrollContainer, false)
+        -- Hide the bar when the selected note fits; body width still reserves the gutter so wrap stays stable.
+        ZO_Scroll_SetHideScrollbarOnDisable(scrollContainer, true)
     end
 
     scrollBar:SetThumbTexture(CHANGELOG_SCROLL_THUMB, CHANGELOG_SCROLL_THUMB_DISABLED, "", CHANGELOG_SCROLL_THUMB_WIDTH, CHANGELOG_SCROLL_THUMB_HEIGHT, 0, 0, 1, 1)

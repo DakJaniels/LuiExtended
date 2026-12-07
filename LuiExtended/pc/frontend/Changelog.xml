@@ -25,15 +25,6 @@
                   centerColor="0D0C12">
           <AnchorFill />
         </Backdrop>
-        <Texture name="LUIE_Changelog_BackgroundMungeOverlay"
-                 textureFile="EsoUI/Art/Miscellaneous/listItem_backdrop_white.dds"
-                 hidden="true">
-          <Dimensions x="1"
-                      y="1" />
-          <Anchor point="TOPLEFT"
-                  relativeTo="LUIE_Changelog_Background"
-                  relativePoint="TOPLEFT" />
-        </Texture>
         <Control name="$(parent)_TitleBar">
           <Dimensions y="36" />
           <Anchor point="TOPLEFT"
