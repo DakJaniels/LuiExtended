@@ -97,6 +97,9 @@ function ChatAnnouncements.CreateSettings()
         return
     end
 
+    -- Load Dialog Buttons
+    loadQuestCounterFilterDialogs()
+
     local panelDataChatAnnouncements =
     {
         type = "panel",
