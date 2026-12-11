@@ -39,16 +39,22 @@ function SpellCastBuffs.OnEffectChangedGround(eventId, changeType, effectSlot, e
         return
     end
 
+    -- Mines with multiple auras have to be linked into one id for the purpose of tracking stacks
+    local linkedAbilityId = Effects.LinkedGroundMine[abilityId]
+    if linkedAbilityId then
+        abilityId = linkedAbilityId
+    end
+
+    local groundDisplay = Effects.EffectGroundDisplay[abilityId]
+    if not groundDisplay then
+        return
+    end
+
     -- Initialize required contexts if missing
     for context, _ in pairs(SpellCastBuffs.containerRouting) do
         if not SpellCastBuffs.EffectsList[context] then
             SpellCastBuffs.EffectsList[context] = {}
         end
-    end
-
-    -- Mines with multiple auras have to be linked into one id for the purpose of tracking stacks
-    if Effects.LinkedGroundMine[abilityId] then
-        abilityId = Effects.LinkedGroundMine[abilityId]
     end
 
     -- Bail out if this ability is blacklisted
@@ -60,7 +66,7 @@ function SpellCastBuffs.OnEffectChangedGround(eventId, changeType, effectSlot, e
     local groundType = {}
     groundType[1] =
     {
-        info = Effects.EffectGroundDisplay[abilityId].buff,
+        info = groundDisplay.buff,
         context = "player1",
         promB = "promb_player",
         promD = "promd_player",
@@ -68,7 +74,7 @@ function SpellCastBuffs.OnEffectChangedGround(eventId, changeType, effectSlot, e
     }
     groundType[2] =
     {
-        info = Effects.EffectGroundDisplay[abilityId].debuff,
+        info = groundDisplay.debuff,
         context = "player2",
         promB = "promb_target",
         promD = "promd_target",
@@ -76,7 +82,7 @@ function SpellCastBuffs.OnEffectChangedGround(eventId, changeType, effectSlot, e
     }
     groundType[3] =
     {
-        info = Effects.EffectGroundDisplay[abilityId].ground,
+        info = groundDisplay.ground,
         context = "ground",
         promB = "promb_ground",
         promD = "promd_ground",
@@ -84,7 +90,7 @@ function SpellCastBuffs.OnEffectChangedGround(eventId, changeType, effectSlot, e
     }
 
     if changeType == EFFECT_RESULT_FADED then
-        if Effects.EffectGroundDisplay[abilityId] and Effects.EffectGroundDisplay[abilityId].noRemove then
+        if groundDisplay.noRemove then
             return
         end -- Ignore some abilities
         local currentTimeMs = GetFrameTimeMilliseconds()
@@ -103,7 +109,7 @@ function SpellCastBuffs.OnEffectChangedGround(eventId, changeType, effectSlot, e
                     if Effects.IsGroundMineAura[abilityId] or Effects.IsGroundMineStack[abilityId] then
                         -- Check to make sure aura exists in case of reloadUI
                         if SpellCastBuffs.EffectsList[context][abilityId] then
-                            SpellCastBuffs.EffectsList[context][abilityId].stack = SpellCastBuffs.EffectsList[context][abilityId].stack - Effects.EffectGroundDisplay[abilityId].stackRemove
+                            SpellCastBuffs.EffectsList[context][abilityId].stack = SpellCastBuffs.EffectsList[context][abilityId].stack - groundDisplay.stackRemove
                             if SpellCastBuffs.EffectsList[context][abilityId].stack == 0 then
                                 SpellCastBuffs.EffectsList[context][abilityId] = nil
                             end
@@ -121,8 +127,8 @@ function SpellCastBuffs.OnEffectChangedGround(eventId, changeType, effectSlot, e
         local duration = endTime - beginTime
         local groundLabel = Effects.EffectOverride[abilityId] and Effects.EffectOverride[abilityId].groundLabel or false
         local toggle = Effects.EffectOverride[abilityId] and Effects.EffectOverride[abilityId].toggle or false
-        iconName = Effects.EffectGroundDisplay[abilityId].icon or iconName
-        effectName = Effects.EffectGroundDisplay[abilityId].name or effectName
+        iconName = groundDisplay.icon or iconName
+        effectName = groundDisplay.name or effectName
 
         for i = 1, 3 do
             if groundType[i].info == true then
@@ -136,18 +142,18 @@ function SpellCastBuffs.OnEffectChangedGround(eventId, changeType, effectSlot, e
                     context = groundType[i].context
                 end
                 if Effects.IsGroundMineAura[abilityId] then
-                    stackCount = Effects.EffectGroundDisplay[abilityId].stackReset
+                    stackCount = groundDisplay.stackReset
                     if Effects.HideGroundMineStacks[abilityId] then
                         stackCount = 0
                     end
                 elseif Effects.IsGroundMineStack[abilityId] then
                     if SpellCastBuffs.EffectsList[context][abilityId] then
-                        stackCount = SpellCastBuffs.EffectsList[context][abilityId].stack + Effects.EffectGroundDisplay[abilityId].stackRemove
+                        stackCount = SpellCastBuffs.EffectsList[context][abilityId].stack + groundDisplay.stackRemove
                     else
                         stackCount = 1
                     end
-                    if stackCount > Effects.EffectGroundDisplay[abilityId].stackReset then
-                        stackCount = Effects.EffectGroundDisplay[abilityId].stackReset
+                    if stackCount > groundDisplay.stackReset then
+                        stackCount = groundDisplay.stackReset
                     end
                 end
 
@@ -186,6 +192,10 @@ function SpellCastBuffs.OnEffectChangedGround(eventId, changeType, effectSlot, e
                         SpellCastBuffs.ApplyEffectRowRefresh(existingGround, groundRow)
                     else
                         SpellCastBuffs.EffectsList[context][abilityId] = groundRow
+                        if groundRow.dur and groundRow.dur > 0 then
+                            SpellCastBuffs.NoteEffectExpiry(groundRow.ends)
+                        end
+                        SpellCastBuffs.MarkLightDirty()
                     end
                 end
             end

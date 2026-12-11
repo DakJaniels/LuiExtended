@@ -90,9 +90,12 @@ function LUIE_PlayerDodgePrediction:GetDodgeCost()
     return zo_max(0, GetAbilityCost(ROLL_DODGE_ABILITY_ID, COMBAT_MECHANIC_FLAGS_STAMINA, nil, "player"))
 end
 
+local cachedStaminaBarAlignment = 1
+local cachedStaminaBarAlignmentSv = nil
+
+--- @param index integer|string|nil
 --- @return integer
-local function GetBarAlignment()
-    local index = UnitFrames.SV.BarAlignPlayerStamina or 1
+local function ResolveStaminaBarAlignment(index)
     if type(index) == "number" then
         return zo_clamp(index, 1, 3)
     end
@@ -103,6 +106,17 @@ local function GetBarAlignment()
         return 3
     end
     return 1
+end
+
+--- @return integer
+local function GetBarAlignment()
+    local index = UnitFrames.SV.BarAlignPlayerStamina or 1
+    if index == cachedStaminaBarAlignmentSv then
+        return cachedStaminaBarAlignment
+    end
+    cachedStaminaBarAlignmentSv = index
+    cachedStaminaBarAlignment = ResolveStaminaBarAlignment(index)
+    return cachedStaminaBarAlignment
 end
 
 --- @param staminaFrame table

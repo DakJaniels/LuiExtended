@@ -751,10 +751,11 @@ function ActionBar.HookGCD()
     function ActionButton:RefreshCooldown()
         local slotnum, hotbarCategory, remain, duration = GetActionButtonCooldownInfo(self)
         local percentComplete = duration > 0 and (1 - remain / duration) or 1
-
-        self:SetCooldownPercentComplete(percentComplete)
+        if IsInGamepadPreferredMode() then
+            self:SetCooldownPercentComplete(percentComplete)
+            self:UpdateUsable(slotnum, hotbarCategory, duration)
+        end
         self.icon.percentComplete = percentComplete
-        self:UpdateUsable(slotnum, hotbarCategory, duration)
     end
 
     ---
@@ -1057,13 +1058,9 @@ function ActionBar.UpdateBarHighlightTables()
                 end
             end
         end
-        local counter = 0
-        for ability_Id, _ in pairs(g_barOverrideCI) do
-            counter = counter + 1
-            local eventName = (moduleName .. "CombatEventBar" .. counter)
-            ActionBar.RegisterBarCombatEvent(eventManager, g_barCombatEventNames, eventName,
-                                             REGISTER_FILTER_ABILITY_ID, ability_Id, REGISTER_FILTER_IS_ERROR, false, REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER)
-        end
+        ActionBar.RegisterBarCombatEvent(eventManager, g_barCombatEventNames, moduleName .. "CombatEventBar", REGISTER_FILTER_IS_ERROR, false, REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER)
+        -- combatTrack buff fades often have no player source on FADE; target = player still clears bar highlight.
+        ActionBar.RegisterBarCombatEvent(eventManager, g_barCombatEventNames, moduleName .. "CombatEventBarFade", REGISTER_FILTER_IS_ERROR, false, REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER, REGISTER_FILTER_COMBAT_RESULT, ACTION_RESULT_EFFECT_FADED)
         for combatTrackAbilityId, maxStacks in pairs(Effects.BarHighlightStack) do
             if g_barOverrideCI[combatTrackAbilityId] then
                 g_barCombatStackMax[combatTrackAbilityId] = maxStacks
@@ -1109,21 +1106,6 @@ function ActionBar.UpdateBarHighlightTables()
             for trackId, thresholds in pairs(Effects.BarHighlightProcSoundThresholds) do
                 ActionBar.PROC_SOUND_THRESHOLDS[trackId] = thresholds
             end
-        end
-        -- combatTrack buff fades often have no player source on FADE; target = player still clears bar highlight.
-        for combatTrackAbilityId in pairs(g_barCombatTrack) do
-            if g_barOverrideCI[combatTrackAbilityId] then
-                counter = counter + 1
-                local eventName = moduleName .. "CombatEventBarFade" .. combatTrackAbilityId
-                ActionBar.RegisterBarCombatEvent(eventManager, g_barCombatEventNames, eventName,
-                                                 REGISTER_FILTER_ABILITY_ID, combatTrackAbilityId, REGISTER_FILTER_IS_ERROR, false, REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER, REGISTER_FILTER_COMBAT_RESULT, ACTION_RESULT_EFFECT_FADED)
-            end
-        end
-        for slottedId in pairs(g_barCombatEventRemap) do
-            counter = counter + 1
-            local eventName = moduleName .. "CombatEventBarFadeSlotted" .. slottedId
-            ActionBar.RegisterBarCombatEvent(eventManager, g_barCombatEventNames, eventName,
-                                             REGISTER_FILTER_ABILITY_ID, slottedId, REGISTER_FILTER_IS_ERROR, false, REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER, REGISTER_FILTER_COMBAT_RESULT, ACTION_RESULT_EFFECT_FADED)
         end
     end
 end
@@ -1378,7 +1360,7 @@ function ActionBar.IsAutomaticAbilityBarSetting()
 end
 
 -- -----------------------------------------------------------------------------
---- Set action bar and cast bar opacity from in-combat / out-of-combat saved values (0–100).
+--- Set action bar and cast bar opacity from in-combat / out-of-combat saved values (0ï¿½100).
 function ActionBar.ApplyDisplayAlpha()
     if not ActionBar.Enabled then
         g_actionBarDisplayAlpha = nil
@@ -1469,38 +1451,51 @@ end
 -- Shown only while this slot has no live LUIE remain (g_toggledSlotsRemain / g_triggeredSlotsRemain).
 local GAME_FALLBACK_MIN_REMAIN_MS = 1000
 
+--- @type table<integer, integer>
+local g_slotLiveLuiRemainStamp = {}
+local g_liveLuiRemainStampCurrent = 0
+
+local function BeginLiveLuiRemainStamp()
+    g_liveLuiRemainStampCurrent = g_liveLuiRemainStampCurrent + 1
+end
+
+--- @param luiSlotNum integer|nil
+local function MarkSlotHasLiveLuiRemain(luiSlotNum)
+    if luiSlotNum then
+        g_slotLiveLuiRemainStamp[luiSlotNum] = g_liveLuiRemainStampCurrent
+    end
+end
+
 --- @param slotByAbilityId table<integer, integer>
 --- @param remainByAbilityId table<integer, integer>
---- @param luiSlotNum integer
 --- @param currentTimeMS integer
---- @return boolean
-local function MappedSlotRemainIsLive(slotByAbilityId, remainByAbilityId, luiSlotNum, currentTimeMS)
-    for abilityId, mappedSlotNum in pairs(slotByAbilityId) do
-        if mappedSlotNum == luiSlotNum then
-            local effectEndTimeMs = remainByAbilityId[abilityId]
-            if effectEndTimeMs and effectEndTimeMs > currentTimeMS then
-                return true
-            end
+local function MarkLiveRemainSlotsFromMap(slotByAbilityId, remainByAbilityId, currentTimeMS)
+    for abilityId, effectEndTimeMs in pairs(remainByAbilityId) do
+        if effectEndTimeMs and effectEndTimeMs > currentTimeMS then
+            MarkSlotHasLiveLuiRemain(slotByAbilityId[abilityId])
         end
     end
-    return false
+end
+
+--- @param currentTimeMS integer
+local function RebuildSlotHasLiveLuiRemainCache(currentTimeMS)
+    BeginLiveLuiRemainStamp()
+    MarkLiveRemainSlotsFromMap(g_toggledSlotsFront, g_toggledSlotsRemain, currentTimeMS)
+    MarkLiveRemainSlotsFromMap(g_toggledSlotsBack, g_toggledSlotsRemain, currentTimeMS)
+    MarkLiveRemainSlotsFromMap(g_triggeredSlotsFront, g_triggeredSlotsRemain, currentTimeMS)
+    MarkLiveRemainSlotsFromMap(g_triggeredSlotsBack, g_triggeredSlotsRemain, currentTimeMS)
 end
 
 --- @param luiSlotNum integer
---- @param currentTimeMS integer
+--- @param currentTimeMS integer|nil
 --- @return boolean
 local function SlotHasLiveLuiRemain(luiSlotNum, currentTimeMS)
-    if MappedSlotRemainIsLive(g_toggledSlotsFront, g_toggledSlotsRemain, luiSlotNum, currentTimeMS) then
-        return true
-    end
-    if MappedSlotRemainIsLive(g_toggledSlotsBack, g_toggledSlotsRemain, luiSlotNum, currentTimeMS) then
-        return true
-    end
-    if MappedSlotRemainIsLive(g_triggeredSlotsFront, g_triggeredSlotsRemain, luiSlotNum, currentTimeMS) then
-        return true
-    end
-    return MappedSlotRemainIsLive(g_triggeredSlotsBack, g_triggeredSlotsRemain, luiSlotNum, currentTimeMS)
+    return g_slotLiveLuiRemainStamp[luiSlotNum] == g_liveLuiRemainStampCurrent
 end
+
+--- @type table<integer, integer>
+local g_gameFallbackRefreshedStamp = {}
+local g_gameFallbackPassStamp = 0
 
 --- @return boolean
 local function GameFallbackTimersAreEnabled()
@@ -1696,7 +1691,9 @@ OnGameFallbackEffectUpdated = function (hotbarCategory, actionSlotIndex)
         return
     end
     CaptureGameFallbackEndTime(luiSlotNum, GetFrameTimeMilliseconds())
-    UpdateGameFallbackSlot(luiSlotNum, GetGameTimeMilliseconds(), false)
+    local currentTimeMS = GetGameTimeMilliseconds()
+    RebuildSlotHasLiveLuiRemainCache(currentTimeMS)
+    UpdateGameFallbackSlot(luiSlotNum, currentTimeMS, false)
 end
 
 --- @param luiSlotNum integer
@@ -1808,8 +1805,10 @@ local function ApplyNativeActionButtonTimerVisibility()
         return
     end
     if GameFallbackTimersAreEnabled() then
-        ForEachNativeActionButton(HideNativeActionButtonTimer)
-        g_nativeActionButtonTimersHidden = true
+        if not g_nativeActionButtonTimersHidden then
+            ForEachNativeActionButton(HideNativeActionButtonTimer)
+            g_nativeActionButtonTimersHidden = true
+        end
         return
     end
     if not g_nativeActionButtonTimersHidden then
@@ -1841,7 +1840,8 @@ end
 
 --- @param currentTimeMS integer
 --- @param resnapshotFromApi boolean|nil True on hotbar rebuilds. FancyActionBar+ OnAllHotbarsUpdated ticks overlays immediately; ZOS UpdateAllSlots calls SetTimer again.
-UpdateGameFallbackTimers = function (currentTimeMS, resnapshotFromApi)
+--- @param liveRemainCacheReady boolean|nil
+UpdateGameFallbackTimers = function (currentTimeMS, resnapshotFromApi, liveRemainCacheReady)
     ApplyNativeActionButtonTimerVisibility()
     if not GameFallbackTimersAreEnabled() then
         ClearAllGameFallbackSlots()
@@ -1851,27 +1851,27 @@ UpdateGameFallbackTimers = function (currentTimeMS, resnapshotFromApi)
         return
     end
 
-    local refreshedSlots = {}
+    if not liveRemainCacheReady then
+        RebuildSlotHasLiveLuiRemainCache(currentTimeMS)
+    end
+
+    g_gameFallbackPassStamp = g_gameFallbackPassStamp + 1
+    local passStamp = g_gameFallbackPassStamp
     ForEachGameFallbackSlot(function (luiSlotNum)
-        refreshedSlots[luiSlotNum] = true
+        g_gameFallbackRefreshedStamp[luiSlotNum] = passStamp
         UpdateGameFallbackSlot(luiSlotNum, currentTimeMS, resnapshotFromApi)
     end)
 
-    local staleSlots = {}
     for luiSlotNum, _ in pairs(g_gameFallbackVisible) do
-        if not refreshedSlots[luiSlotNum] then
-            staleSlots[#staleSlots + 1] = luiSlotNum
+        if g_gameFallbackRefreshedStamp[luiSlotNum] ~= passStamp then
+            HideGameFallbackSlot(luiSlotNum, g_gameFallbackAbilityId[luiSlotNum])
         end
-    end
-    for slotIndex = 1, #staleSlots do
-        local luiSlotNum = staleSlots[slotIndex]
-        HideGameFallbackSlot(luiSlotNum, g_gameFallbackAbilityId[luiSlotNum])
     end
 end
 
 --- Settings and other callers re-read the game remain once, then the update loop counts down from that end time.
 function ActionBar.UpdateGameFallbackTimers(currentTimeMS)
-    UpdateGameFallbackTimers(currentTimeMS, true)
+    UpdateGameFallbackTimers(currentTimeMS, true, false)
 end
 
 -- -----------------------------------------------------------------------------
@@ -1898,6 +1898,8 @@ function ActionBar.OnUpdate(currentTimeMS)
         end
     end
 
+    BeginLiveLuiRemainStamp()
+
     -- Procs
     for highlightAbilityId, effectEndTimeMs in pairs(g_triggeredSlotsRemain) do
         local remain = effectEndTimeMs - currentTimeMS
@@ -1914,6 +1916,9 @@ function ActionBar.OnUpdate(currentTimeMS)
                 backAnim:Stop()
             end
             g_triggeredSlotsRemain[highlightAbilityId] = nil
+        else
+            MarkSlotHasLiveLuiRemain(frontSlotNum)
+            MarkSlotHasLiveLuiRemain(backSlotNum)
         end
         -- Update Label (FRONT)(BACK)
         if ActionBar.SV.BarShowLabel and remain then
@@ -1937,6 +1942,8 @@ function ActionBar.OnUpdate(currentTimeMS)
             if  (g_barCombatStackNoExpire[highlightAbilityId] or IsGrimFocusTrack(highlightAbilityId))
             and g_toggledSlotsStack[highlightAbilityId] and g_toggledSlotsStack[highlightAbilityId] > 0 then
                 g_toggledSlotsRemain[highlightAbilityId] = currentTimeMS + BAR_COMBAT_STACK_PLACEHOLDER_REMAIN_MS
+                MarkSlotHasLiveLuiRemain(frontSlotNum)
+                MarkSlotHasLiveLuiRemain(backSlotNum)
             else
                 if frontToggle then
                     ActionBar.HideSlot(frontSlotNum, highlightAbilityId)
@@ -1947,6 +1954,9 @@ function ActionBar.OnUpdate(currentTimeMS)
                 g_toggledSlotsRemain[highlightAbilityId] = nil
                 g_toggledSlotsStack[highlightAbilityId] = nil
             end
+        else
+            MarkSlotHasLiveLuiRemain(frontSlotNum)
+            MarkSlotHasLiveLuiRemain(backSlotNum)
         end
         -- Update Label (BACK)
         if ActionBar.SV.BarShowLabel and remain then
@@ -1959,7 +1969,7 @@ function ActionBar.OnUpdate(currentTimeMS)
         end
     end
 
-    UpdateGameFallbackTimers(currentTimeMS)
+    UpdateGameFallbackTimers(currentTimeMS, nil, true)
 
     -- Quickslot cooldown
     if ActionBar.SV.PotionTimerShow then
@@ -2492,7 +2502,7 @@ local function GetSkullChargeSource(trackId)
     return Effects.BarHighlightSkullChargeSource and Effects.BarHighlightSkullChargeSource[trackId]
 end
 
---- Necromancer skull: bar label capped by BarHighlightSkullChargeTrack (Flame/Ricochet 1–2, Venom 1–3). Proc at label max.
+--- Necromancer skull: bar label capped by BarHighlightSkullChargeTrack (Flame/Ricochet 1ï¿½2, Venom 1ï¿½3). Proc at label max.
 local function GetSkullDisplayStack(trackId, rawStack)
     if not rawStack or rawStack <= 0 then
         return nil
@@ -3143,7 +3153,7 @@ local function OnEffectGained(abilityId, unitTag, endTime, stackCount, changeTyp
 end
 
 -- Extra returns here - passThrough & savedId
---- Handles EVENT_EFFECT_CHANGED: bar highlights, cast bar break, SETHOTBAR backbar hide, BarHighlightSwap, etc.
+--- Handles EVENT_EFFECT_CHANGED: bar highlights, cast bar break, BarHighlightSwap, etc.
 --- @param changeType EffectResult
 --- @param effectSlot integer
 --- @param effectName string
@@ -3187,13 +3197,6 @@ function ActionBar.OnEffectChanged(changeType, effectSlot, effectName, unitTag, 
     local combatTrackRemap = g_barCombatEventRemap[abilityId]
     if combatTrackRemap then
         abilityId = combatTrackRemap
-    end
-
-    -- Auto-hide back bar when abilityType is SETHOTBAR (e.g. Volendrung mythic forces weapon bar swap)
-    if unitTag == "player" and abilityType == ABILITY_TYPE_SETHOTBAR then
-        if Backbar.OnSetHotbarEffect(changeType) then
-            return
-        end
     end
 
     -- Update ultimate label on vampire stage change.

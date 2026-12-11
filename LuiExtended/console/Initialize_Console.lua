@@ -53,13 +53,11 @@ local function OnAddOnLoaded(eventId, addonName)
     -- -----------------------------------------------------------------------------
     -- Initialize Hooks
     LUIE.API_Hooks()
-    if LUIE.SV.CustomIcons then
-        LUIE.HookActionButton()
-        LUIE.InitializeHooksSkillAdvisor()
-        LUIE.HookGamePadIcons()
-        LUIE.HookGamePadStats()
-        LUIE.HookGamePadMap()
-    end
+    LUIE.HookActionButton()
+    LUIE.InitializeHooksSkillAdvisor()
+    LUIE.HookGamePadIcons()
+    LUIE.HookGamePadStats()
+    LUIE.HookGamePadMap()
     LUIE.RegisterDebugEnvironmentLogoutHooks()
     -- -----------------------------------------------------------------------------
     -- Toggle Alert Frame Visibility if needed

@@ -750,8 +750,15 @@ end
 
 function ChatAnnouncements.RegisterAbilityProgressionXpEvents()
     eventManager:UnregisterForEvent(moduleName, EVENT_ABILITY_PROGRESSION_XP_UPDATE)
+    eventManager:UnregisterForEvent(moduleName .. "AbilityXpSkills", EVENT_SKILLS_FULL_UPDATE)
     if ChatAnnouncements.SV.Skills.SkillAbilityXpCA or ChatAnnouncements.SV.Skills.SkillAbilityXpAlert then
         eventManager:RegisterForEvent(moduleName, EVENT_ABILITY_PROGRESSION_XP_UPDATE, ChatAnnouncements.OnAbilityProgressionXpUpdate)
+        eventManager:RegisterForEvent(moduleName .. "AbilityXpSkills", EVENT_SKILLS_FULL_UPDATE, function ()
+            ChatAnnouncements.MarkAbilityProgressionXpCacheDirty()
+            ChatAnnouncements.RefreshAbilityProgressionXpCache()
+        end)
+        ChatAnnouncements.RefreshAbilityProgressionXpCache()
+    else
         ChatAnnouncements.RefreshAbilityProgressionXpCache()
     end
 end

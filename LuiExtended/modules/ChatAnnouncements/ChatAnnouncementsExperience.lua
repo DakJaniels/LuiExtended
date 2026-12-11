@@ -33,6 +33,8 @@ local g_guildSkillThrottleLine = nil -- Grab the name for Fighter's Guild reputa
 
 -- Ability Progression XP cache, keyed by progressionIndex, storing the prior XP window to derive the gain.
 local g_abilityProgressionXpCache = {}
+local g_abilityProgressionXpCacheBuilt = false
+local g_abilityProgressionXpCacheDirty = false
 
 ------------------------------------------------
 -- FUNCTIONS -----------------------------------
@@ -242,12 +244,23 @@ function ChatAnnouncements.PrintBufferedGuildRep()
     g_guildSkillThrottleLine = ""
 end
 
-function ChatAnnouncements.RefreshAbilityProgressionXpCache()
-    g_abilityProgressionXpCache = {}
+function ChatAnnouncements.MarkAbilityProgressionXpCacheDirty()
+    g_abilityProgressionXpCacheDirty = true
+end
 
+function ChatAnnouncements.RefreshAbilityProgressionXpCache()
     if not (ChatAnnouncements.SV.Skills.SkillAbilityXpCA or ChatAnnouncements.SV.Skills.SkillAbilityXpAlert) then
+        g_abilityProgressionXpCache = {}
+        g_abilityProgressionXpCacheBuilt = false
+        g_abilityProgressionXpCacheDirty = false
         return
     end
+
+    if g_abilityProgressionXpCacheBuilt and not g_abilityProgressionXpCacheDirty then
+        return
+    end
+
+    g_abilityProgressionXpCache = {}
 
     local numSkillTypes = GetNumSkillTypes()
     for skillType = 1, numSkillTypes do
@@ -263,6 +276,9 @@ function ChatAnnouncements.RefreshAbilityProgressionXpCache()
             end
         end
     end
+
+    g_abilityProgressionXpCacheBuilt = true
+    g_abilityProgressionXpCacheDirty = false
 end
 
 --- @param progressionIndex integer

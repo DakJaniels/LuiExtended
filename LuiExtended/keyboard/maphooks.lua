@@ -292,8 +292,12 @@ function LUIE.HookKeyboardMap()
             --- @diagnostic disable-next-line: redundant-parameter
             local abilityId = info.abilityFunction(index, self.campaignId)
             local name = GetAbilityName(abilityId)
-            local icon = (Effects.EffectOverride[abilityId] and Effects.EffectOverride[abilityId].passiveIcon) and Effects.EffectOverride[abilityId].passiveIcon or GetAbilityIcon(abilityId)       -- Get Updated LUIE AbilityIcon here
-            local description = (Effects.EffectOverride[abilityId] and Effects.EffectOverride[abilityId].tooltip) and Effects.EffectOverride[abilityId].tooltip or GetAbilityDescription(abilityId) -- Get Updated LUIE Tooltip here
+            local effectOverride = Effects.EffectOverride[abilityId]
+            local icon = GetAbilityIcon(abilityId)
+            if LUIE.SV.CustomIcons and effectOverride and effectOverride.passiveIcon then
+                icon = effectOverride.passiveIcon
+            end
+            local description = (effectOverride and effectOverride.tooltip) and effectOverride.tooltip or GetAbilityDescription(abilityId)
 
             if info.countText then
                 if info.countText == 0 then

@@ -25,6 +25,16 @@ function SpellCastBuffs.DisplayWerewolfIcon()
     local contextTarget = "player1"
     local context = SpellCastBuffs.DetermineContextSimple(contextTarget, SpellCastBuffs.werewolfId, SpellCastBuffs.werewolfName)
     local power = GetUnitPower("player", COMBAT_MECHANIC_FLAGS_WEREWOLF)
+    local werewolfPowerFraction = power * 0.001
+    local existingIndicator = SpellCastBuffs.EffectsList[context]["Werewolf Indicator"]
+    if existingIndicator then
+        existingIndicator.werewolf = werewolfPowerFraction
+        existingIndicator.id = SpellCastBuffs.werewolfId
+        existingIndicator.name = SpellCastBuffs.werewolfName
+        existingIndicator.icon = SpellCastBuffs.werewolfIcon
+        SpellCastBuffs.MarkLightDirty()
+        return
+    end
     SpellCastBuffs.EffectsList[context]["Werewolf Indicator"] =
     {
         target = "player",
@@ -38,14 +48,21 @@ function SpellCastBuffs.DisplayWerewolfIcon()
         forced = "short",
         restart = true,
         iconNum = 0,
-        werewolf = power * 0.001,
+        werewolf = werewolfPowerFraction,
     }
+    SpellCastBuffs.MarkDisplayDirty()
+    SpellCastBuffs.MarkLightDirty()
 end
 
 function SpellCastBuffs.HideWerewolfIcon()
     local contextTarget = "player1"
     local context = SpellCastBuffs.DetermineContextSimple(contextTarget, SpellCastBuffs.werewolfId, SpellCastBuffs.werewolfName)
+    if SpellCastBuffs.EffectsList[context]["Werewolf Indicator"] == nil then
+        return
+    end
     SpellCastBuffs.EffectsList[context]["Werewolf Indicator"] = nil
+    SpellCastBuffs.MarkDisplayDirty()
+    SpellCastBuffs.MarkLightDirty()
 end
 
 -- Get Werewolf State for Werewolf Buff Tracker

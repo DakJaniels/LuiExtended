@@ -523,6 +523,10 @@ function SpellCastBuffs.ApplyEffectRowRefresh(existing, fields)
     existing.iconNum = iconNum
     existing.displayUid = displayUid
     existing.restart = true
+    if fields.dur and fields.dur > 0 then
+        SpellCastBuffs.NoteEffectExpiry(fields.ends)
+    end
+    SpellCastBuffs.MarkLightDirty()
     return existing
 end
 
@@ -626,7 +630,11 @@ function SpellCastBuffs.SetFakeCombatEffect(context, abilityId, entry)
         return
     end
     effectsList[uid] = entry
+    if entry.dur and entry.dur > 0 then
+        SpellCastBuffs.NoteEffectExpiry(entry.ends)
+    end
     SpellCastBuffs.MarkDisplayDirty()
+    SpellCastBuffs.MarkLightDirty()
 end
 
 --- Remove other EffectsList rows that share the same UI container and ability id (e.g. ground + reticleover2 -> target debuffs).

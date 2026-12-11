@@ -55,11 +55,12 @@ UnitFrames.AvaCustFrames = {}
 
 --- Regen/degen strip control created by CreateRegenAnimation (texture + looping translate timeline).
 --- @class UnitFrames.RegenStripControl : TextureControl
---- @field animation AnimationObjectTranslate
---- @field timeline AnimationTimeline
+--- @field animation AnimationObjectTranslate|nil
+--- @field timeline AnimationTimeline|nil
 --- @field regenDistanceMult number translate distance as a fraction of the bar width (Shared.ResizeRegenAnimation)
 --- @field regenOffsetXMult number translate start X as a fraction of the bar width (Shared.ResizeRegenAnimation)
 --- @field regenOffsetY number anchor Y offset reused when the translate offsets are recomputed
+--- @field regenDims table|nil { usableWidth, usableHeight }
 
 --- Default frame power entry (label + color, optional threshold for target).
 --- @class UnitFrames.DefaultFramePowerEntry

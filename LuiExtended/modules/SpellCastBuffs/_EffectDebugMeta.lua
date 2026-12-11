@@ -522,9 +522,22 @@ local function isMundusStoneBuffIndex(unitTag, buffListIndex)
     return false
 end
 
+-- GetAbilityNumDerivedStats and GetAbilityNumAdvancedStats crash the client on ability 220549.
+local ABILITY_ID_CLIENT_CRASH_ABILITY_STAT_APIS = 220549
+
+--- @param abilityId integer
+--- @return boolean
+local function shouldSkipAbilityStatApiDebug(abilityId)
+    return abilityId == ABILITY_ID_CLIENT_CRASH_ABILITY_STAT_APIS
+end
+
 --- @param abilityId integer
 --- @param addLine fun(label: string, value: string)
 local function addDerivedStatDebugLines(abilityId, addLine)
+    if shouldSkipAbilityStatApiDebug(abilityId) then
+        addLine("Derived #", "skipped (client crash API)")
+        return
+    end
     local numDerived = GetAbilityNumDerivedStats(abilityId)
     if not numDerived or numDerived < 1 then
         return
@@ -550,6 +563,10 @@ end
 --- @param abilityId integer
 --- @param addLine fun(label: string, value: string)
 local function addAdvancedStatDebugLines(abilityId, addLine)
+    if shouldSkipAbilityStatApiDebug(abilityId) then
+        addLine("Advanced #", "skipped (client crash API)")
+        return
+    end
     local numAdvanced = GetAbilityNumAdvancedStats(abilityId)
     if not numAdvanced or numAdvanced < 1 then
         return
