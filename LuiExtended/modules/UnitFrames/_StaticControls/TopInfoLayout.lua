@@ -5,8 +5,8 @@
 --- @class (partial) UnitFrames
 local UnitFrames = LUIE.UnitFrames
 
---- @class LUIE_CustomFrameObject
-local FrameObject = LUIE_CustomFrameObject
+--- @class UnitFrames.CustomFrameObject
+local FrameObject = UnitFrames.CustomFrameObject
 
 local TOPINFO_OVERLAND_ICON_SIZE = 20
 local TOPINFO_LEVEL_ICON_SIZE = 18
@@ -28,7 +28,7 @@ local function StripMarkupForStringWidth(text)
     return (zo_strgsub(text, "%^%a+", "")) or text
 end
 
---- @param self LUIE_CustomFrameObject
+--- @param self UnitFrames.CustomFrameObject
 --- @return string|nil
 local function ResolveTopInfoUnitTag(self)
     local unitTag = self.unitTag
@@ -43,7 +43,7 @@ local function ResolveTopInfoUnitTag(self)
     return unitTag
 end
 
---- @param self LUIE_CustomFrameObject
+--- @param self UnitFrames.CustomFrameObject
 function FrameObject.UpdateTopInfoOverlandIcon(self)
     local overlandIcon = self.overlandDifficultyIcon
     if overlandIcon == nil then
@@ -64,7 +64,7 @@ function FrameObject.UpdateTopInfoOverlandIcon(self)
     end
 end
 
---- @param self LUIE_CustomFrameObject
+--- @param self UnitFrames.CustomFrameObject
 function FrameObject.RefreshTopInfoForLayout(self)
     if not FrameObject.HasCustomTopInfoFrameCategory(self) then
         return
@@ -91,7 +91,7 @@ function FrameObject.RefreshTopInfoForLayout(self)
     end
 end
 
---- @param self LUIE_CustomFrameObject
+--- @param self UnitFrames.CustomFrameObject
 local function HideTopInfoLevelClusterWhenInactive(self)
     if self.levelIcon then
         self.levelIcon:SetHidden(true)
@@ -104,7 +104,7 @@ local function HideTopInfoLevelClusterWhenInactive(self)
     end
 end
 
---- @param self LUIE_CustomFrameObject
+--- @param self UnitFrames.CustomFrameObject
 --- @param rowOffsetY number
 --- @param baseStartX number|nil
 --- @return number rowStartX
@@ -156,7 +156,7 @@ local function ResolveTopInfoChampionPoints(unitTag)
     return GetUnitChampionPoints(unitTag)
 end
 
---- @param self LUIE_CustomFrameObject
+--- @param self UnitFrames.CustomFrameObject
 function FrameObject.UpdateTopInfoLevelRow(self)
     if not FrameObject.HasCustomTopInfoFrameCategory(self) then
         return
@@ -295,7 +295,7 @@ local function GetTopInfoNameRowUsedWidth(label, maxWidth)
 end
 
 --- Restores the full caption font on the name so row height is measured from the configured size.
---- @param self LUIE_CustomFrameObject
+--- @param self UnitFrames.CustomFrameObject
 --- @return table|nil appearance
 --- @return boolean canShrink
 local function ApplyTopInfoNameFullFont(self)
@@ -307,7 +307,7 @@ local function ApplyTopInfoNameFullFont(self)
     return appearance, canShrink
 end
 
---- @param self LUIE_CustomFrameObject
+--- @param self UnitFrames.CustomFrameObject
 --- @return TextureControl|nil
 local function GetTopInfoActiveLevelIcon(self)
     if self.veterancyRankIcon and not self.veterancyRankIcon:IsControlHidden() then
@@ -321,7 +321,7 @@ end
 
 --- Width of CP/level icon plus numeric text for TopInfo row layout.
 --- Call after ApplyTopInfoRowHeight so icon dimensions are final.
---- @param self LUIE_CustomFrameObject
+--- @param self UnitFrames.CustomFrameObject
 --- @param showLevelRow boolean
 --- @return number
 local function GetTopInfoLevelClusterRequiredWidth(self, showLevelRow)
@@ -347,7 +347,7 @@ local function GetTopInfoLevelClusterRequiredWidth(self, showLevelRow)
     return iconWidth + 1 + textWidth
 end
 
---- @param self LUIE_CustomFrameObject
+--- @param self UnitFrames.CustomFrameObject
 --- @param rowOffsetY number
 local function ApplyTopInfoRowHeight(self, rowOffsetY)
     local rowHeight = self.name:GetTextHeight()
@@ -373,7 +373,7 @@ local function ApplyTopInfoRowHeight(self, rowOffsetY)
     end
 end
 
---- @param self LUIE_CustomFrameObject
+--- @param self UnitFrames.CustomFrameObject
 --- @param rowOffsetY number
 --- @param rowStartX number
 --- @param showLevelRow boolean
@@ -433,7 +433,7 @@ end
 --  must not overlap). Computed before the shared engine runs.
 -- -----------------------------------------------------------------------------
 
---- @param self LUIE_CustomFrameObject
+--- @param self UnitFrames.CustomFrameObject
 --- @param rightReserved number
 --- @return number
 local function AddCustomIconRightReserved(self, rightReserved)
@@ -448,7 +448,7 @@ end
 
 --- Class icon stays on the right edge. Beside-class puts the portrait on its inner side.
 --- Replace-class puts the portrait in the class slot. Left-of-name was already anchored from the left.
---- @param self LUIE_CustomFrameObject
+--- @param self UnitFrames.CustomFrameObject
 local function AnchorTopInfoClassAndCustomIcon(self)
     if self.classIcon then
         self.classIcon:ClearAnchors()
@@ -470,7 +470,7 @@ local function AnchorTopInfoClassAndCustomIcon(self)
 end
 
 --- Friend icon and difficulty stars chain off the inner right icon. A left-of-name portrait is not that icon.
---- @param self LUIE_CustomFrameObject
+--- @param self UnitFrames.CustomFrameObject
 --- @return Control
 local function GetTopInfoInnerRightAnchor(self)
     if  UnitFrames.SV.CustomIconPosition ~= UnitFrames.CUSTOM_ICON_POSITION_LEFT_OF_NAME
@@ -483,7 +483,7 @@ local function GetTopInfoInnerRightAnchor(self)
     return self.topInfo
 end
 
---- @param self LUIE_CustomFrameObject
+--- @param self UnitFrames.CustomFrameObject
 --- @return number
 local function ComputeTopInfoPlayerRightReserved(self)
     local rightReserved = 0
@@ -493,7 +493,7 @@ local function ComputeTopInfoPlayerRightReserved(self)
     return AddCustomIconRightReserved(self, rightReserved)
 end
 
---- @param self LUIE_CustomFrameObject
+--- @param self UnitFrames.CustomFrameObject
 --- @return number
 local function ComputeTopInfoTargetRightReserved(self)
     local rightReserved = 1
@@ -515,7 +515,7 @@ local function ComputeTopInfoTargetRightReserved(self)
     return AddCustomIconRightReserved(self, rightReserved)
 end
 
---- @param self LUIE_CustomFrameObject
+--- @param self UnitFrames.CustomFrameObject
 --- @return number
 local function ComputeTopInfoSmallGroupRightReserved(self)
     local rightReserved = SMALL_GROUP_RIGHT_PADDING
@@ -528,7 +528,7 @@ local function ComputeTopInfoSmallGroupRightReserved(self)
     return AddCustomIconRightReserved(self, rightReserved)
 end
 
---- @param self LUIE_CustomFrameObject
+--- @param self UnitFrames.CustomFrameObject
 --- @return number
 local function ComputeTopInfoAvaTargetRightReserved(self)
     local rightReserved = 0
@@ -543,7 +543,7 @@ end
 --- visible end of the name, while reserving `rightReserved` for the TOPRIGHT chrome
 --- that the caller anchors afterwards. Assumes UpdateTopInfoLevelRow already set the
 --- level text and icon visibility (via RefreshTopInfoForLayout).
---- @param self LUIE_CustomFrameObject
+--- @param self UnitFrames.CustomFrameObject
 --- @param rowOffsetY number
 --- @param rowStartX number x after overland (and small group leader gutter)
 --- @param rightReserved number
@@ -585,7 +585,7 @@ local function LayoutTopInfoCaptionRow(self, rowOffsetY, rowStartX, rightReserve
     LayoutTopInfoLevelCluster(self, rowOffsetY, levelStart, showLevelRow, rightReserved)
 end
 
---- @param self LUIE_CustomFrameObject
+--- @param self UnitFrames.CustomFrameObject
 function FrameObject.LayoutTopInfoSmallGroup(self)
     if self.frameCategory ~= "smallGroup" then
         return
@@ -616,7 +616,7 @@ function FrameObject.LayoutTopInfoSmallGroup(self)
     end
 end
 
---- @param self LUIE_CustomFrameObject
+--- @param self UnitFrames.CustomFrameObject
 function FrameObject.LayoutTopInfoPlayer(self)
     if self.frameCategory ~= "player" then
         return
@@ -634,7 +634,7 @@ function FrameObject.LayoutTopInfoPlayer(self)
     AnchorTopInfoClassAndCustomIcon(self)
 end
 
---- @param self LUIE_CustomFrameObject
+--- @param self UnitFrames.CustomFrameObject
 function FrameObject.LayoutTopInfoTarget(self)
     if self.frameCategory ~= "target" then
         return
@@ -687,7 +687,7 @@ function FrameObject.LayoutTopInfoTarget(self)
     end
 end
 
---- @param self LUIE_CustomFrameObject
+--- @param self UnitFrames.CustomFrameObject
 function FrameObject.LayoutTopInfoAvaTarget(self)
     if self.frameCategory ~= "avaTarget" then
         return
@@ -730,7 +730,7 @@ function FrameObject.LayoutTopInfoAvaTarget(self)
     end
 end
 
---- @param self LUIE_CustomFrameObject
+--- @param self UnitFrames.CustomFrameObject
 function FrameObject.LayoutTopInfoForFrame(self)
     if not FrameObject.HasCustomTopInfoFrameCategory(self) then
         return

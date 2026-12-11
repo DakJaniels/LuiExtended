@@ -15,7 +15,7 @@ local MINIMAP_AUTO_ZOOM_EDGE_THROTTLE_MS = 600
 
 --- Zoom, content size and scroll math for the minimap scroll area.
 --- Callbacks: "ZoomChanged"(zoom, revealTemporarily), "ContentSizeChanged"(contentWidth, contentHeight), "FollowChanged"(followsPlayer).
---- @class LUIE_MiniMap_PanAndZoom : ZO_InitializingCallbackObject
+--- @class LUIE.MiniMap.PanAndZoom : ZO_InitializingCallbackObject
 --- @field scroll ScrollControl
 --- @field map Control
 --- @field zoom number
@@ -28,11 +28,12 @@ local MINIMAP_AUTO_ZOOM_EDGE_THROTTLE_MS = 600
 --- @field holdZoomSavedValue number|nil
 --- @field lastZoomContextSignature string|nil
 --- @field nextAutoZoomEdgeCheckMs number
-LUIE_MiniMap_PanAndZoom = ZO_InitializingCallbackObject:Subclass()
+local PanAndZoom = ZO_InitializingCallbackObject:Subclass()
+MiniMap.PanAndZoom = PanAndZoom
 
 --- @param scrollControl ScrollControl
 --- @param mapControl Control
-function LUIE_MiniMap_PanAndZoom:Initialize(scrollControl, mapControl)
+function PanAndZoom:Initialize(scrollControl, mapControl)
     self.scroll = scrollControl
     self.map = mapControl
     self.zoom = MiniMap.SV.resetZoomLevel or MiniMap.Defaults.resetZoomLevel
@@ -52,32 +53,32 @@ end
 -- Content size ---------------------------------------------------------------
 
 --- @return boolean
-function LUIE_MiniMap_PanAndZoom:HasMap()
+function PanAndZoom:HasMap()
     return self.baseWidth > 0 and self.baseHeight > 0
 end
 
 --- @return number
-function LUIE_MiniMap_PanAndZoom:GetContentWidth()
+function PanAndZoom:GetContentWidth()
     return self.zoom * self.baseWidth
 end
 
 --- @return number
-function LUIE_MiniMap_PanAndZoom:GetContentHeight()
+function PanAndZoom:GetContentHeight()
     return self.zoom * self.baseHeight
 end
 
 --- @return number
-function LUIE_MiniMap_PanAndZoom:GetZoom()
+function PanAndZoom:GetZoom()
     return self.zoom
 end
 
 --- Pin scale curve shared with EsoUI/Ingame/Map/MapPin.lua:2882 (zo_clamp(curvedZoom, MIN_PIN_SCALE, MAX_PIN_SCALE)).
 --- @return number
-function LUIE_MiniMap_PanAndZoom:GetCurvedPinScale()
+function PanAndZoom:GetCurvedPinScale()
     return zo_clamp(self.zoom, MiniMap.MINIMAP_PIN_MIN_SCALE, MiniMap.MINIMAP_PIN_MAX_SCALE)
 end
 
-function LUIE_MiniMap_PanAndZoom:ApplyContentSize()
+function PanAndZoom:ApplyContentSize()
     local contentWidth = self:GetContentWidth()
     local contentHeight = self:GetContentHeight()
     self.map:SetDimensions(contentWidth, contentHeight)
@@ -86,7 +87,7 @@ end
 
 --- @param baseWidth number
 --- @param baseHeight number
-function LUIE_MiniMap_PanAndZoom:SetBaseMapSize(baseWidth, baseHeight)
+function PanAndZoom:SetBaseMapSize(baseWidth, baseHeight)
     if baseWidth == self.baseWidth and baseHeight == self.baseHeight then
         return
     end
@@ -99,7 +100,7 @@ end
 
 --- Whole zone visible; map content not smaller than scroll area (no letterboxing).
 --- @return number
-function LUIE_MiniMap_PanAndZoom:GetMinimumZoom()
+function PanAndZoom:GetMinimumZoom()
     if not self:HasMap() then
         return MiniMap.MINIMAP_ZOOM_MIN_FALLBACK
     end
@@ -113,13 +114,13 @@ end
 
 --- @param zoom number
 --- @return number
-function LUIE_MiniMap_PanAndZoom:ClampZoomValue(zoom)
+function PanAndZoom:ClampZoomValue(zoom)
     return zo_clamp(zoom, self:GetMinimumZoom(), MiniMap.MINIMAP_ZOOM_MAX)
 end
 
 --- @param zoom number
 --- @param revealTemporarily boolean|nil
-function LUIE_MiniMap_PanAndZoom:SetZoom(zoom, revealTemporarily)
+function PanAndZoom:SetZoom(zoom, revealTemporarily)
     local previousContentWidth = self:GetContentWidth()
     local previousContentHeight = self:GetContentHeight()
     local clampedZoom = self:ClampZoomValue(zoom)
@@ -136,7 +137,7 @@ end
 
 --- @param delta number 0 resets to the saved default zoom, otherwise a wheel/keybind step count.
 --- @param revealTemporarily boolean|nil
-function LUIE_MiniMap_PanAndZoom:ApplyZoom(delta, revealTemporarily)
+function PanAndZoom:ApplyZoom(delta, revealTemporarily)
     if delta == 0 then
         self:SetZoom(MiniMap.SV.resetZoomLevel or MiniMap.Defaults.resetZoomLevel, revealTemporarily)
     else
@@ -145,12 +146,12 @@ function LUIE_MiniMap_PanAndZoom:ApplyZoom(delta, revealTemporarily)
 end
 
 --- @param revealTemporarily boolean|nil
-function LUIE_MiniMap_PanAndZoom:ClampZoomToLimits(revealTemporarily)
+function PanAndZoom:ClampZoomToLimits(revealTemporarily)
     self:SetZoom(self.zoom, revealTemporarily)
 end
 
 --- @return number
-function LUIE_MiniMap_PanAndZoom:GetContextBaseZoom()
+function PanAndZoom:GetContextBaseZoom()
     local settings = MiniMap.SV
     if IsActiveWorldBattleground() then
         return settings.battlegroundMapZoom or settings.resetZoomLevel
@@ -170,7 +171,7 @@ function LUIE_MiniMap_PanAndZoom:GetContextBaseZoom()
 end
 
 --- @return number
-function LUIE_MiniMap_PanAndZoom:GetMountedZoomMultiplier()
+function PanAndZoom:GetMountedZoomMultiplier()
     local settings = MiniMap.SV
     if IsMounted() and settings.mountedZoomMultiplier then
         return settings.mountedZoomMultiplier
@@ -179,29 +180,29 @@ function LUIE_MiniMap_PanAndZoom:GetMountedZoomMultiplier()
 end
 
 --- @return number
-function LUIE_MiniMap_PanAndZoom:GetEffectiveDefaultZoom()
+function PanAndZoom:GetEffectiveDefaultZoom()
     return self:GetContextBaseZoom() * self:GetMountedZoomMultiplier()
 end
 
 --- Tile grid + context base zoom; changes only when the zoom rules change, not on every subzone label hop.
 --- @return string
-function LUIE_MiniMap_PanAndZoom:GetZoomContextSignature()
+function PanAndZoom:GetZoomContextSignature()
     local horizontalTiles, verticalTiles = GetMapNumTiles()
     return string.format("%d:%d:%.4f", horizontalTiles or 0, verticalTiles or 0, self:GetContextBaseZoom())
 end
 
-function LUIE_MiniMap_PanAndZoom:RecordZoomContextSignature()
+function PanAndZoom:RecordZoomContextSignature()
     self.lastZoomContextSignature = self:GetZoomContextSignature()
 end
 
 --- Snaps to the context default zoom (no temporary label reveal).
-function LUIE_MiniMap_PanAndZoom:ApplyContextDefaultZoom()
+function PanAndZoom:ApplyContextDefaultZoom()
     self:RecordZoomContextSignature()
     self:SetZoom(self:GetEffectiveDefaultZoom(), false)
 end
 
 --- @return boolean applied
-function LUIE_MiniMap_PanAndZoom:ApplyContextZoomWhenMapContextChanged()
+function PanAndZoom:ApplyContextZoomWhenMapContextChanged()
     if self.holdZoomActive then
         return false
     end
@@ -215,7 +216,7 @@ function LUIE_MiniMap_PanAndZoom:ApplyContextZoomWhenMapContextChanged()
 end
 
 --- @param zoomIn boolean
-function LUIE_MiniMap_PanAndZoom:BeginHoldZoom(zoomIn)
+function PanAndZoom:BeginHoldZoom(zoomIn)
     if self.holdZoomActive then
         return
     end
@@ -225,7 +226,7 @@ function LUIE_MiniMap_PanAndZoom:BeginHoldZoom(zoomIn)
     self:SetZoom(self.zoom * factor, true)
 end
 
-function LUIE_MiniMap_PanAndZoom:EndHoldZoom()
+function PanAndZoom:EndHoldZoom()
     if not self.holdZoomActive or self.holdZoomSavedValue == nil then
         self.holdZoomActive = false
         return
@@ -239,7 +240,7 @@ end
 -- Follow / scroll ------------------------------------------------------------
 
 --- @return boolean
-function LUIE_MiniMap_PanAndZoom:GetFollowsPlayer()
+function PanAndZoom:GetFollowsPlayer()
     if MiniMap.SV.zoneScrollLockEnabled == true then
         return false
     end
@@ -247,7 +248,7 @@ function LUIE_MiniMap_PanAndZoom:GetFollowsPlayer()
 end
 
 --- @param followsPlayer boolean
-function LUIE_MiniMap_PanAndZoom:SetFollowsPlayer(followsPlayer)
+function PanAndZoom:SetFollowsPlayer(followsPlayer)
     self.mapFollowsPlayer = followsPlayer
     if followsPlayer then
         self:ClearFollowCache()
@@ -255,7 +256,7 @@ function LUIE_MiniMap_PanAndZoom:SetFollowsPlayer(followsPlayer)
     self:FireCallbacks("FollowChanged", self:GetFollowsPlayer())
 end
 
-function LUIE_MiniMap_PanAndZoom:ClearFollowCache()
+function PanAndZoom:ClearFollowCache()
     self.lastPlayerNormalizedX = nil
     self.lastPlayerNormalizedY = nil
 end
@@ -265,19 +266,19 @@ end
 --- @param normalizedY number|nil
 --- @param isShownInCurrentMap boolean|nil
 --- @return boolean
-function LUIE_MiniMap_PanAndZoom.IsPlayerPositionShown(normalizedX, normalizedY, isShownInCurrentMap)
+function PanAndZoom.IsPlayerPositionShown(normalizedX, normalizedY, isShownInCurrentMap)
     return isShownInCurrentMap == true and normalizedX ~= nil and normalizedY ~= nil
 end
 
 --- @param normalizedX number|nil
 --- @param normalizedY number|nil
 --- @param isShownInCurrentMap boolean|nil
-function LUIE_MiniMap_PanAndZoom:CenterOnPlayer(normalizedX, normalizedY, isShownInCurrentMap)
+function PanAndZoom:CenterOnPlayer(normalizedX, normalizedY, isShownInCurrentMap)
     if normalizedX == nil or normalizedY == nil then
         local playerHeading
         normalizedX, normalizedY, playerHeading, isShownInCurrentMap = GetMapPlayerPosition("player")
     end
-    if not LUIE_MiniMap_PanAndZoom.IsPlayerPositionShown(normalizedX, normalizedY, isShownInCurrentMap) then
+    if not PanAndZoom.IsPlayerPositionShown(normalizedX, normalizedY, isShownInCurrentMap) then
         return
     end
     local scroll = self.scroll
@@ -298,7 +299,7 @@ end
 --- @param normalizedX number|nil
 --- @param normalizedY number|nil
 --- @param isShownInCurrentMap boolean|nil
-function LUIE_MiniMap_PanAndZoom:FollowPlayer(normalizedX, normalizedY, isShownInCurrentMap)
+function PanAndZoom:FollowPlayer(normalizedX, normalizedY, isShownInCurrentMap)
     if normalizedX ~= self.lastPlayerNormalizedX or normalizedY ~= self.lastPlayerNormalizedY then
         self:CenterOnPlayer(normalizedX, normalizedY, isShownInCurrentMap)
     end
@@ -306,7 +307,7 @@ end
 
 --- @param previousContentWidth number
 --- @param previousContentHeight number
-function LUIE_MiniMap_PanAndZoom:ApplyScrollAfterZoom(previousContentWidth, previousContentHeight)
+function PanAndZoom:ApplyScrollAfterZoom(previousContentWidth, previousContentHeight)
     if previousContentWidth <= 0 or previousContentHeight <= 0 then
         return
     end
@@ -328,12 +329,12 @@ function LUIE_MiniMap_PanAndZoom:ApplyScrollAfterZoom(previousContentWidth, prev
     MiniMap.SV.panOffsetY = newScrollY
 end
 
-function LUIE_MiniMap_PanAndZoom:ApplyPanOffsets()
+function PanAndZoom:ApplyPanOffsets()
     self.scroll:SetHorizontalScroll(MiniMap.SV.panOffsetX or 0)
     self.scroll:SetVerticalScroll(MiniMap.SV.panOffsetY or 0)
 end
 
-function LUIE_MiniMap_PanAndZoom:SavePanOffsets()
+function PanAndZoom:SavePanOffsets()
     MiniMap.SV.panOffsetX = self.scroll:GetHorizontalScroll()
     MiniMap.SV.panOffsetY = self.scroll:GetVerticalScroll()
 end
@@ -341,14 +342,14 @@ end
 --- Scroll handler passthrough (LUIE_MiniMap_Scroll OnScrollOffsetChanged).
 --- @param horizontal number
 --- @param vertical number
-function LUIE_MiniMap_PanAndZoom:OnScrollOffsetChanged(horizontal, vertical)
+function PanAndZoom:OnScrollOffsetChanged(horizontal, vertical)
     MiniMap.SV.panOffsetX = horizontal
     MiniMap.SV.panOffsetY = vertical
 end
 
 --- @param mapName string
 --- @return boolean applied
-function LUIE_MiniMap_PanAndZoom:ApplyFixedMapScroll(mapName)
+function PanAndZoom:ApplyFixedMapScroll(mapName)
     if MiniMap.SV.zoneScrollLockEnabled ~= true or not MiniMap.SV.zoneScrollLockByMapName then
         return false
     end
@@ -368,7 +369,7 @@ end
 
 --- Keybind: freeze the current scroll focus for this map, or go back to following the player.
 --- @param mapName string
-function LUIE_MiniMap_PanAndZoom:ToggleFixedMapPosition(mapName)
+function PanAndZoom:ToggleFixedMapPosition(mapName)
     MiniMap.SV.zoneScrollLockEnabled = not MiniMap.SV.zoneScrollLockEnabled
     if not MiniMap.SV.zoneScrollLockByMapName then
         MiniMap.SV.zoneScrollLockByMapName = {}
@@ -392,7 +393,7 @@ end
 --- @param normalizedY number|nil
 --- @param isShownInCurrentMap boolean|nil
 --- @return boolean zoomedOut
-function LUIE_MiniMap_PanAndZoom:TryAutoZoomOutAtMapEdge(normalizedX, normalizedY, isShownInCurrentMap)
+function PanAndZoom:TryAutoZoomOutAtMapEdge(normalizedX, normalizedY, isShownInCurrentMap)
     if MiniMap.SV.autoZoomOutAtEdge ~= true or not self:GetFollowsPlayer() then
         return false
     end
@@ -401,7 +402,7 @@ function LUIE_MiniMap_PanAndZoom:TryAutoZoomOutAtMapEdge(normalizedX, normalized
         return false
     end
     self.nextAutoZoomEdgeCheckMs = nowMs + MINIMAP_AUTO_ZOOM_EDGE_THROTTLE_MS
-    if not LUIE_MiniMap_PanAndZoom.IsPlayerPositionShown(normalizedX, normalizedY, isShownInCurrentMap) then
+    if not PanAndZoom.IsPlayerPositionShown(normalizedX, normalizedY, isShownInCurrentMap) then
         return false
     end
     if  normalizedX > MINIMAP_EDGE_NORMALIZED_THRESHOLD and normalizedX < (1 - MINIMAP_EDGE_NORMALIZED_THRESHOLD)
@@ -420,7 +421,7 @@ end
 --- @param screenY number
 --- @return number|nil normalizedX
 --- @return number|nil normalizedY
-function LUIE_MiniMap_PanAndZoom:GetNormalizedPointFromScreen(screenX, screenY)
+function PanAndZoom:GetNormalizedPointFromScreen(screenX, screenY)
     local contentWidth = self:GetContentWidth()
     local contentHeight = self:GetContentHeight()
     if contentWidth <= 0 or contentHeight <= 0 then

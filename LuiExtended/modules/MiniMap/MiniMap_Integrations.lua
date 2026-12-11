@@ -29,8 +29,8 @@ local function ApplyInfoPanelDefaultXmlAnchor(infoPanelControl)
 end
 
 --- Optional InfoPanel stack (below the map, in the zone-label slot) and the HarvestMap / LoreLibrary minimap modes.
---- @class LUIE_MiniMap_Integrations : ZO_InitializingObject
---- @field manager LUIE_MiniMap_Manager
+--- @class LUIE.MiniMap.Integrations : ZO_InitializingObject
+--- @field manager LUIE.MiniMap.Manager
 --- @field harvestMap table|nil The `Harvest` global when HarvestMap is enabled.
 --- @field harvestMapMode table|nil LUIE mode table handed to HarvestMap's PinController:SetMode.
 --- @field harvestMapOriginalCheckMapMode fun(controller: table)|nil
@@ -40,10 +40,11 @@ end
 --- @field loreLibraryMode table|nil LUIE mode table handed to LoreLibrary's PinController:SetMode.
 --- @field loreLibraryOriginalCheckMapMode fun(controller: table)|nil
 --- @field loreLibraryActive boolean
-LUIE_MiniMap_Integrations = ZO_InitializingObject:Subclass()
+local Integrations = ZO_InitializingObject:Subclass()
+MiniMap.Integrations = Integrations
 
---- @param manager LUIE_MiniMap_Manager
-function LUIE_MiniMap_Integrations:Initialize(manager)
+--- @param manager LUIE.MiniMap.Manager
+function Integrations:Initialize(manager)
     self.manager = manager
     self.harvestMap = nil
     self.harvestMapMode = nil
@@ -60,7 +61,7 @@ function LUIE_MiniMap_Integrations:Initialize(manager)
 end
 
 --- Saved copy of the InfoPanel's own anchor before the minimap takes it over (restored on disable).
-function LUIE_MiniMap_Integrations:SaveInfoPanelAnchor()
+function Integrations:SaveInfoPanelAnchor()
     local infoPanel = LUIE.InfoPanel
     if not infoPanel or infoPanel.Enabled ~= true or LUIE_InfoPanel == nil then
         return
@@ -78,7 +79,7 @@ function LUIE_MiniMap_Integrations:SaveInfoPanelAnchor()
     }
 end
 
-function LUIE_MiniMap_Integrations:RestoreInfoPanelAnchor()
+function Integrations:RestoreInfoPanelAnchor()
     local infoPanel = LUIE.InfoPanel
     if not infoPanel or infoPanel.Enabled ~= true or LUIE_InfoPanel == nil then
         return
@@ -100,7 +101,7 @@ function LUIE_MiniMap_Integrations:RestoreInfoPanelAnchor()
     ApplyInfoPanelDefaultXmlAnchor(infoPanelControl)
 end
 
-function LUIE_MiniMap_Integrations:ApplyInfoPanelAnchor()
+function Integrations:ApplyInfoPanelAnchor()
     if not MiniMap.IsInfoPanelAnchorActive() then
         return
     end
@@ -110,7 +111,7 @@ function LUIE_MiniMap_Integrations:ApplyInfoPanelAnchor()
 end
 
 --- Zone label, drag bar and (optionally) the InfoPanel re-stack after any root layout change.
-function LUIE_MiniMap_Integrations:RefreshFrameAttachments()
+function Integrations:RefreshFrameAttachments()
     local frame = self.manager.frame
     frame:ApplyZoneLabelPlacement()
     frame:ApplyDragBarPlacement()
@@ -128,11 +129,11 @@ end
 -- ZO_PostHook keeps the original return values, so both overrides are manual wrappers.
 
 --- @return boolean
-function LUIE_MiniMap_Integrations:IsHarvestMapMinimapModeActive()
+function Integrations:IsHarvestMapMinimapModeActive()
     return self.harvestMapActive and not ZO_WorldMap_IsWorldMapShowing()
 end
 
-function LUIE_MiniMap_Integrations:SetupHarvestMapMode()
+function Integrations:SetupHarvestMapMode()
     -- HarvestMap owns LUIE_MODE (Pins/MapPinController.lua, Pins/MapMode.lua) via MiniMap.MAP_MODE_LUIE_MINIMAP.
     -- The mode table, CheckMapMode wrapper, and IsInMinimapMode wrapper stayed off so that path is the one that runs.
     --[[
@@ -179,7 +180,7 @@ function LUIE_MiniMap_Integrations:SetupHarvestMapMode()
     ]]
 end
 
-function LUIE_MiniMap_Integrations:ActivateHarvestMap()
+function Integrations:ActivateHarvestMap()
     if not self.harvestMap then
         return
     end
@@ -188,7 +189,7 @@ end
 
 --- Hands QP_Container back to HarvestMap's own scroll (PinController:Initialize parents it to QP_Scroll anchored to
 --- ZO_WorldMapContainer) and restores the original mode selection.
-function LUIE_MiniMap_Integrations:DeactivateHarvestMap()
+function Integrations:DeactivateHarvestMap()
     if not self.harvestMap or not self.harvestMapActive then
         return
     end
@@ -208,7 +209,7 @@ end
 
 --- HarvestMap resource pins are CT_TEXTURECOMPOSITE controls; PinTypeManager:UpdateSize sets dimensions from
 --- layout.size and never touches control scale, so the user multiplier is applied as a composite scale.
-function LUIE_MiniMap_Integrations:ApplyHarvestMapPinScale()
+function Integrations:ApplyHarvestMapPinScale()
     if not self.harvestMap then
         return
     end
@@ -232,13 +233,13 @@ function LUIE_MiniMap_Integrations:ApplyHarvestMapPinScale()
 end
 
 --- Content size changed (zoom / new map): relayout HarvestMap pins to the minimap sheet.
-function LUIE_MiniMap_Integrations:OnHarvestMapContentSizeChanged()
+function Integrations:OnHarvestMapContentSizeChanged()
     -- Size comes from HarvestMap's HookMinimap on LUIE_MiniMap_Scroll_Map:SetDimensions.
     self:ApplyHarvestMapPinScale()
 end
 
 --- New map sheet: HarvestMap redraws from its own ZO_WorldMap_UpdateMap hook once IsInMinimapMode knows LUIE.
-function LUIE_MiniMap_Integrations:OnHarvestMapMapChanged()
+function Integrations:OnHarvestMapMapChanged()
     self:ApplyHarvestMapPinScale()
 end
 
@@ -252,11 +253,11 @@ end
 -- (Pins/MarkerPin.lua) is a ZO_WorldMapPins_Manager custom pin and is mirrored by the pin layer already.
 
 --- @return boolean
-function LUIE_MiniMap_Integrations:IsLoreLibraryMinimapModeActive()
+function Integrations:IsLoreLibraryMinimapModeActive()
     return self.loreLibraryActive and not ZO_WorldMap_IsWorldMapShowing()
 end
 
-function LUIE_MiniMap_Integrations:SetupLoreLibraryMode()
+function Integrations:SetupLoreLibraryMode()
     -- LoreLibrary owns LUIE_MODE (Pins/MapPinController.lua) via MiniMap.MAP_MODE_LUIE_MINIMAP.
     --[[
     local loreLibrary = self.loreLibrary
@@ -292,7 +293,7 @@ function LUIE_MiniMap_Integrations:SetupLoreLibraryMode()
     ]]
 end
 
-function LUIE_MiniMap_Integrations:ActivateLoreLibrary()
+function Integrations:ActivateLoreLibrary()
     if not self.loreLibrary then
         return
     end
@@ -300,7 +301,7 @@ function LUIE_MiniMap_Integrations:ActivateLoreLibrary()
 end
 
 --- Hands LL_Container back to LoreLibrary's own scroll and restores the original mode selection.
-function LUIE_MiniMap_Integrations:DeactivateLoreLibrary()
+function Integrations:DeactivateLoreLibrary()
     if not self.loreLibrary or not self.loreLibraryActive then
         return
     end
@@ -320,7 +321,7 @@ end
 --- LoreLibrary book pins are CT_TEXTURECOMPOSITE controls sized from layout.size (PinTypeManager:UpdateSize, 546);
 --- the user multiplier is applied as a composite scale. They have no category slider of their own and follow
 --- Default Pin Scale x Other Pins, the same fallback MiniMap.GetPinTypeScaleMultiplier uses for uncategorised pins.
-function LUIE_MiniMap_Integrations:ApplyLoreLibraryPinScale()
+function Integrations:ApplyLoreLibraryPinScale()
     if not self.loreLibrary then
         return
     end
@@ -343,12 +344,12 @@ function LUIE_MiniMap_Integrations:ApplyLoreLibraryPinScale()
 end
 
 --- Content size changed (zoom / new map): relayout LoreLibrary pins to the minimap sheet.
-function LUIE_MiniMap_Integrations:OnLoreLibraryContentSizeChanged()
+function Integrations:OnLoreLibraryContentSizeChanged()
     -- Size comes from LoreLibrary's HookMinimap on LUIE_MiniMap_Scroll_Map:SetDimensions.
     self:ApplyLoreLibraryPinScale()
 end
 
 --- New map sheet: LoreLibrary already rebuilds pins from its ZO_PreHook on ZO_WorldMap_UpdateMap.
-function LUIE_MiniMap_Integrations:OnLoreLibraryMapChanged()
+function Integrations:OnLoreLibraryMapChanged()
     self:ApplyLoreLibraryPinScale()
 end

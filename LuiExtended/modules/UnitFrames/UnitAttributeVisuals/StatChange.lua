@@ -12,8 +12,8 @@ local UnitFrames = LUIE.UnitFrames
 -- -----------------------------------------------------------------------------
 
 --- Module for handling increased/decreased stat visuals (armor debuffs, etc.)
---- @class LUIE_StatChangeModule : LUIE_UnitAttributeVisualizerModuleBase
-local StatChangeModule = LUIE_UnitAttributeVisualizerModuleBase:Subclass()
+--- @class UnitFrames.StatChangeModule : UnitFrames.UnitAttributeVisualizerModuleBase
+local StatChangeModule = UnitFrames.UnitAttributeVisualizerModuleBase:Subclass()
 
 function StatChangeModule:IsRelevant(unitAttributeVisual, statType, attributeType, powerType)
     return unitAttributeVisual == ATTRIBUTE_VISUAL_INCREASED_STAT or unitAttributeVisual == ATTRIBUTE_VISUAL_DECREASED_STAT
@@ -111,7 +111,7 @@ function StatChangeModule:OnVisualizationUpdated(unitTag, unitAttributeVisual, s
     self:UpdateStat(unitTag, statType, attributeType, powerType)
 end
 
-LUIE_StatChangeModule = StatChangeModule
+UnitFrames.StatChangeModule = StatChangeModule
 UnitFrames.VisualizerModuleClasses.StatChangeModule = StatChangeModule
 UnitFrames.VisualizerModules.StatChangeModule = StatChangeModule
 

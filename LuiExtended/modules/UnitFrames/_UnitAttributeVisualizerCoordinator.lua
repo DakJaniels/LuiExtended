@@ -16,22 +16,23 @@ local eventManager = GetEventManager()
 local NEXT_VISUALIZER_NAMESPACE_INDEX = 0
 
 --- Per-frame attribute visualizer (ZOS ZO_UnitAttributeVisualizer pattern).
---- @class LUIE_UnitAttributeVisualizer : ZO_CallbackObject
-LUIE_UnitAttributeVisualizer = ZO_CallbackObject:Subclass()
+--- @class UnitFrames.UnitAttributeVisualizer : ZO_CallbackObject
+local UnitAttributeVisualizer = ZO_CallbackObject:Subclass()
+UnitFrames.UnitAttributeVisualizer = UnitAttributeVisualizer
 
 --- @param unitTag string
 --- @param soundTable table|nil
 --- @param healthBarControl Control|nil
 --- @param magickaBarControl Control|nil
 --- @param staminaBarControl Control|nil
---- @return LUIE_UnitAttributeVisualizer
-function LUIE_UnitAttributeVisualizer:New(unitTag, soundTable, healthBarControl, magickaBarControl, staminaBarControl)
+--- @return UnitFrames.UnitAttributeVisualizer
+function UnitAttributeVisualizer:New(unitTag, soundTable, healthBarControl, magickaBarControl, staminaBarControl)
     local visualizer = ZO_CallbackObject.New(self)
     visualizer:Initialize(unitTag, soundTable, healthBarControl, magickaBarControl, staminaBarControl)
     return visualizer
 end
 
-function LUIE_UnitAttributeVisualizer:Initialize(unitTag, soundTable, healthBarControl, magickaBarControl, staminaBarControl)
+function UnitAttributeVisualizer:Initialize(unitTag, soundTable, healthBarControl, magickaBarControl, staminaBarControl)
     self.unitTag = unitTag
     self.soundTable = soundTable
     self.healthBarControl = healthBarControl
@@ -41,7 +42,7 @@ function LUIE_UnitAttributeVisualizer:Initialize(unitTag, soundTable, healthBarC
     self:RegisterAttributeVisualEvents()
 end
 
-function LUIE_UnitAttributeVisualizer:UnregisterAttributeVisualEvents()
+function UnitAttributeVisualizer:UnregisterAttributeVisualEvents()
     if not self.eventNamespace then
         return
     end
@@ -52,7 +53,7 @@ function LUIE_UnitAttributeVisualizer:UnregisterAttributeVisualEvents()
     self.eventNamespace = nil
 end
 
-function LUIE_UnitAttributeVisualizer:RegisterAttributeVisualEvents()
+function UnitAttributeVisualizer:RegisterAttributeVisualEvents()
     self:UnregisterAttributeVisualEvents()
 
     local unitTagS = self.unitTag
@@ -88,7 +89,7 @@ end
 
 --- Rebind UAV listeners when a custom frame slot is aliased to a different game unitTag (group roster sort).
 --- @param newUnitTag string|nil
-function LUIE_UnitAttributeVisualizer:SetUnitTag(newUnitTag)
+function UnitAttributeVisualizer:SetUnitTag(newUnitTag)
     if self.unitTag == newUnitTag then
         return
     end
@@ -106,12 +107,12 @@ function LUIE_UnitAttributeVisualizer:SetUnitTag(newUnitTag)
     end
 end
 
-function LUIE_UnitAttributeVisualizer:GetUnitTag()
+function UnitAttributeVisualizer:GetUnitTag()
     return self.unitTag
 end
 
---- @param module LUIE_UnitAttributeVisualizerModuleBase
-function LUIE_UnitAttributeVisualizer:AddModule(module)
+--- @param module UnitFrames.UnitAttributeVisualizerModuleBase
+function UnitAttributeVisualizer:AddModule(module)
     if not self.visualModules[module] then
         module:SetOwner(self)
         module:OnAdded(self.healthBarControl, self.magickaBarControl, self.staminaBarControl)
@@ -119,7 +120,7 @@ function LUIE_UnitAttributeVisualizer:AddModule(module)
     end
 end
 
-function LUIE_UnitAttributeVisualizer:OnUnitChanged()
+function UnitAttributeVisualizer:OnUnitChanged()
     if DoesUnitExist(self.unitTag) then
         for module in pairs(self.visualModules) do
             module:OnUnitChanged(self.unitTag)
@@ -127,7 +128,7 @@ function LUIE_UnitAttributeVisualizer:OnUnitChanged()
     end
 end
 
-function LUIE_UnitAttributeVisualizer:OnUnitAttributeVisualAdded(unitTag, visualType, stat, attribute, powerType, value, maxValue, sequenceId)
+function UnitAttributeVisualizer:OnUnitAttributeVisualAdded(unitTag, visualType, stat, attribute, powerType, value, maxValue, sequenceId)
     for module in pairs(self.visualModules) do
         if module:IsRelevant(visualType, stat, attribute, powerType) then
             local mostRecentUpdate = module:GetMostRecentUpdate(visualType, stat, attribute, powerType, unitTag)
@@ -139,7 +140,7 @@ function LUIE_UnitAttributeVisualizer:OnUnitAttributeVisualAdded(unitTag, visual
     end
 end
 
-function LUIE_UnitAttributeVisualizer:OnUnitAttributeVisualUpdated(unitTag, visualType, stat, attribute, powerType, oldValue, newValue, oldMaxValue, newMaxValue, sequenceId)
+function UnitAttributeVisualizer:OnUnitAttributeVisualUpdated(unitTag, visualType, stat, attribute, powerType, oldValue, newValue, oldMaxValue, newMaxValue, sequenceId)
     for module in pairs(self.visualModules) do
         if module:IsRelevant(visualType, stat, attribute, powerType) then
             local mostRecentUpdate = module:GetMostRecentUpdate(visualType, stat, attribute, powerType, unitTag)
@@ -151,7 +152,7 @@ function LUIE_UnitAttributeVisualizer:OnUnitAttributeVisualUpdated(unitTag, visu
     end
 end
 
-function LUIE_UnitAttributeVisualizer:OnUnitAttributeVisualRemoved(unitTag, visualType, stat, attribute, powerType, value, maxValue, sequenceId)
+function UnitAttributeVisualizer:OnUnitAttributeVisualRemoved(unitTag, visualType, stat, attribute, powerType, value, maxValue, sequenceId)
     for module in pairs(self.visualModules) do
         if module:IsRelevant(visualType, stat, attribute, powerType) then
             local mostRecentUpdate = module:GetMostRecentUpdate(visualType, stat, attribute, powerType, unitTag)
@@ -163,18 +164,18 @@ function LUIE_UnitAttributeVisualizer:OnUnitAttributeVisualRemoved(unitTag, visu
     end
 end
 
-function LUIE_UnitAttributeVisualizer:ApplyPlatformStyle()
+function UnitAttributeVisualizer:ApplyPlatformStyle()
     for module in pairs(self.visualModules) do
         module:ApplyPlatformStyle()
     end
 end
 
-function LUIE_UnitAttributeVisualizer:DoAlphaUpdate(isNearby)
+function UnitAttributeVisualizer:DoAlphaUpdate(isNearby)
     for module in pairs(self.visualModules) do
         module:DoAlphaUpdate(isNearby)
     end
 end
 
-function LUIE_UnitAttributeVisualizer:Destroy()
+function UnitAttributeVisualizer:Destroy()
     self:UnregisterAttributeVisualEvents()
 end

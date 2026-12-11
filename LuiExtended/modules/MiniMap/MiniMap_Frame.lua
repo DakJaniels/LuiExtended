@@ -36,8 +36,8 @@ local MINIMAP_CIRCULAR_RING_CENTER_Y = 152.39
 local MINIMAP_CIRCULAR_RING_RADIUS = 107.57
 
 --- Root control, layout, loading overlay, zone/zoom labels and the drag bar / zoom controls (LUIE_MiniMap in frontend/MiniMap.xml).
---- @class LUIE_MiniMap_Frame : ZO_InitializingObject
---- @field manager LUIE_MiniMap_Manager
+--- @class LUIE.MiniMap.Frame : ZO_InitializingObject
+--- @field manager LUIE.MiniMap.Manager
 --- @field root TopLevelWindow
 --- @field background BackdropControl
 --- @field parchment TextureControl
@@ -62,16 +62,17 @@ local MINIMAP_CIRCULAR_RING_RADIUS = 107.57
 --- @field dragBarBackdrop BackdropControl
 --- @field positionLockButton ButtonControl
 --- @field dragHandle Control
---- @field zoomButtonsFadeStateMachine LUIE_MiniMap_FadeStateMachine
---- @field zoomLabelFadeStateMachine LUIE_MiniMap_FadeStateMachine
---- @field dragBarStateMachine LUIE_MiniMap_DragBarStateMachine
+--- @field zoomButtonsFadeStateMachine LUIE.MiniMap.FadeStateMachine
+--- @field zoomLabelFadeStateMachine LUIE.MiniMap.FadeStateMachine
+--- @field dragBarStateMachine LUIE.MiniMap.DragBarStateMachine
 --- @field offsetSaveSuppressed boolean
 --- @field resizing boolean
-LUIE_MiniMap_Frame = ZO_InitializingObject:Subclass()
+local Frame = ZO_InitializingObject:Subclass()
+MiniMap.Frame = Frame
 
---- @param manager LUIE_MiniMap_Manager
+--- @param manager LUIE.MiniMap.Manager
 --- @param rootControl TopLevelWindow
-function LUIE_MiniMap_Frame:Initialize(manager, rootControl)
+function Frame:Initialize(manager, rootControl)
     self.manager = manager
     self.root = rootControl
     self.background = rootControl:GetNamedChild("_Background")
@@ -126,14 +127,14 @@ function LUIE_MiniMap_Frame:Initialize(manager, rootControl)
     self.zone:SetMouseEnabled(false)
 
     self:CreateZoomFadeStateMachines()
-    self.dragBarStateMachine = LUIE_MiniMap_DragBarStateMachine:New(self)
+    self.dragBarStateMachine = MiniMap.DragBarStateMachine:New(self)
 end
 
 -- Drag bar and fade state machines ------------------------------------------------------
 
-function LUIE_MiniMap_Frame:CreateZoomFadeStateMachines()
+function Frame:CreateZoomFadeStateMachines()
     local zoomButtonControls = { self.zoomIn, self.zoomOut }
-    self.zoomButtonsFadeStateMachine = LUIE_MiniMap_FadeStateMachine:New(
+    self.zoomButtonsFadeStateMachine = MiniMap.FadeStateMachine:New(
         "LUIE_MINIMAP_ZOOM_BUTTONS_FADE_STATE_MACHINE",
         zoomButtonControls,
         MINIMAP_ZOOM_BUTTON_MAX_ALPHA,
@@ -152,7 +153,7 @@ function LUIE_MiniMap_Frame:CreateZoomFadeStateMachines()
         end
     )
 
-    self.zoomLabelFadeStateMachine = LUIE_MiniMap_FadeStateMachine:New(
+    self.zoomLabelFadeStateMachine = MiniMap.FadeStateMachine:New(
         "LUIE_MINIMAP_ZOOM_LABEL_FADE_STATE_MACHINE",
         { self.zoomLabel },
         MINIMAP_ZOOM_LABEL_MAX_ALPHA,
@@ -172,7 +173,7 @@ end
 --- The bar is never SetHidden: in LockedHidden it stays mouse enabled at alpha 0 so OnMouseEnter can bring it back.
 --- Only the padlock's mouse is switched off while invisible so a blind click cannot toggle the lock.
 --- @param stateName string
-function LUIE_MiniMap_Frame:ApplyDragBarForStateName(stateName)
+function Frame:ApplyDragBarForStateName(stateName)
     local positionLocked = stateName ~= "Unlocked"
     local dragBarShown = stateName ~= "LockedHidden"
     local padlockState = TOGGLE_BUTTON_OPEN
@@ -189,7 +190,7 @@ function LUIE_MiniMap_Frame:ApplyDragBarForStateName(stateName)
 end
 
 --- @param commandName string
-function LUIE_MiniMap_Frame:FireDragBarCommand(commandName)
+function Frame:FireDragBarCommand(commandName)
     self.dragBarStateMachine:FireCallbacks(commandName)
 end
 
@@ -197,7 +198,7 @@ end
 
 --- @param settings MiniMapDefaults
 --- @return number
-function LUIE_MiniMap_Frame:GetResizeHandleInset(settings)
+function Frame:GetResizeHandleInset(settings)
     if settings.lockSize == true then
         return 0
     end
@@ -208,7 +209,7 @@ end
 --- Negative SetClampedToScreenInsets let the control pass the screen edge (ESOUIDocumentation.txt).
 --- @param settings MiniMapDefaults
 --- @return number
-function LUIE_MiniMap_Frame:GetFrameScreenEdgeBleed(settings)
+function Frame:GetFrameScreenEdgeBleed(settings)
     local backdropInsetFromRoot = self:GetResizeHandleInset(settings) - MINIMAP_FRAME_BACKDROP_PAD - MINIMAP_PARCHMENT_MARGIN
     if backdropInsetFromRoot < 0 then
         return 0
@@ -218,7 +219,7 @@ end
 
 --- Zone label and divider hang off the root. Hidden label contributes no overflow.
 --- @return number overflowLeft, number overflowTop, number overflowRight, number overflowBottom
-function LUIE_MiniMap_Frame:GetZoneLabelScreenOverflow()
+function Frame:GetZoneLabelScreenOverflow()
     local root = self.root
     if self.zone:IsHidden() then
         return 0, 0, 0, 0
@@ -249,7 +250,7 @@ function LUIE_MiniMap_Frame:GetZoneLabelScreenOverflow()
 end
 
 --- @param settings MiniMapDefaults
-function LUIE_MiniMap_Frame:ApplyScreenEdgeClamp(settings)
+function Frame:ApplyScreenEdgeClamp(settings)
     local backdropBleed = self:GetFrameScreenEdgeBleed(settings)
     local overflowLeft, overflowTop, overflowRight, overflowBottom = self:GetZoneLabelScreenOverflow()
     self.root:SetClampedToScreenInsets(
@@ -261,7 +262,7 @@ end
 
 --- Scroll area inside the root; leaves the resize-handle strip mouse-free when size is unlocked.
 --- @param settings MiniMapDefaults
-function LUIE_MiniMap_Frame:ApplyRootLayout(settings)
+function Frame:ApplyRootLayout(settings)
     local root = self.root
     local inset = self:GetResizeHandleInset(settings)
     local contentWidth = root:GetWidth() - 2 * inset
@@ -287,7 +288,7 @@ function LUIE_MiniMap_Frame:ApplyRootLayout(settings)
 end
 
 --- @param settings MiniMapDefaults
-function LUIE_MiniMap_Frame:ApplySavedLayout(settings)
+function Frame:ApplySavedLayout(settings)
     local root = self.root
     self.offsetSaveSuppressed = true
     root:SetDimensions(settings.width, settings.height)
@@ -301,7 +302,7 @@ function LUIE_MiniMap_Frame:ApplySavedLayout(settings)
     self.offsetSaveSuppressed = false
 end
 
-function LUIE_MiniMap_Frame:ApplyZoneLabelPlacement()
+function Frame:ApplyZoneLabelPlacement()
     local zoneOffset = MiniMap.ZONE_LABEL_OFFSET
     local infoPanelFillsZoneSlot = MiniMap.IsInfoPanelAnchorActive()
     local zoneNameAboveMap = MiniMap.SV.zoneNameAboveMap == true
@@ -320,7 +321,7 @@ end
 
 --- The bar lives inside the map scroll area (bottom-left; the zoom buttons own the bottom-right), so it can never
 --- hit the screen edge before the frame does. The visible backdrop is inset by DRAG_BAR_HIT_PADDING on every side.
-function LUIE_MiniMap_Frame:ApplyDragBarPlacement()
+function Frame:ApplyDragBarPlacement()
     local hitPadding = MiniMap.DRAG_BAR_HIT_PADDING
     local visibleWidth = MiniMap.DRAG_BAR_BAR_WIDTH_UNLOCKED
     if MiniMap.SV.lockPosition == true then
@@ -343,7 +344,7 @@ function LUIE_MiniMap_Frame:ApplyDragBarPlacement()
 end
 
 --- @param settings MiniMapDefaults
-function LUIE_MiniMap_Frame:ApplyInteractionLocks(settings)
+function Frame:ApplyInteractionLocks(settings)
     local root = self.root
     root:SetMovable(settings.lockPosition ~= true)
     if settings.lockSize == true then
@@ -360,7 +361,7 @@ end
 -- Zoom controls ----------------------------------------------------------------
 
 --- @return boolean
-function LUIE_MiniMap_Frame:IsZoomButtonsEnabled()
+function Frame:IsZoomButtonsEnabled()
     local showZoomButtons = MiniMap.SV.showZoomButtons
     if showZoomButtons == nil then
         return MiniMap.Defaults.showZoomButtons == true
@@ -368,7 +369,7 @@ function LUIE_MiniMap_Frame:IsZoomButtonsEnabled()
     return showZoomButtons == true
 end
 
-function LUIE_MiniMap_Frame:ApplyZoomButtonsIdleState()
+function Frame:ApplyZoomButtonsIdleState()
     self.zoomIn:SetHidden(true)
     self.zoomIn:SetAlpha(MINIMAP_ZOOM_BUTTON_MAX_ALPHA)
     self.zoomIn:SetMouseEnabled(false)
@@ -381,7 +382,7 @@ function LUIE_MiniMap_Frame:ApplyZoomButtonsIdleState()
 end
 
 --- @param settings MiniMapDefaults
-function LUIE_MiniMap_Frame:ApplyControlVisibility(settings)
+function Frame:ApplyControlVisibility(settings)
     local showZoom = self:IsZoomButtonsEnabled()
     self.zoomButtonsFadeStateMachine:Shutdown()
     self.zoomMouseOverArea:SetHidden(not showZoom)
@@ -391,7 +392,7 @@ function LUIE_MiniMap_Frame:ApplyControlVisibility(settings)
 end
 
 --- @param settings MiniMapDefaults
-function LUIE_MiniMap_Frame:ApplyZoneLabelVisibility(settings)
+function Frame:ApplyZoneLabelVisibility(settings)
     local showZoneName = settings.showZoneName
     if showZoneName == nil then
         showZoneName = MiniMap.Defaults.showZoneName
@@ -401,7 +402,7 @@ function LUIE_MiniMap_Frame:ApplyZoneLabelVisibility(settings)
     self.zoneDivider:SetHidden(not showZoneName)
 end
 
-function LUIE_MiniMap_Frame:RevealZoomButtonsTemporarily()
+function Frame:RevealZoomButtonsTemporarily()
     if not self:IsZoomButtonsEnabled() then
         return
     end
@@ -409,21 +410,21 @@ function LUIE_MiniMap_Frame:RevealZoomButtonsTemporarily()
 end
 
 --- @param holdMilliseconds number
-function LUIE_MiniMap_Frame:ScheduleZoomButtonsFade(holdMilliseconds)
+function Frame:ScheduleZoomButtonsFade(holdMilliseconds)
     if not self:IsZoomButtonsEnabled() then
         return
     end
     self.zoomButtonsFadeStateMachine:ScheduleFade(holdMilliseconds)
 end
 
-function LUIE_MiniMap_Frame:ShutdownFadeStateMachines()
+function Frame:ShutdownFadeStateMachines()
     self.zoomButtonsFadeStateMachine:Shutdown()
     self.zoomLabelFadeStateMachine:Shutdown()
 end
 
 --- @param zoom number
 --- @param revealTemporarily boolean|nil
-function LUIE_MiniMap_Frame:SetZoomLabel(zoom, revealTemporarily)
+function Frame:SetZoomLabel(zoom, revealTemporarily)
     self.zoomLabel:SetText(string.format("%.0f%%", zoom * 100))
     if revealTemporarily then
         self.zoomLabelFadeStateMachine:RevealThenFade(MINIMAP_ZOOM_REVEAL_HOLD_MS)
@@ -432,20 +433,20 @@ end
 
 -- Loading overlay / labels ---------------------------------------------------
 
-function LUIE_MiniMap_Frame:ShowLoading()
+function Frame:ShowLoading()
     self.statusOverlay:SetHidden(false)
 end
 
-function LUIE_MiniMap_Frame:HideLoading()
+function Frame:HideLoading()
     self.statusOverlay:SetHidden(true)
 end
 
 --- @param zoneName string
-function LUIE_MiniMap_Frame:SetZoneName(zoneName)
+function Frame:SetZoneName(zoneName)
     self.zone:SetText(MiniMap.StripMapNameFormatting(zoneName))
 end
 
-function LUIE_MiniMap_Frame:ApplyZoneNameFont()
+function Frame:ApplyZoneNameFont()
     local settings = MiniMap.SV
     local defaults = MiniMap.Defaults
     local faceKey = settings.zoneNameFontFace or defaults.zoneNameFontFace
@@ -456,7 +457,7 @@ end
 
 -- Settings-driven layout -----------------------------------------------------
 
-function LUIE_MiniMap_Frame:ApplyDrawLayerPreference()
+function Frame:ApplyDrawLayerPreference()
     if MiniMap.SV.preferElevatedDrawTier == true then
         self.root:SetDrawLayer(DL_OVERLAY)
         self.root:SetDrawTier(DT_HIGH)
@@ -466,7 +467,7 @@ function LUIE_MiniMap_Frame:ApplyDrawLayerPreference()
     end
 end
 
-function LUIE_MiniMap_Frame:ApplyAppearanceFromSettings()
+function Frame:ApplyAppearanceFromSettings()
     self:ApplyDrawLayerPreference()
     self.background:SetAlpha(MiniMap.SV.borderOpacity)
     self:ApplyCircularMap()
@@ -474,7 +475,7 @@ end
 
 --- While circular, the window is the circle's square. A wider rect leaves the resize edge and the corner chrome far outside the ring.
 --- @return boolean true when the root was resized and layout was reapplied
-function LUIE_MiniMap_Frame:ApplySquareCircularBounds()
+function Frame:ApplySquareCircularBounds()
     if MiniMap.SV.circularMap ~= true or self.resizing or self.circularBoundsApplying then
         return false
     end
@@ -494,7 +495,7 @@ end
 
 --- Zoom label, zoom buttons and their hover target. Square mode uses the scroll corners (MiniMap.xml).
 --- Circular mode puts them inside the ring: the label at the top, the buttons at the lower right.
-function LUIE_MiniMap_Frame:ApplyZoomChromePlacement(radius)
+function Frame:ApplyZoomChromePlacement(radius)
     local scroll = self.scroll
     local zoomLabel = self.zoomLabel
     local zoomIn = self.zoomIn
@@ -522,7 +523,7 @@ function LUIE_MiniMap_Frame:ApplyZoomChromePlacement(radius)
 end
 
 --- @return boolean
-function LUIE_MiniMap_Frame:AreCircularFrameTexturesLoaded()
+function Frame:AreCircularFrameTexturesLoaded()
     for textureIndex = 1, #self.circularFrameTextures do
         if not self.circularFrameTextures[textureIndex]:IsTextureLoaded() then
             return false
@@ -533,7 +534,7 @@ end
 
 --- Scroll rect in screen space (ZO_RevealingControl.lua:14-20). The four frame files tile from GetTextureFileDimensions.
 --- The ring centerline is MINIMAP_CIRCULAR_RING_* inside that tile, not the top-left file's own center.
-function LUIE_MiniMap_Frame:ApplyCircularMap()
+function Frame:ApplyCircularMap()
     if self:ApplySquareCircularBounds() then
         return
     end
@@ -616,7 +617,7 @@ function LUIE_MiniMap_Frame:ApplyCircularMap()
     self:ApplyDragBarPlacement()
 end
 
-function LUIE_MiniMap_Frame:ApplyResizedDimensions()
+function Frame:ApplyResizedDimensions()
     local width = zo_max(self.root:GetWidth(), MINIMAP_MIN_FRAME_SIZE)
     local height = zo_max(self.root:GetHeight(), MINIMAP_MIN_FRAME_SIZE)
     if MiniMap.SV.circularMap == true then
@@ -636,7 +637,7 @@ function LUIE_MiniMap_Frame:ApplyResizedDimensions()
     self:ApplyRootLayout(MiniMap.SV)
 end
 
-function LUIE_MiniMap_Frame:ApplyLayoutFromSavedSettings()
+function Frame:ApplyLayoutFromSavedSettings()
     local settings = MiniMap.SV
     settings.width = zo_max(settings.width or MiniMap.Defaults.width, MINIMAP_MIN_FRAME_SIZE)
     settings.height = zo_max(settings.height or MiniMap.Defaults.height, MINIMAP_MIN_FRAME_SIZE)
@@ -649,7 +650,7 @@ end
 -- Root XML handlers ----------------------------------------------------------
 
 --- @param control TopLevelWindow
-function LUIE_MiniMap_Frame:OnRootMoveStop(control)
+function Frame:OnRootMoveStop(control)
     if self.offsetSaveSuppressed then
         return
     end
@@ -659,7 +660,7 @@ function LUIE_MiniMap_Frame:OnRootMoveStop(control)
 end
 
 --- @param control TopLevelWindow
-function LUIE_MiniMap_Frame:OnRootResizeStart(control)
+function Frame:OnRootResizeStart(control)
     if MiniMap.SV.lockSize then
         return
     end
@@ -667,12 +668,12 @@ function LUIE_MiniMap_Frame:OnRootResizeStart(control)
 end
 
 --- @param control TopLevelWindow
-function LUIE_MiniMap_Frame:OnRootResizeStop(control)
+function Frame:OnRootResizeStop(control)
     self.resizing = false
     self:OnRootMoveStop(control)
 end
 
-function LUIE_MiniMap_Frame:OnRootRectChanged()
+function Frame:OnRootRectChanged()
     self:ApplyCircularMap()
     if not self.resizing then
         return

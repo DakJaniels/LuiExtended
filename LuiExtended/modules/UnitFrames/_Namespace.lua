@@ -14,9 +14,9 @@ local LUIE = LUIE
 --- @class (partial) UnitFrames
 --- @field VisualizerModules UnitFrames.VisualizerModules
 --- @field VisualizerModuleClasses UnitFrames.VisualizerModuleClasses
---- @field defaultVisualizers table<string, LUIE_UnitAttributeVisualizer>
---- @field CustomFramesManager LUIE_CustomFrames_Manager
---- @field Visualizers table<string, LUIE_UnitAttributeVisualizer>
+--- @field defaultVisualizers table<string, UnitFrames.UnitAttributeVisualizer>
+--- @field CustomFramesManager UnitFrames.CustomFrames_Manager
+--- @field Visualizers table<string, UnitFrames.UnitAttributeVisualizer>
 local UnitFrames = ZO_Object:Subclass()
 --- @class (partial) UnitFrames
 LUIE.UnitFrames = UnitFrames
@@ -25,11 +25,11 @@ UnitFrames.moduleName = LUIE.name .. "UnitFrames"
 
 --- Module classes (use :New() per frame visualizer).
 --- @class UnitFrames.VisualizerModuleClasses
---- @field PossessionModule LUIE_PossessionModule
---- @field PowerShieldModule LUIE_PowerShieldModule
---- @field RegenerationModule LUIE_RegenerationModule
---- @field StatChangeModule LUIE_StatChangeModule
---- @field UnwaveringModule LUIE_UnwaveringModule
+--- @field PossessionModule UnitFrames.PossessionModule
+--- @field PowerShieldModule UnitFrames.PowerShieldModule
+--- @field RegenerationModule UnitFrames.RegenerationModule
+--- @field StatChangeModule UnitFrames.StatChangeModule
+--- @field UnwaveringModule UnitFrames.UnwaveringModule
 UnitFrames.VisualizerModuleClasses =
 {
     PossessionModule = nil,
@@ -44,11 +44,11 @@ UnitFrames.VisualizerModuleClasses =
 UnitFrames.VisualizerModules = UnitFrames.VisualizerModuleClasses
 
 --- Default-frame visualizers keyed by game unitTag.
---- @type table<string, LUIE_UnitAttributeVisualizer>
+--- @type table<string, UnitFrames.UnitAttributeVisualizer>
 UnitFrames.defaultVisualizers = {}
 
 --- Per game unitTag attribute visualizer (custom frame or default).
---- @type table<string, LUIE_UnitAttributeVisualizer>
+--- @type table<string, UnitFrames.UnitAttributeVisualizer>
 UnitFrames.Visualizers = {}
 --- @type UnitFrames.CustomFramesTable
 UnitFrames.AvaCustFrames = {}
@@ -540,21 +540,21 @@ UnitFrames.Defaults =
 UnitFrames.SV = {}
 
 --- Forward declarations for visualizer module classes (defined in UnitAttributeVisuals/*.lua).
---- @class LUIE_RegenerationModule : LUIE_UnitAttributeVisualizerModuleBase
---- @field New fun(self, ...): LUIE_RegenerationModule
---- @class LUIE_StatChangeModule : LUIE_UnitAttributeVisualizerModuleBase
---- @field New fun(self, ...): LUIE_StatChangeModule
---- @class LUIE_PowerShieldModule : LUIE_UnitAttributeVisualizerModuleBase
---- @field New fun(self, ...): LUIE_PowerShieldModule
---- @class LUIE_UnwaveringModule : LUIE_UnitAttributeVisualizerModuleBase
---- @field New fun(self, ...): LUIE_UnwaveringModule
---- @class LUIE_PossessionModule : LUIE_UnitAttributeVisualizerModuleBase
---- @field New fun(self, ...): LUIE_PossessionModule
+--- @class UnitFrames.RegenerationModule : UnitFrames.UnitAttributeVisualizerModuleBase
+--- @field New fun(self, ...): UnitFrames.RegenerationModule
+--- @class UnitFrames.StatChangeModule : UnitFrames.UnitAttributeVisualizerModuleBase
+--- @field New fun(self, ...): UnitFrames.StatChangeModule
+--- @class UnitFrames.PowerShieldModule : UnitFrames.UnitAttributeVisualizerModuleBase
+--- @field New fun(self, ...): UnitFrames.PowerShieldModule
+--- @class UnitFrames.UnwaveringModule : UnitFrames.UnitAttributeVisualizerModuleBase
+--- @field New fun(self, ...): UnitFrames.UnwaveringModule
+--- @class UnitFrames.PossessionModule : UnitFrames.UnitAttributeVisualizerModuleBase
+--- @field New fun(self, ...): UnitFrames.PossessionModule
 
---- @class LUIE_CustomFrames_Manager : ZO_InitializingObject
---- @class LUIE_CustomFrameObject : LUIE_CustomFrameData_Base
---- @class LUIE_CustomFrameData_Base : LUIE_PooledCustomFrameDataObject
---- @class LUIE_PooledCustomFrameDataObject : ZO_InitializingObject
+--- @class UnitFrames.CustomFrames_Manager : ZO_InitializingObject
+--- @class UnitFrames.CustomFrameObject : UnitFrames.CustomFrameData_Base
+--- @class UnitFrames.CustomFrameData_Base : UnitFrames.PooledCustomFrameDataObject
+--- @class UnitFrames.PooledCustomFrameDataObject : ZO_InitializingObject
 
 --- Power row on a custom frame (health/magicka/stamina bar aggregate); includes regen strips when enabled.
 --- @class UnitFrames.CustomFramePowerEntry
@@ -588,15 +588,15 @@ UnitFrames.SV = {}
 --- @field format string|nil
 
 --- @class UnitFrames.CustomFrameResourceRow : UnitFrames.CustomFramePowerEntry
---- @alias LUIE_PositionableTopLevelWindow LUIE_UF_PlayerFrame_Template
+--- @alias UnitFrames.PositionableTopLevelWindow LUIE_UF_PlayerFrame_Template
 
 --- Per-unit custom frame root (TLW, buff anchors, and numeric COMBAT_MECHANIC_FLAGS_* power rows).
---- @class UnitFrames.CustomFrameUnitEntry : LUIE_CustomFrameObject
+--- @class UnitFrames.CustomFrameUnitEntry : UnitFrames.CustomFrameObject
 --- @field __index table|nil
 --- @field __parentClasses table[]|nil
 --- @field __isAbstractClass boolean|nil
 --- @field unitTag string|nil
---- @field attributeVisualizer LUIE_UnitAttributeVisualizer|nil
+--- @field attributeVisualizer UnitFrames.UnitAttributeVisualizer|nil
 --- @field hudSceneFragment ZO_HUDFadeSceneFragment|nil
 --- @field frameRegistryKey string|nil Registry key in UnitFrames.CustomFrames (e.g. SmallGroup1).
 --- @field visualizerUnitTag string|nil Game unitTag for UnitFrames.GetVisualizerForUnit when registry key differs (group alias).
@@ -607,13 +607,13 @@ UnitFrames.SV = {}
 --- @field resourceStamina UnitFrames.CustomFrameResourceRow|nil
 --- @field buffs Control|nil
 --- @field debuffs Control|nil
---- @field tlw LUIE_PositionableTopLevelWindow|nil
+--- @field tlw UnitFrames.PositionableTopLevelWindow|nil
 --- @field [number] UnitFrames.CustomFramePowerEntry
 --- @field [string] UnitFrames.CustomFramePowerEntry|Control|TopLevelWindow|nil
 
 --- Frame data objects are built by modules/UnitFrames/CustomFrames/* (XML virtual templates; runtime CreateControlFromVirtual).
 --- @class UnitFrames.CustomFramesTable
---- @field [string] UnitFrames.CustomFrameUnitEntry|LUIE_CustomFrameObject
+--- @field [string] UnitFrames.CustomFrameUnitEntry|UnitFrames.CustomFrameObject
 
 --- @type UnitFrames.CustomFramesTable
 UnitFrames.CustomFrames =

@@ -12,19 +12,20 @@ local MiniMap = LUIE.MiniMap
 --- (`LUIE_MiniMap_PlayerCam`, GetPlayerCameraHeading). Both sit on the root control, anchored to the scroll
 --- centre, and only show while the map follows the player. The camera-heading pip itself is the
 --- world-map player pin in MiniMap_PinLayer, which stays visible in both modes (see IsPlayerPinEntryHidden).
---- @class LUIE_MiniMap_PlayerPip : ZO_InitializingObject
---- @field panAndZoom LUIE_MiniMap_PanAndZoom
+--- @class LUIE.MiniMap.PlayerPip : ZO_InitializingObject
+--- @field panAndZoom LUIE.MiniMap.PanAndZoom
 --- @field player TextureControl
 --- @field playerCam TextureControl
 --- @field lastPlayerHeading number|nil
 --- @field lastCameraHeading number|nil
-LUIE_MiniMap_PlayerPip = ZO_InitializingObject:Subclass()
+local PlayerPip = ZO_InitializingObject:Subclass()
+MiniMap.PlayerPip = PlayerPip
 
 --- @param playerControl TextureControl
 --- @param playerCamControl TextureControl
 --- @param scrollControl ScrollControl
---- @param panAndZoom LUIE_MiniMap_PanAndZoom
-function LUIE_MiniMap_PlayerPip:Initialize(playerControl, playerCamControl, scrollControl, panAndZoom)
+--- @param panAndZoom LUIE.MiniMap.PanAndZoom
+function PlayerPip:Initialize(playerControl, playerCamControl, scrollControl, panAndZoom)
     self.panAndZoom = panAndZoom
     self.player = playerControl
     self.playerCam = playerCamControl
@@ -46,7 +47,7 @@ function LUIE_MiniMap_PlayerPip:Initialize(playerControl, playerCamControl, scro
     self:ApplyVisibility()
 end
 
-function LUIE_MiniMap_PlayerPip:ApplyDimensions()
+function PlayerPip:ApplyDimensions()
     local drawSize = MiniMap.GetPlayerPinDrawSize()
     local cameraSize = zo_round(drawSize * MiniMap.PLAYER_CAMERA_PIP_SIZE_RATIO)
     self.player:SetResizeToFitFile(false)
@@ -55,13 +56,13 @@ function LUIE_MiniMap_PlayerPip:ApplyDimensions()
     self.playerCam:SetDimensions(cameraSize, cameraSize)
 end
 
-function LUIE_MiniMap_PlayerPip:ApplyColors()
+function PlayerPip:ApplyColors()
     self.player:SetColor(MiniMap.GetPlayerPipColor())
     self.playerCam:SetColor(MiniMap.GetPlayerCameraPipColor())
 end
 
 --- Arrow is hidden unless following and `showPlayerPip`; the camera pip is hidden unless following.
-function LUIE_MiniMap_PlayerPip:ApplyVisibility()
+function PlayerPip:ApplyVisibility()
     local followsPlayer = self.panAndZoom:GetFollowsPlayer()
     local showPlayerPip = MiniMap.SV.showPlayerPip ~= false
     self.player:SetHidden((not followsPlayer) or (not showPlayerPip))
@@ -78,10 +79,10 @@ function LUIE_MiniMap_PlayerPip:ApplyVisibility()
     end
 end
 
---- Per frame (LUIE_MiniMap_Manager:OnFrameUpdate): arrow uses the player heading from GetMapPlayerPosition, camera pip uses GetPlayerCameraHeading.
+--- Per frame (LUIE.MiniMap.Manager:OnFrameUpdate): arrow uses the player heading from GetMapPlayerPosition, camera pip uses GetPlayerCameraHeading.
 --- @param playerHeading number|nil
 --- @param cameraHeading number
-function LUIE_MiniMap_PlayerPip:UpdateHeadings(playerHeading, cameraHeading)
+function PlayerPip:UpdateHeadings(playerHeading, cameraHeading)
     if playerHeading ~= nil and playerHeading ~= self.lastPlayerHeading then
         self.lastPlayerHeading = playerHeading
         self.player:SetTextureRotation(playerHeading)

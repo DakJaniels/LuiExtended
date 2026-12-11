@@ -251,7 +251,7 @@ local function ApplyCustomFrameNameLabelHeights(unitFrame, sizeCaption)
     unitFrame.name:SetHeight(2 * sizeCaption)
     local nameHeight = unitFrame.name:GetTextHeight()
     unitFrame.topInfo:SetHeight(nameHeight)
-    local FrameObject = LUIE_CustomFrameObject
+    local FrameObject = UnitFrames.CustomFrameObject
     local usesTopInfoLayout = FrameObject and FrameObject.HasCustomTopInfoFrameCategory(unitFrame)
     if unitFrame.levelIcon and not usesTopInfoLayout then
         unitFrame.levelIcon:SetDimensions(nameHeight, nameHeight)

@@ -72,13 +72,13 @@ function LUIE.CustomFramesBuildAvaTarget()
         UnitFrames.CustomFrames["AvaPlayerTarget"][COMBAT_MECHANIC_FLAGS_HEALTH].labelTwo.format = "Max"
 
         UnitFrames.AvaCustFrames["reticleover"] = UnitFrames.CustomFrames["AvaPlayerTarget"]
-        UnitFrames.CustomFramesManager:CreateFrame("AvaPlayerTarget", UnitFrames.CustomFrames["AvaPlayerTarget"], "avaTarget", LUIE_CustomFrameVisualizers.SetupAvaTargetFrame)
+        UnitFrames.CustomFramesManager:CreateFrame("AvaPlayerTarget", UnitFrames.CustomFrames["AvaPlayerTarget"], "avaTarget", UnitFrames.CustomFrameVisualizers.SetupAvaTargetFrame)
     end
 end
 
 -- Helper to create the Small Group Frames
 
 
-function LUIE_AvaTargetCustomFrameData:BuildStaticData()
+function UnitFrames.AvaTargetCustomFrameData:BuildStaticData()
     LUIE.CustomFramesBuildAvaTarget()
 end

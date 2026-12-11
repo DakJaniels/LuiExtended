@@ -108,11 +108,11 @@ function LUIE.CustomFramesBuildPlayer()
         {
             ["unitTag"] = "controlledsiege",
         }
-        UnitFrames.CustomFramesManager:CreateFrame("player", UnitFrames.CustomFrames["player"], "player", LUIE_CustomFrameVisualizers.SetupPlayerFrame)
-        UnitFrames.CustomFramesManager:CreateFrame("controlledsiege", UnitFrames.CustomFrames["controlledsiege"], "controlledsiege", LUIE_CustomFrameVisualizers.SetupControlledSiegeFrame)
+        UnitFrames.CustomFramesManager:CreateFrame("player", UnitFrames.CustomFrames["player"], "player", UnitFrames.CustomFrameVisualizers.SetupPlayerFrame)
+        UnitFrames.CustomFramesManager:CreateFrame("controlledsiege", UnitFrames.CustomFrames["controlledsiege"], "controlledsiege", UnitFrames.CustomFrameVisualizers.SetupControlledSiegeFrame)
     end
 end
 
-function LUIE_PlayerCustomFrameData:BuildStaticData()
+function UnitFrames.PlayerCustomFrameData:BuildStaticData()
     LUIE.CustomFramesBuildPlayer()
 end

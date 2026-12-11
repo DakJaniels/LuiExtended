@@ -49,19 +49,19 @@ function LUIE.CustomFramesBuildCompanion()
         UnitFrames.CustomFrames["companion"].name:SetMaxLineCount(1)
         UnitFrames.CustomFrames["companion"][COMBAT_MECHANIC_FLAGS_HEALTH].label.format = "Current (Percentage%)"
 
-        if UnitFrames.companionAbilityTrack then
-            UnitFrames.companionAbilityTrack:CreateControls(UnitFrames.CustomFrames["companion"])
+        if UnitFrames.SV.CompanionAbilityTrack.enabled then
+            UnitFrames.CompanionAbilityTrack.companionAbilityTrackData:CreateControls(UnitFrames.CustomFrames["companion"])
         end
         if UnitFrames.companionRapportFlourish then
             UnitFrames.companionRapportFlourish:BindControls(UnitFrames.CustomFrames["companion"])
         end
-        UnitFrames.CustomFramesManager:CreateFrame("companion", UnitFrames.CustomFrames["companion"], "companion", LUIE_CustomFrameVisualizers.SetupCompanionFrame)
+        UnitFrames.CustomFramesManager:CreateFrame("companion", UnitFrames.CustomFrames["companion"], "companion", UnitFrames.CustomFrameVisualizers.SetupCompanionFrame)
     end
 end
 
 -- Helper to create the Bosses Frames
 
 
-function LUIE_CompanionCustomFrameData:BuildStaticData()
+function UnitFrames.CompanionCustomFrameData:BuildStaticData()
     LUIE.CustomFramesBuildCompanion()
 end

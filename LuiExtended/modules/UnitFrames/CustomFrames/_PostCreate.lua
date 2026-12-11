@@ -8,7 +8,7 @@ local LUIE = LUIE
 local UnitFrames = LUIE.UnitFrames
 local moduleName = UnitFrames.moduleName
 local eventManager = GetEventManager()
-local PowerData = LUIE.CustomFramesPowerData
+local PowerData = UnitFrames.CustomFramePowerData_Base
 --- @type LUIE.CustomFramesShared
 local Shared = LUIE.CustomFramesShared
 
@@ -108,14 +108,14 @@ end
 -- Used to create custom frames extender controls for player and target.
 -- Called from UnitFrames.Initialize
 function UnitFrames.CreateCustomFrames()
-    LUIE_PlayerCustomFrameData:New():BuildData()
-    LUIE_TargetCustomFrameData:New():BuildData()
-    LUIE_AvaTargetCustomFrameData:New():BuildData()
-    LUIE_SmallGroupCustomFrameData:New():BuildData()
-    LUIE_RaidCustomFrameData:New():BuildData()
-    LUIE_PetCustomFrameData:New():BuildData()
-    LUIE_CompanionCustomFrameData:New():BuildData()
-    LUIE_BossCustomFrameData:New():BuildData()
+    UnitFrames.PlayerCustomFrameData:New():BuildData()
+    UnitFrames.TargetCustomFrameData:New():BuildData()
+    UnitFrames.AvaTargetCustomFrameData:New():BuildData()
+    UnitFrames.SmallGroupCustomFrameData:New():BuildData()
+    UnitFrames.RaidCustomFrameData:New():BuildData()
+    UnitFrames.PetCustomFrameData:New():BuildData()
+    UnitFrames.CompanionCustomFrameData:New():BuildData()
+    UnitFrames.BossCustomFrameData:New():BuildData()
     SetupCommonFrameActions()
 
     -- Setup regen animations using config table

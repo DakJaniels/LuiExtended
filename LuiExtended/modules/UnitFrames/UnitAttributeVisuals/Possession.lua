@@ -12,8 +12,8 @@ local UnitFrames = LUIE.UnitFrames
 -- -----------------------------------------------------------------------------
 
 --- Module for handling Possession (mind control) visual effects
---- @class LUIE_PossessionModule : LUIE_UnitAttributeVisualizerModuleBase
-local PossessionModule = LUIE_UnitAttributeVisualizerModuleBase:Subclass()
+--- @class UnitFrames.PossessionModule : UnitFrames.UnitAttributeVisualizerModuleBase
+local PossessionModule = UnitFrames.UnitAttributeVisualizerModuleBase:Subclass()
 
 function PossessionModule:IsRelevant(unitAttributeVisual, statType, attributeType, powerType)
     return unitAttributeVisual == ATTRIBUTE_VISUAL_POSSESSION
@@ -128,7 +128,7 @@ function PossessionModule:OnVisualizationUpdated(unitTag, unitAttributeVisual, s
     self:UpdatePossession(unitTag, newValue)
 end
 
-LUIE_PossessionModule = PossessionModule
+UnitFrames.PossessionModule = PossessionModule
 UnitFrames.VisualizerModuleClasses.PossessionModule = PossessionModule
 UnitFrames.VisualizerModules.PossessionModule = PossessionModule
 

@@ -55,11 +55,11 @@ function LUIE.CustomFramesBuildBoss()
             UnitFrames.CustomFrames[unitTag].name:SetWrapMode(TEXT_WRAP_MODE_TRUNCATE)
             UnitFrames.CustomFrames[unitTag].name:SetMaxLineCount(1)
             UnitFrames.CustomFrames[unitTag][COMBAT_MECHANIC_FLAGS_HEALTH].label.format = "Percentage%"
-            UnitFrames.CustomFramesManager:CreateFrame(unitTag, UnitFrames.CustomFrames[unitTag], "boss", LUIE_CustomFrameVisualizers.SetupBossFrame)
+            UnitFrames.CustomFramesManager:CreateFrame(unitTag, UnitFrames.CustomFrames[unitTag], "boss", UnitFrames.CustomFrameVisualizers.SetupBossFrame)
         end
     end
 end
 
-function LUIE_BossCustomFrameData:BuildStaticData()
+function UnitFrames.BossCustomFrameData:BuildStaticData()
     LUIE.CustomFramesBuildBoss()
 end

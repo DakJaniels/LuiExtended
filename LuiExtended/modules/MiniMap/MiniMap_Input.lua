@@ -16,10 +16,10 @@ local MINIMAP_DRAG_BAR_MOUSE_OVER_UPDATE_MS = 50
 
 --- Mouse input on the minimap frame: pan drag, waypoint set/clear, group ping, wheel zoom, drag bar mouse-over,
 --- padlock and frame drag bar. No world-map pre-hooks: the world map is never under the mouse here.
---- @class LUIE_MiniMap_Input : ZO_InitializingObject
---- @field manager LUIE_MiniMap_Manager
---- @field frame LUIE_MiniMap_Frame
---- @field panAndZoom LUIE_MiniMap_PanAndZoom
+--- @class LUIE.MiniMap.Input : ZO_InitializingObject
+--- @field manager LUIE.MiniMap.Manager
+--- @field frame LUIE.MiniMap.Frame
+--- @field panAndZoom LUIE.MiniMap.PanAndZoom
 --- @field dragBarMouseOverUpdateRegistered boolean
 --- @field panDragActive boolean
 --- @field panDragMoved boolean
@@ -28,10 +28,11 @@ local MINIMAP_DRAG_BAR_MOUSE_OVER_UPDATE_MS = 50
 --- @field panScrollStartX number
 --- @field panScrollStartY number
 --- @field pendingWaypointClick boolean
-LUIE_MiniMap_Input = ZO_InitializingObject:Subclass()
+local Input = ZO_InitializingObject:Subclass()
+MiniMap.Input = Input
 
---- @param manager LUIE_MiniMap_Manager
-function LUIE_MiniMap_Input:Initialize(manager)
+--- @param manager LUIE.MiniMap.Manager
+function Input:Initialize(manager)
     self.manager = manager
     self.frame = manager.frame
     self.panAndZoom = manager.panAndZoom
@@ -47,13 +48,13 @@ end
 
 --- Click actions are ignored while the map is paused (world map open, fast travel) or has no map sheet.
 --- @return boolean
-function LUIE_MiniMap_Input:CanInteractWithMap()
+function Input:CanInteractWithMap()
     return self.manager:IsMapInteractive() and self.panAndZoom:HasMap()
 end
 
 --- @param shift boolean
 --- @return boolean
-function LUIE_MiniMap_Input:WaypointModifierActive(shift)
+function Input:WaypointModifierActive(shift)
     if MiniMap.SV.waypointClickRequiresShift then
         return shift == true
     end
@@ -63,7 +64,7 @@ end
 --- @param mouseX number
 --- @param mouseY number
 --- @param shift boolean
-function LUIE_MiniMap_Input:TrySetWaypointFromClick(mouseX, mouseY, shift)
+function Input:TrySetWaypointFromClick(mouseX, mouseY, shift)
     if not self:CanInteractWithMap() or not self:WaypointModifierActive(shift) then
         return
     end
@@ -78,7 +79,7 @@ function LUIE_MiniMap_Input:TrySetWaypointFromClick(mouseX, mouseY, shift)
 end
 
 --- @param shift boolean
-function LUIE_MiniMap_Input:TryRemovePlayerWaypointFromClick(shift)
+function Input:TryRemovePlayerWaypointFromClick(shift)
     if not self:CanInteractWithMap() or not self:WaypointModifierActive(shift) then
         return
     end
@@ -88,7 +89,7 @@ end
 
 --- @param mouseX number
 --- @param mouseY number
-function LUIE_MiniMap_Input:TrySetGroupPingFromClick(mouseX, mouseY)
+function Input:TrySetGroupPingFromClick(mouseX, mouseY)
     if not self:CanInteractWithMap() then
         return
     end
@@ -104,7 +105,7 @@ end
 
 --- OnUpdate is attached to the map control only while dragging (WorldMap.lua does the same for ZO_WorldMapContainer).
 --- @param panDragUpdateEnabled boolean
-function LUIE_MiniMap_Input:SetPanDragUpdateEnabled(panDragUpdateEnabled)
+function Input:SetPanDragUpdateEnabled(panDragUpdateEnabled)
     local mapControl = self.frame.map
     if panDragUpdateEnabled then
         mapControl:SetHandler("OnUpdate", function ()
@@ -117,7 +118,7 @@ end
 
 --- @param mouseX number
 --- @param mouseY number
-function LUIE_MiniMap_Input:StartPanDrag(mouseX, mouseY)
+function Input:StartPanDrag(mouseX, mouseY)
     self.panDragActive = true
     self.panDragMoved = false
     self.panDragStartX = mouseX
@@ -131,7 +132,7 @@ function LUIE_MiniMap_Input:StartPanDrag(mouseX, mouseY)
     self:SetPanDragUpdateEnabled(true)
 end
 
-function LUIE_MiniMap_Input:OnPanDragUpdate()
+function Input:OnPanDragUpdate()
     if not self.panDragActive then
         return
     end
@@ -147,7 +148,7 @@ function LUIE_MiniMap_Input:OnPanDragUpdate()
 end
 
 --- Follow setting on: snap back to the player. Otherwise keep the panned offsets.
-function LUIE_MiniMap_Input:FinishPanDrag()
+function Input:FinishPanDrag()
     if MiniMap.SV.zoneScrollLockEnabled == true then
         self.panAndZoom:SavePanOffsets()
         return
@@ -163,7 +164,7 @@ end
 --- @param mouseX number|nil
 --- @param mouseY number|nil
 --- @param shift boolean|nil
-function LUIE_MiniMap_Input:StopPanDrag(mouseX, mouseY, shift)
+function Input:StopPanDrag(mouseX, mouseY, shift)
     if not self.panDragActive then
         return
     end
@@ -176,7 +177,7 @@ function LUIE_MiniMap_Input:StopPanDrag(mouseX, mouseY, shift)
 end
 
 --- Cancels a drag without a click action (used when the map pauses mid-drag).
-function LUIE_MiniMap_Input:CancelPanDrag()
+function Input:CancelPanDrag()
     if not self.panDragActive then
         return
     end
@@ -189,7 +190,7 @@ end
 
 --- @param button integer
 --- @param shift boolean
-function LUIE_MiniMap_Input:HandleMapMouseUp(button, shift)
+function Input:HandleMapMouseUp(button, shift)
     if button == MOUSE_BUTTON_INDEX_RIGHT then
         self:TryRemovePlayerWaypointFromClick(shift)
         return
@@ -210,7 +211,7 @@ end
 
 --- @param button integer
 --- @param shift boolean
-function LUIE_MiniMap_Input:OnScrollMouseDown(button, shift)
+function Input:OnScrollMouseDown(button, shift)
     if button ~= MOUSE_BUTTON_INDEX_LEFT then
         return
     end
@@ -221,14 +222,14 @@ end
 
 --- @param button integer
 --- @param shift boolean
-function LUIE_MiniMap_Input:OnScrollMouseUp(button, shift)
+function Input:OnScrollMouseUp(button, shift)
     self:HandleMapMouseUp(button, shift)
 end
 
 --- @param button integer
 --- @param ctrl boolean
 --- @param shift boolean
-function LUIE_MiniMap_Input:OnMapMouseDown(button, ctrl, shift)
+function Input:OnMapMouseDown(button, ctrl, shift)
     if button ~= MOUSE_BUTTON_INDEX_LEFT then
         return
     end
@@ -247,12 +248,12 @@ end
 
 --- @param button integer
 --- @param shift boolean
-function LUIE_MiniMap_Input:OnMapMouseUp(button, shift)
+function Input:OnMapMouseUp(button, shift)
     self:HandleMapMouseUp(button, shift)
 end
 
 --- @param delta number
-function LUIE_MiniMap_Input:OnMouseWheel(delta)
+function Input:OnMouseWheel(delta)
     if not self.panAndZoom:HasMap() then
         return
     end
@@ -265,8 +266,8 @@ end
 --- crosses from the bar onto the padlock child, which is what made the old drag bar flicker. Instead the bar is checked on an update
 --- with MouseIsOver until the mouse is geometrically outside it (ZO_ContextualActionBar_OnUpdate,
 --- EsoUI/Ingame/Contextual/Contextual.lua:136-141 does the same).
-function LUIE_MiniMap_Input:StartDragBarMouseOverUpdate()
-    self.frame:FireDragBarCommand(LUIE_MINIMAP_DRAG_BAR_TRIGGER_COMMANDS.MOUSE_ENTER)
+function Input:StartDragBarMouseOverUpdate()
+    self.frame:FireDragBarCommand(MiniMap.DRAG_BAR_TRIGGER_COMMANDS.MOUSE_ENTER)
     if self.dragBarMouseOverUpdateRegistered then
         return
     end
@@ -276,15 +277,15 @@ function LUIE_MiniMap_Input:StartDragBarMouseOverUpdate()
     end)
 end
 
-function LUIE_MiniMap_Input:UpdateDragBarMouseOver()
+function Input:UpdateDragBarMouseOver()
     if MouseIsOver(self.frame.dragBar) then
         return
     end
     self:StopDragBarMouseOverUpdate()
-    self.frame:FireDragBarCommand(LUIE_MINIMAP_DRAG_BAR_TRIGGER_COMMANDS.MOUSE_EXIT)
+    self.frame:FireDragBarCommand(MiniMap.DRAG_BAR_TRIGGER_COMMANDS.MOUSE_EXIT)
 end
 
-function LUIE_MiniMap_Input:StopDragBarMouseOverUpdate()
+function Input:StopDragBarMouseOverUpdate()
     if not self.dragBarMouseOverUpdateRegistered then
         return
     end
@@ -311,7 +312,7 @@ end
 
 --- Bar body: pan cursor + "drag to move" tooltip while unlocked (chat tabs do this, EsoUI/Ingame/ChatSystem/SharedChatSystem.xml:57-65).
 --- @param barControl Control
-function LUIE_MiniMap_Input:OnDragBarMouseEnter(barControl)
+function Input:OnDragBarMouseEnter(barControl)
     self:StartDragBarMouseOverUpdate()
     if MiniMap.SV.lockPosition == true then
         return
@@ -321,46 +322,46 @@ function LUIE_MiniMap_Input:OnDragBarMouseEnter(barControl)
 end
 
 --- @param barControl Control
-function LUIE_MiniMap_Input:OnDragBarMouseExit(barControl)
+function Input:OnDragBarMouseExit(barControl)
     WINDOW_MANAGER:SetMouseCursor(MOUSE_CURSOR_DO_NOT_CARE)
     ZO_MouseTooltipBehavior_OnMouseExit(barControl)
 end
 
 --- @param lockButton ButtonControl
-function LUIE_MiniMap_Input:OnPositionLockMouseEnter(lockButton)
+function Input:OnPositionLockMouseEnter(lockButton)
     self:StartDragBarMouseOverUpdate()
     ShowMouseTooltip(lockButton)
 end
 
 --- @param lockButton ButtonControl
-function LUIE_MiniMap_Input:OnPositionLockMouseExit(lockButton)
+function Input:OnPositionLockMouseExit(lockButton)
     ZO_MouseTooltipBehavior_OnMouseExit(lockButton)
 end
 
-function LUIE_MiniMap_Input:OnZoomMouseOverAreaEnter()
+function Input:OnZoomMouseOverAreaEnter()
     self.frame:RevealZoomButtonsTemporarily()
 end
 
 --- Moving between the mouse-over region and a zoom button fires exit then enter; the enter cancels this fade.
-function LUIE_MiniMap_Input:OnZoomMouseOverAreaExit()
+function Input:OnZoomMouseOverAreaExit()
     self.frame:ScheduleZoomButtonsFade(MINIMAP_ZOOM_MOUSE_EXIT_HOLD_MS)
 end
 
-function LUIE_MiniMap_Input:OnPositionLockClicked()
+function Input:OnPositionLockClicked()
     local positionWillLock = MiniMap.SV.lockPosition ~= true
     MiniMap.SV.lockPosition = positionWillLock
     self.manager:ApplySettings()
     if positionWillLock then
-        self.frame:FireDragBarCommand(LUIE_MINIMAP_DRAG_BAR_TRIGGER_COMMANDS.PADLOCK_LOCK)
+        self.frame:FireDragBarCommand(MiniMap.DRAG_BAR_TRIGGER_COMMANDS.PADLOCK_LOCK)
     else
-        self.frame:FireDragBarCommand(LUIE_MINIMAP_DRAG_BAR_TRIGGER_COMMANDS.UNLOCK)
+        self.frame:FireDragBarCommand(MiniMap.DRAG_BAR_TRIGGER_COMMANDS.UNLOCK)
     end
 end
 
 --- Drag on the bar body moves the frame (SharedChatContainer:StartDraggingTab, SharedChatSystem.lua:1048-1049).
 --- OnDragStart rather than OnMouseDown: a plain click on the bar does nothing.
 --- @param button integer
-function LUIE_MiniMap_Input:OnDragBarDragStart(button)
+function Input:OnDragBarDragStart(button)
     if button ~= MOUSE_BUTTON_INDEX_LEFT or MiniMap.SV.lockPosition == true then
         return
     end
@@ -368,7 +369,7 @@ function LUIE_MiniMap_Input:OnDragBarDragStart(button)
 end
 
 --- @param button integer
-function LUIE_MiniMap_Input:OnDragBarMouseUp(button)
+function Input:OnDragBarMouseUp(button)
     if button ~= MOUSE_BUTTON_INDEX_LEFT then
         return
     end
