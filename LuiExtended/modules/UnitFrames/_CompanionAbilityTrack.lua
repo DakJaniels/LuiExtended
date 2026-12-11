@@ -8,7 +8,6 @@
 local LUIE = LUIE
 
 --- @class (partial) UnitFrames
---- @field companionAbilityTrack LUIE_CompanionAbilityTrack|nil
 local UnitFrames = LUIE.UnitFrames
 if not UnitFrames then
     return
@@ -36,14 +35,14 @@ local UPDATE_INTERVAL_MS = 100
 local EFFECT_REFRESH_RESTART_MS = 250
 local UPDATE_NAME = moduleName .. "CompanionAbilityTrackTick"
 
---- @alias LUIE_CompanionAbilitySlotKind "hotbar" | "builtin"
+--- @alias UnitFrames.CompanionAbilitySlotKind "hotbar" | "builtin"
 
---- @class LUIE_CompanionAbilitySlotOptions
---- @field kind LUIE_CompanionAbilitySlotKind
+--- @class UnitFrames.CompanionAbilitySlotOptions
+--- @field kind UnitFrames.CompanionAbilitySlotKind
 --- @field slotIndex integer|nil HOTBAR slot index when kind == "hotbar"
 --- @field abilityId integer|nil Fixed ability id when kind == "builtin"
 
---- @class LUIE_CompanionAbilityTrackSettings
+--- @class UnitFrames.CompanionAbilityTrackSettings
 --- @field enabled boolean
 --- @field iconSize integer
 --- @field iconSpacing integer
@@ -51,11 +50,11 @@ local UPDATE_NAME = moduleName .. "CompanionAbilityTrackTick"
 --- @field showStacks boolean
 --- @field showBuiltinInterrupt boolean
 
---- @class LUIE_CompanionAbilityBuffSource
+--- @class UnitFrames.CompanionAbilityBuffSource
 --- @field unitTag string
 --- @field abilityId integer
 
---- @class LUIE_CompanionAuraCacheEntry
+--- @class UnitFrames.CompanionAuraCacheEntry
 --- @field endTimeSeconds number
 --- @field stackCount integer|nil
 --- @field durationMs integer|nil
@@ -71,7 +70,7 @@ local function GetAuraCacheKey(unitTag, abilityId)
     return unitTag .. "\31" .. tostring(abilityId)
 end
 
---- @return LUIE_CompanionAbilityTrackSettings
+--- @return UnitFrames.CompanionAbilityTrackSettings
 local function GetCompanionAbilityTrackSettings()
     if not UnitFrames.SV.CompanionAbilityTrack then
         UnitFrames.SV.CompanionAbilityTrack = ZO_ShallowTableCopy(UnitFrames.Defaults.CompanionAbilityTrack)
@@ -98,7 +97,7 @@ end
 
 --- @param unitTag string
 --- @param abilityIds integer[]
---- @param track LUIE_CompanionAbilityTrack|nil
+--- @param track UnitFrames.CompanionAbilityTrack|nil
 --- @return integer|nil bestRemainingMs
 --- @return integer|nil bestStacks
 --- @return integer|nil bestDurationMs
@@ -140,9 +139,9 @@ local function GetBestRemainingMsAndStacksFromUnitBuffScan(unitTag, abilityIds, 
 end
 
 --- @param entry CompanionAbilityTrackEntry
---- @return LUIE_CompanionAbilityBuffSource[]
+--- @return UnitFrames.CompanionAbilityBuffSource[]
 local function BuildTrackBuffSourcesFromEntry(entry)
-    --- @type LUIE_CompanionAbilityBuffSource[]
+    --- @type UnitFrames.CompanionAbilityBuffSource[]
     local sources = {}
     if entry.trackId then
         sources[#sources + 1] = { unitTag = entry.unitTag or "companion", abilityId = entry.trackId }
@@ -193,25 +192,26 @@ local function GetHotbarSlotBackdrop(container, slotIndex)
 end
 
 -- -----------------------------------------------------------------------------
--- LUIE_CompanionAbilitySlot
+-- UnitFrames.CompanionAbilitySlot
 -- -----------------------------------------------------------------------------
 
---- @class LUIE_CompanionAbilitySlot : ZO_Object
+--- @class UnitFrames.CompanionAbilitySlot : ZO_Object
 --- @field backdrop object
 --- @field icon object|nil
 --- @field effectCooldown object|nil
 --- @field durationLabel object|nil
 --- @field stackLabel object|nil
---- @field options LUIE_CompanionAbilitySlotOptions
+--- @field options UnitFrames.CompanionAbilitySlotOptions
 --- @field slottedId integer|nil
 --- @field actionSlotIndex integer|nil
 --- @field shownEffectRemainingMs integer|nil
-LUIE_CompanionAbilitySlot = ZO_Object:Subclass()
+local CompanionAbilitySlot = ZO_Object:Subclass()
+UnitFrames.CompanionAbilitySlot = CompanionAbilitySlot
 
 --- @param backdrop object|nil
---- @param options LUIE_CompanionAbilitySlotOptions
---- @return LUIE_CompanionAbilitySlot|nil
-function LUIE_CompanionAbilitySlot:New(backdrop, options)
+--- @param options UnitFrames.CompanionAbilitySlotOptions
+--- @return UnitFrames.CompanionAbilitySlot|nil
+function CompanionAbilitySlot:New(backdrop, options)
     if not backdrop or not options then
         return nil
     end
@@ -230,7 +230,7 @@ function LUIE_CompanionAbilitySlot:New(backdrop, options)
     return slot
 end
 
-function LUIE_CompanionAbilitySlot:InitializeDisplay()
+function CompanionAbilitySlot:InitializeDisplay()
     local labelFont = GetSlotLabelFont(24)
     if self.durationLabel then
         self.durationLabel:SetDrawTier(DT_HIGH)
@@ -248,7 +248,7 @@ function LUIE_CompanionAbilitySlot:InitializeDisplay()
 end
 
 --- @param iconSize integer
-function LUIE_CompanionAbilitySlot:ApplyDimensions(iconSize)
+function CompanionAbilitySlot:ApplyDimensions(iconSize)
     self.backdrop:SetDimensions(iconSize, iconSize)
     if self.icon then
         self.icon:SetDimensions(iconSize - 2, iconSize - 2)
@@ -256,7 +256,7 @@ function LUIE_CompanionAbilitySlot:ApplyDimensions(iconSize)
 end
 
 --- @param iconSize integer
-function LUIE_CompanionAbilitySlot:ApplyLabelFonts(iconSize)
+function CompanionAbilitySlot:ApplyLabelFonts(iconSize)
     local labelFont = GetSlotLabelFont(iconSize)
     if self.durationLabel then
         self.durationLabel:SetFont(labelFont)
@@ -266,7 +266,7 @@ function LUIE_CompanionAbilitySlot:ApplyLabelFonts(iconSize)
     end
 end
 
-function LUIE_CompanionAbilitySlot:SetupTooltip()
+function CompanionAbilitySlot:SetupTooltip()
     local slot = self
     if self.options.kind == "hotbar" then
         self.backdrop:SetHandler("OnMouseEnter", function (control)
@@ -295,12 +295,12 @@ function LUIE_CompanionAbilitySlot:SetupTooltip()
     end)
 end
 
---- @param settings LUIE_CompanionAbilityTrackSettings
+--- @param settings UnitFrames.CompanionAbilityTrackSettings
 --- @param effectRemainingMs integer|nil
 --- @param stacks integer|nil
 --- @param maxStacks integer|nil
 --- @param effectDurationMs integer|nil
-function LUIE_CompanionAbilitySlot:ApplyEffectVisual(settings, effectRemainingMs, stacks, maxStacks, effectDurationMs)
+function CompanionAbilitySlot:ApplyEffectVisual(settings, effectRemainingMs, stacks, maxStacks, effectDurationMs)
     local showTimer = settings.showEffectTimer and effectRemainingMs and effectRemainingMs > 0
     local previousRemainingMs = self.shownEffectRemainingMs
     if showTimer then
@@ -370,10 +370,10 @@ function LUIE_CompanionAbilitySlot:ApplyEffectVisual(settings, effectRemainingMs
     end
 end
 
---- @param track LUIE_CompanionAbilityTrack
---- @param settings LUIE_CompanionAbilityTrackSettings
+--- @param track UnitFrames.CompanionAbilityTrack
+--- @param settings UnitFrames.CompanionAbilityTrackSettings
 --- @param rowVisible boolean
-function LUIE_CompanionAbilitySlot:Update(track, settings, rowVisible)
+function CompanionAbilitySlot:Update(track, settings, rowVisible)
     if not rowVisible or not settings then
         self.backdrop:SetHidden(true)
         return
@@ -388,10 +388,10 @@ function LUIE_CompanionAbilitySlot:Update(track, settings, rowVisible)
     end
 end
 
---- @param track LUIE_CompanionAbilityTrack
---- @param settings LUIE_CompanionAbilityTrackSettings
+--- @param track UnitFrames.CompanionAbilityTrack
+--- @param settings UnitFrames.CompanionAbilityTrackSettings
 --- @param rowVisible boolean
-function LUIE_CompanionAbilitySlot:UpdateEffect(track, settings, rowVisible)
+function CompanionAbilitySlot:UpdateEffect(track, settings, rowVisible)
     if not rowVisible or not settings or self.backdrop:IsHidden() then
         return
     end
@@ -403,8 +403,8 @@ function LUIE_CompanionAbilitySlot:UpdateEffect(track, settings, rowVisible)
     end
 end
 
---- @param settings LUIE_CompanionAbilityTrackSettings
-function LUIE_CompanionAbilitySlot:UpdateBuiltinStatic(settings)
+--- @param settings UnitFrames.CompanionAbilityTrackSettings
+function CompanionAbilitySlot:UpdateBuiltinStatic(settings)
     if not BUILTIN_INTERRUPT_ABILITY_ID or settings.showBuiltinInterrupt == false then
         self.backdrop:SetHidden(true)
         return
@@ -432,10 +432,10 @@ function LUIE_CompanionAbilitySlot:UpdateBuiltinStatic(settings)
     end
 end
 
---- @param track LUIE_CompanionAbilityTrack
---- @param settings LUIE_CompanionAbilityTrackSettings
+--- @param track UnitFrames.CompanionAbilityTrack
+--- @param settings UnitFrames.CompanionAbilityTrackSettings
 --- @param allowBuffScan boolean|nil
-function LUIE_CompanionAbilitySlot:UpdateBuiltinEffect(track, settings, allowBuffScan)
+function CompanionAbilitySlot:UpdateBuiltinEffect(track, settings, allowBuffScan)
     if not BUILTIN_INTERRUPT_ABILITY_ID or settings.showBuiltinInterrupt == false then
         return
     end
@@ -450,8 +450,8 @@ function LUIE_CompanionAbilitySlot:UpdateBuiltinEffect(track, settings, allowBuf
     self:ApplyEffectVisual(settings, effectRemainingMs, stacks, entry.maxStacks, effectDurationMs)
 end
 
---- @param settings LUIE_CompanionAbilityTrackSettings
-function LUIE_CompanionAbilitySlot:UpdateHotbarStatic(settings)
+--- @param settings UnitFrames.CompanionAbilityTrackSettings
+function CompanionAbilitySlot:UpdateHotbarStatic(settings)
     local slotIndex = self.options.slotIndex
     if not slotIndex then
         self.backdrop:SetHidden(true)
@@ -497,10 +497,10 @@ function LUIE_CompanionAbilitySlot:UpdateHotbarStatic(settings)
     end
 end
 
---- @param track LUIE_CompanionAbilityTrack
---- @param settings LUIE_CompanionAbilityTrackSettings
+--- @param track UnitFrames.CompanionAbilityTrack
+--- @param settings UnitFrames.CompanionAbilityTrackSettings
 --- @param allowBuffScan boolean|nil
-function LUIE_CompanionAbilitySlot:UpdateHotbarEffect(track, settings, allowBuffScan)
+function CompanionAbilitySlot:UpdateHotbarEffect(track, settings, allowBuffScan)
     local slotIndex = self.options.slotIndex
     if not slotIndex or self.backdrop:IsHidden() then
         return
@@ -528,9 +528,9 @@ function LUIE_CompanionAbilitySlot:UpdateHotbarEffect(track, settings, allowBuff
     self:ApplyEffectVisual(settings, effectRemainingMs, stacks, entry and entry.maxStacks, effectDurationMs)
 end
 
---- @param track LUIE_CompanionAbilityTrack
+--- @param track UnitFrames.CompanionAbilityTrack
 --- @return boolean
-function LUIE_CompanionAbilitySlot:NeedsEffectTick(track)
+function CompanionAbilitySlot:NeedsEffectTick(track)
     if self.backdrop:IsHidden() then
         return false
     end
@@ -548,18 +548,19 @@ function LUIE_CompanionAbilitySlot:NeedsEffectTick(track)
 end
 
 -- -----------------------------------------------------------------------------
--- LUIE_CompanionAbilityRow
+-- UnitFrames.CompanionAbilityRow
 -- -----------------------------------------------------------------------------
 
---- @class LUIE_CompanionAbilityRow : ZO_Object
+--- @class UnitFrames.CompanionAbilityRow : ZO_Object
 --- @field container object
---- @field slots table<integer|string, LUIE_CompanionAbilitySlot>
+--- @field slots table<integer|string, UnitFrames.CompanionAbilitySlot>
 --- @field interruptSlotKey string
-LUIE_CompanionAbilityRow = ZO_Object:Subclass()
+local CompanionAbilityRow = ZO_Object:Subclass()
+UnitFrames.CompanionAbilityRow = CompanionAbilityRow
 
 --- @param container object
---- @return LUIE_CompanionAbilityRow
-function LUIE_CompanionAbilityRow:New(container)
+--- @return UnitFrames.CompanionAbilityRow
+function CompanionAbilityRow:New(container)
     local row = ZO_Object.New(self)
     row.container = container
     row.slots = {}
@@ -569,7 +570,7 @@ end
 
 --- @return table|nil
 --- @return object|nil healthBackdrop
-function LUIE_CompanionAbilityRow:GetCompanionFrame()
+function CompanionAbilityRow:GetCompanionFrame()
     local frame = UnitFrames.CustomFrames["companion"]
     if not frame then
         return nil, nil
@@ -579,7 +580,7 @@ function LUIE_CompanionAbilityRow:GetCompanionFrame()
 end
 
 --- @return boolean
-function LUIE_CompanionAbilityRow:IsFeatureEnabled()
+function CompanionAbilityRow:IsFeatureEnabled()
     local settings = GetCompanionAbilityTrackSettings()
     return UnitFrames.Enabled
         and UnitFrames.SV.CustomFramesCompanion
@@ -587,15 +588,15 @@ function LUIE_CompanionAbilityRow:IsFeatureEnabled()
 end
 
 --- @return boolean
-function LUIE_CompanionAbilityRow:ShouldShow()
+function CompanionAbilityRow:ShouldShow()
     return self:IsFeatureEnabled()
         and DoesUnitExist("companion")
         and HasActiveCompanion()
 end
 
---- @param settings LUIE_CompanionAbilityTrackSettings
+--- @param settings UnitFrames.CompanionAbilityTrackSettings
 --- @return integer
-function LUIE_CompanionAbilityRow:GetRowIconCount(settings)
+function CompanionAbilityRow:GetRowIconCount(settings)
     local count = LAST_SLOT - FIRST_SLOT + 1
     if settings.showBuiltinInterrupt ~= false and BUILTIN_INTERRUPT_ABILITY_ID then
         count = count + 1
@@ -603,8 +604,8 @@ function LUIE_CompanionAbilityRow:GetRowIconCount(settings)
     return count
 end
 
---- @param settings LUIE_CompanionAbilityTrackSettings
-function LUIE_CompanionAbilityRow:ApplyLayout(settings)
+--- @param settings UnitFrames.CompanionAbilityTrackSettings
+function CompanionAbilityRow:ApplyLayout(settings)
     if not settings or not self.container then
         return
     end
@@ -656,8 +657,8 @@ function LUIE_CompanionAbilityRow:ApplyLayout(settings)
     end
 end
 
---- @param row LUIE_CompanionAbilityRow
---- @param settings LUIE_CompanionAbilityTrackSettings|nil
+--- @param row UnitFrames.CompanionAbilityRow
+--- @param settings UnitFrames.CompanionAbilityTrackSettings|nil
 --- @return boolean rowVisible
 local function GetCompanionAbilityRowVisibility(row, settings)
     settings = settings or GetCompanionAbilityTrackSettings()
@@ -676,9 +677,9 @@ local function GetCompanionAbilityRowVisibility(row, settings)
     return true
 end
 
---- @param track LUIE_CompanionAbilityTrack
---- @param settings LUIE_CompanionAbilityTrackSettings|nil
-function LUIE_CompanionAbilityRow:RefreshAllStatic(track, settings)
+--- @param track UnitFrames.CompanionAbilityTrack
+--- @param settings UnitFrames.CompanionAbilityTrackSettings|nil
+function CompanionAbilityRow:RefreshAllStatic(track, settings)
     settings = settings or GetCompanionAbilityTrackSettings()
     local rowVisible = GetCompanionAbilityRowVisibility(self, settings)
     if not rowVisible then
@@ -698,10 +699,10 @@ function LUIE_CompanionAbilityRow:RefreshAllStatic(track, settings)
     end
 end
 
---- @param track LUIE_CompanionAbilityTrack
---- @param settings LUIE_CompanionAbilityTrackSettings|nil
+--- @param track UnitFrames.CompanionAbilityTrack
+--- @param settings UnitFrames.CompanionAbilityTrackSettings|nil
 --- @param allowBuffScan boolean|nil
-function LUIE_CompanionAbilityRow:RefreshAllEffects(track, settings, allowBuffScan)
+function CompanionAbilityRow:RefreshAllEffects(track, settings, allowBuffScan)
     settings = settings or GetCompanionAbilityTrackSettings()
     if not GetCompanionAbilityRowVisibility(self, settings) then
         return
@@ -723,16 +724,16 @@ function LUIE_CompanionAbilityRow:RefreshAllEffects(track, settings, allowBuffSc
     end
 end
 
---- @param track LUIE_CompanionAbilityTrack
---- @param settings LUIE_CompanionAbilityTrackSettings|nil
-function LUIE_CompanionAbilityRow:RefreshAll(track, settings)
+--- @param track UnitFrames.CompanionAbilityTrack
+--- @param settings UnitFrames.CompanionAbilityTrackSettings|nil
+function CompanionAbilityRow:RefreshAll(track, settings)
     self:RefreshAllStatic(track, settings)
     self:RefreshAllEffects(track, settings, false)
 end
 
---- @param track LUIE_CompanionAbilityTrack
+--- @param track UnitFrames.CompanionAbilityTrack
 --- @param slotIndex integer
-function LUIE_CompanionAbilityRow:RefreshHotbarSlot(track, slotIndex)
+function CompanionAbilityRow:RefreshHotbarSlot(track, slotIndex)
     local settings = GetCompanionAbilityTrackSettings()
     local slot = self.slots[slotIndex]
     if not slot then
@@ -746,10 +747,10 @@ function LUIE_CompanionAbilityRow:RefreshHotbarSlot(track, slotIndex)
     slot:Update(track, settings, rowVisible)
 end
 
---- @param track LUIE_CompanionAbilityTrack
+--- @param track UnitFrames.CompanionAbilityTrack
 --- @param slottedId integer
 --- @param allowBuffScan boolean|nil
-function LUIE_CompanionAbilityRow:RefreshSlottedAbilityEffect(track, slottedId, allowBuffScan)
+function CompanionAbilityRow:RefreshSlottedAbilityEffect(track, slottedId, allowBuffScan)
     local settings = GetCompanionAbilityTrackSettings()
     local rowVisible = self:ShouldShow()
     if not self:IsFeatureEnabled() or not rowVisible then
@@ -774,9 +775,9 @@ function LUIE_CompanionAbilityRow:RefreshSlottedAbilityEffect(track, slottedId, 
     end
 end
 
---- @param track LUIE_CompanionAbilityTrack
+--- @param track UnitFrames.CompanionAbilityTrack
 --- @param slottedId integer
-function LUIE_CompanionAbilityRow:RefreshSlottedAbility(track, slottedId)
+function CompanionAbilityRow:RefreshSlottedAbility(track, slottedId)
     if slottedId == BUILTIN_INTERRUPT_ABILITY_ID then
         local interruptSlot = self.slots[self.interruptSlotKey]
         if interruptSlot then
@@ -793,24 +794,32 @@ function LUIE_CompanionAbilityRow:RefreshSlottedAbility(track, slottedId)
 end
 
 -- -----------------------------------------------------------------------------
--- LUIE_CompanionAbilityTrack
+-- UnitFrames.CompanionAbilityTrack
 -- -----------------------------------------------------------------------------
 
---- @class LUIE_CompanionAbilityTrack : ZO_Object
---- @field row LUIE_CompanionAbilityRow|nil
+--- @class UnitFrames.CompanionAbilityTrack : ZO_Object
+--- @field companionAbilityTrackData UnitFrames.CompanionAbilityTrack|nil
+--- @field row UnitFrames.CompanionAbilityRow|nil
 --- @field trackIdToSlotted table<integer, integer>
 --- @field slottedIds table<integer, boolean>
 --- @field groundTrackToSlotted table<integer, integer>
 --- @field combatTrackEndMs table<integer, integer>
 --- @field combatTrackDurationMs table<integer, integer>
 --- @field slottedIdsWithReticleoverTrack table<integer, boolean>
---- @field auraCacheByKey table<string, LUIE_CompanionAuraCacheEntry>
+--- @field auraCacheByKey table<string, UnitFrames.CompanionAuraCacheEntry>
 --- @field eventsRegistered boolean
 --- @field updateTickRegistered boolean
-LUIE_CompanionAbilityTrack = ZO_Object:Subclass()
+local CompanionAbilityTrack = ZO_Object:Subclass()
+UnitFrames.CompanionAbilityTrack = CompanionAbilityTrack
 
---- @return LUIE_CompanionAbilityTrack
-function LUIE_CompanionAbilityTrack:New()
+function CompanionAbilityTrack.CreateCompanionAbilityTrackData()
+    local companionAbilityTrackData = CompanionAbilityTrack:New()
+    CompanionAbilityTrack.companionAbilityTrackData = companionAbilityTrackData
+    return companionAbilityTrackData
+end
+
+--- @return UnitFrames.CompanionAbilityTrack
+function CompanionAbilityTrack:New()
     local track = ZO_Object.New(self)
     track.row = nil
     track.trackIdToSlotted = {}
@@ -834,7 +843,7 @@ local function IsCompanionBarSlot(hotbarCategory, actionSlotIndex)
         and actionSlotIndex <= LAST_SLOT
 end
 
-function LUIE_CompanionAbilityTrack:BuildLookupTables()
+function CompanionAbilityTrack:BuildLookupTables()
     ZO_ClearTable(self.slottedIds)
     ZO_ClearTable(self.trackIdToSlotted)
     ZO_ClearTable(self.groundTrackToSlotted)
@@ -877,12 +886,12 @@ function LUIE_CompanionAbilityTrack:BuildLookupTables()
     end
 end
 
-function LUIE_CompanionAbilityTrack:ClearAuraCache()
+function CompanionAbilityTrack:ClearAuraCache()
     ZO_ClearTable(self.auraCacheByKey)
 end
 
 --- @param unitTag string
-function LUIE_CompanionAbilityTrack:ClearAuraCacheForUnitTag(unitTag)
+function CompanionAbilityTrack:ClearAuraCacheForUnitTag(unitTag)
     if not unitTag then
         return
     end
@@ -899,7 +908,7 @@ end
 --- @return integer|nil remainingMs
 --- @return integer|nil stackCount
 --- @return integer|nil durationMs
-function LUIE_CompanionAbilityTrack:GetAuraRemainingMsFromCache(unitTag, abilityId)
+function CompanionAbilityTrack:GetAuraRemainingMsFromCache(unitTag, abilityId)
     local cached = self.auraCacheByKey[GetAuraCacheKey(unitTag, abilityId)]
     if not cached then
         return nil, nil, nil
@@ -922,7 +931,7 @@ end
 --- @param endTimeSeconds number
 --- @param stackCount integer|nil
 --- @param durationMs integer|nil
-function LUIE_CompanionAbilityTrack:SetAuraCacheEntry(unitTag, abilityId, endTimeSeconds, stackCount, durationMs)
+function CompanionAbilityTrack:SetAuraCacheEntry(unitTag, abilityId, endTimeSeconds, stackCount, durationMs)
     self.auraCacheByKey[GetAuraCacheKey(unitTag, abilityId)] =
     {
         endTimeSeconds = endTimeSeconds,
@@ -933,7 +942,7 @@ end
 
 --- @param unitTag string
 --- @param abilityId integer
-function LUIE_CompanionAbilityTrack:ClearAuraCacheEntry(unitTag, abilityId)
+function CompanionAbilityTrack:ClearAuraCacheEntry(unitTag, abilityId)
     self.auraCacheByKey[GetAuraCacheKey(unitTag, abilityId)] = nil
 end
 
@@ -967,7 +976,7 @@ end
 --- @return integer|nil
 --- @return integer|nil
 --- @return integer|nil
-function LUIE_CompanionAbilityTrack:ConsiderUnitBuffsForEffect(bestRemaining, bestStacks, bestDurationMs, unitTag, abilityIds, allowBuffScan)
+function CompanionAbilityTrack:ConsiderUnitBuffsForEffect(bestRemaining, bestStacks, bestDurationMs, unitTag, abilityIds, allowBuffScan)
     local missingAbilityIds
     for _, abilityId in ipairs(abilityIds) do
         local remaining, stacks, durationMs = self:GetAuraRemainingMsFromCache(unitTag, abilityId)
@@ -989,7 +998,7 @@ end
 --- @param slottedId integer
 --- @param entry CompanionAbilityTrackEntry|nil
 --- @return boolean
-function LUIE_CompanionAbilityTrack:SlottedIdNeedsEffectTick(slottedId, entry)
+function CompanionAbilityTrack:SlottedIdNeedsEffectTick(slottedId, entry)
     if self.combatTrackEndMs[slottedId] then
         return true
     end
@@ -1013,7 +1022,7 @@ end
 --- @return integer|nil effectRemainingMs
 --- @return integer|nil stacks
 --- @return integer|nil effectDurationMs
-function LUIE_CompanionAbilityTrack:ResolveEffectRemaining(slottedId, entry, allowBuffScan)
+function CompanionAbilityTrack:ResolveEffectRemaining(slottedId, entry, allowBuffScan)
     local bestRemaining
     local bestStacks
     local bestDurationMs
@@ -1047,12 +1056,12 @@ function LUIE_CompanionAbilityTrack:ResolveEffectRemaining(slottedId, entry, all
 end
 
 --- @param slottedId integer
-function LUIE_CompanionAbilityTrack:ClearCombatTrackTimer(slottedId)
+function CompanionAbilityTrack:ClearCombatTrackTimer(slottedId)
     self.combatTrackEndMs[slottedId] = nil
     self.combatTrackDurationMs[slottedId] = nil
 end
 
-function LUIE_CompanionAbilityTrack:ClearAllCombatTrackTimers()
+function CompanionAbilityTrack:ClearAllCombatTrackTimers()
     ZO_ClearTable(self.combatTrackEndMs)
     ZO_ClearTable(self.combatTrackDurationMs)
 end
@@ -1060,7 +1069,7 @@ end
 --- @param slottedId integer
 --- @param trackAbilityId integer
 --- @param hitValue integer
-function LUIE_CompanionAbilityTrack:StartCombatTrackTimer(slottedId, trackAbilityId, hitValue)
+function CompanionAbilityTrack:StartCombatTrackTimer(slottedId, trackAbilityId, hitValue)
     local durationMs = hitValue
     if not durationMs or durationMs < 500 then
         durationMs = GetAbilityDuration(trackAbilityId)
@@ -1073,7 +1082,7 @@ function LUIE_CompanionAbilityTrack:StartCombatTrackTimer(slottedId, trackAbilit
 end
 
 --- @param frameData table
-function LUIE_CompanionAbilityTrack:BindSlotControls(frameData)
+function CompanionAbilityTrack:BindSlotControls(frameData)
     local companionControl = frameData.control
     local container = companionControl and companionControl:GetNamedChild("_CompanionAbilities")
     if not container or not ValidateSlotControls(container) then
@@ -1081,7 +1090,7 @@ function LUIE_CompanionAbilityTrack:BindSlotControls(frameData)
     end
 
     if not self.row then
-        self.row = LUIE_CompanionAbilityRow:New(container)
+        self.row = CompanionAbilityRow:New(container)
     end
 
     container:SetDrawLayer(DL_CONTROLS)
@@ -1093,7 +1102,7 @@ function LUIE_CompanionAbilityTrack:BindSlotControls(frameData)
     if BUILTIN_INTERRUPT_ABILITY_ID then
         local interruptBackdrop = container:GetNamedChild("_SlotBuiltinInterrupt")
         if interruptBackdrop and not self.row.slots[BUILTIN_INTERRUPT_SLOT_KEY] then
-            self.row.slots[BUILTIN_INTERRUPT_SLOT_KEY] = LUIE_CompanionAbilitySlot:New(interruptBackdrop,
+            self.row.slots[BUILTIN_INTERRUPT_SLOT_KEY] = CompanionAbilitySlot:New(interruptBackdrop,
                                                                                        {
                                                                                            kind = "builtin",
                                                                                            abilityId = BUILTIN_INTERRUPT_ABILITY_ID,
@@ -1108,7 +1117,7 @@ function LUIE_CompanionAbilityTrack:BindSlotControls(frameData)
     for slotIndex = FIRST_SLOT, LAST_SLOT do
         if not self.row.slots[slotIndex] then
             local backdrop = GetHotbarSlotBackdrop(container, slotIndex)
-            self.row.slots[slotIndex] = LUIE_CompanionAbilitySlot:New(backdrop,
+            self.row.slots[slotIndex] = CompanionAbilitySlot:New(backdrop,
                                                                       {
                                                                           kind = "hotbar",
                                                                           slotIndex = slotIndex,
@@ -1128,7 +1137,7 @@ function LUIE_CompanionAbilityTrack:BindSlotControls(frameData)
 end
 
 --- @param frameData table
-function LUIE_CompanionAbilityTrack:CreateControls(frameData)
+function CompanionAbilityTrack:CreateControls(frameData)
     if not frameData or frameData.companionAbilities then
         return
     end
@@ -1136,7 +1145,7 @@ function LUIE_CompanionAbilityTrack:CreateControls(frameData)
     self:ApplyLayout()
 end
 
-function LUIE_CompanionAbilityTrack:RefreshAll()
+function CompanionAbilityTrack:RefreshAll()
     if not self.row then
         return
     end
@@ -1144,7 +1153,7 @@ function LUIE_CompanionAbilityTrack:RefreshAll()
     self:SyncUpdateTick()
 end
 
-function LUIE_CompanionAbilityTrack:RefreshAllStatic()
+function CompanionAbilityTrack:RefreshAllStatic()
     if not self.row then
         return
     end
@@ -1152,7 +1161,7 @@ function LUIE_CompanionAbilityTrack:RefreshAllStatic()
 end
 
 --- @param allowBuffScan boolean|nil
-function LUIE_CompanionAbilityTrack:RefreshAllEffects(allowBuffScan)
+function CompanionAbilityTrack:RefreshAllEffects(allowBuffScan)
     if not self.row then
         return
     end
@@ -1160,7 +1169,7 @@ function LUIE_CompanionAbilityTrack:RefreshAllEffects(allowBuffScan)
     self:SyncUpdateTick()
 end
 
-function LUIE_CompanionAbilityTrack:ReconcileAuraCacheForVisibleSlots()
+function CompanionAbilityTrack:ReconcileAuraCacheForVisibleSlots()
     self:ClearAuraCache()
     if not self.row then
         return
@@ -1170,7 +1179,7 @@ function LUIE_CompanionAbilityTrack:ReconcileAuraCacheForVisibleSlots()
 end
 
 --- @param slotIndex integer
-function LUIE_CompanionAbilityTrack:RefreshSlot(slotIndex)
+function CompanionAbilityTrack:RefreshSlot(slotIndex)
     if not self.row then
         return
     end
@@ -1179,7 +1188,7 @@ function LUIE_CompanionAbilityTrack:RefreshSlot(slotIndex)
 end
 
 --- @param slottedId integer
-function LUIE_CompanionAbilityTrack:RefreshSlottedAbility(slottedId)
+function CompanionAbilityTrack:RefreshSlottedAbility(slottedId)
     if not self.row then
         return
     end
@@ -1189,7 +1198,7 @@ end
 
 --- @param slottedId integer
 --- @param allowBuffScan boolean|nil
-function LUIE_CompanionAbilityTrack:RefreshSlottedAbilityEffect(slottedId, allowBuffScan)
+function CompanionAbilityTrack:RefreshSlottedAbilityEffect(slottedId, allowBuffScan)
     if not self.row then
         return
     end
@@ -1197,7 +1206,7 @@ function LUIE_CompanionAbilityTrack:RefreshSlottedAbilityEffect(slottedId, allow
     self:SyncUpdateTick()
 end
 
-function LUIE_CompanionAbilityTrack:ApplyLayout()
+function CompanionAbilityTrack:ApplyLayout()
     if not self.row then
         return
     end
@@ -1208,7 +1217,7 @@ function LUIE_CompanionAbilityTrack:ApplyLayout()
 end
 
 --- @return integer
-function LUIE_CompanionAbilityTrack:GetCompanionFrameExtraHeight()
+function CompanionAbilityTrack:GetCompanionFrameExtraHeight()
     if not self.row or not self.row:IsFeatureEnabled() then
         return 0
     end
@@ -1217,7 +1226,7 @@ function LUIE_CompanionAbilityTrack:GetCompanionFrameExtraHeight()
     return iconSize + ROW_BELOW_GAP
 end
 
-function LUIE_CompanionAbilityTrack:NeedsUpdateTick()
+function CompanionAbilityTrack:NeedsUpdateTick()
     if not self.row or not self.row:IsFeatureEnabled() or not self.row:ShouldShow() then
         return false
     end
@@ -1236,7 +1245,7 @@ function LUIE_CompanionAbilityTrack:NeedsUpdateTick()
     return false
 end
 
-function LUIE_CompanionAbilityTrack:UnregisterUpdateTick()
+function CompanionAbilityTrack:UnregisterUpdateTick()
     if not self.updateTickRegistered then
         return
     end
@@ -1244,7 +1253,7 @@ function LUIE_CompanionAbilityTrack:UnregisterUpdateTick()
     self.updateTickRegistered = false
 end
 
-function LUIE_CompanionAbilityTrack:SyncUpdateTick()
+function CompanionAbilityTrack:SyncUpdateTick()
     if self:NeedsUpdateTick() then
         self:RegisterUpdateTick()
     else
@@ -1252,7 +1261,7 @@ function LUIE_CompanionAbilityTrack:SyncUpdateTick()
     end
 end
 
-function LUIE_CompanionAbilityTrack:RegisterUpdateTick()
+function CompanionAbilityTrack:RegisterUpdateTick()
     if self.updateTickRegistered then
         return
     end
@@ -1269,7 +1278,7 @@ end
 
 --- @param hotbarCategory integer
 --- @param actionSlotIndex integer
-function LUIE_CompanionAbilityTrack:OnCompanionHotbarSlotUpdated(hotbarCategory, actionSlotIndex)
+function CompanionAbilityTrack:OnCompanionHotbarSlotUpdated(hotbarCategory, actionSlotIndex)
     if not IsCompanionBarSlot(hotbarCategory, actionSlotIndex) then
         return
     end
@@ -1278,7 +1287,7 @@ end
 
 --- @param hotbarCategory integer
 --- @param actionSlotIndex integer
-function LUIE_CompanionAbilityTrack:OnActionSlotEffectUpdate(hotbarCategory, actionSlotIndex)
+function CompanionAbilityTrack:OnActionSlotEffectUpdate(hotbarCategory, actionSlotIndex)
     if not IsCompanionBarSlot(hotbarCategory, actionSlotIndex) then
         return
     end
@@ -1296,7 +1305,7 @@ end
 --- @param endTime number
 --- @param stackCount integer
 --- @param abilityId integer
-function LUIE_CompanionAbilityTrack:OnEffectChanged(changeType, unitTag, beginTime, endTime, stackCount, abilityId)
+function CompanionAbilityTrack:OnEffectChanged(changeType, unitTag, beginTime, endTime, stackCount, abilityId)
     local slottedId = self.trackIdToSlotted[abilityId]
     if not slottedId then
         return
@@ -1311,7 +1320,7 @@ function LUIE_CompanionAbilityTrack:OnEffectChanged(changeType, unitTag, beginTi
     self:RefreshSlottedAbilityEffect(slottedId)
 end
 
-function LUIE_CompanionAbilityTrack:OnReticleTargetChanged()
+function CompanionAbilityTrack:OnReticleTargetChanged()
     if not self.row or not self.row:ShouldShow() then
         return
     end
@@ -1332,7 +1341,7 @@ end
 
 --- @param newState CompanionState
 --- @param oldState CompanionState
-function LUIE_CompanionAbilityTrack:OnActiveCompanionStateChanged(newState, oldState)
+function CompanionAbilityTrack:OnActiveCompanionStateChanged(newState, oldState)
     if newState ~= COMPANION_STATE_ACTIVE then
         self:ClearAllCombatTrackTimers()
         self:ClearAuraCache()
@@ -1341,7 +1350,7 @@ function LUIE_CompanionAbilityTrack:OnActiveCompanionStateChanged(newState, oldS
 end
 
 --- @param summonResult CompanionSummonResult
-function LUIE_CompanionAbilityTrack:OnCompanionSummonResult(summonResult)
+function CompanionAbilityTrack:OnCompanionSummonResult(summonResult)
     if summonResult == COMPANION_SUMMON_RESULT_SUMMON_REQUESTED
     or summonResult == COMPANION_SUMMON_RESULT_SUMMON_AUTO_REQUESTED
     or summonResult == COMPANION_SUMMON_RESULT_ADDED_FOR_GROUP_PLAYER then
@@ -1355,7 +1364,7 @@ end
 
 --- @param result ActionResult
 --- @param abilityId integer
-function LUIE_CompanionAbilityTrack:OnCombatEventEffectFaded(result, abilityId)
+function CompanionAbilityTrack:OnCombatEventEffectFaded(result, abilityId)
     if result ~= ACTION_RESULT_EFFECT_FADED then
         return
     end
@@ -1370,7 +1379,7 @@ end
 --- @param result ActionResult
 --- @param hitValue integer
 --- @param abilityId integer
-function LUIE_CompanionAbilityTrack:OnCombatEventCompanion(result, hitValue, abilityId)
+function CompanionAbilityTrack:OnCombatEventCompanion(result, hitValue, abilityId)
     local slottedFromTrack = self.trackIdToSlotted[abilityId]
     if not slottedFromTrack then
         return
@@ -1384,7 +1393,7 @@ function LUIE_CompanionAbilityTrack:OnCombatEventCompanion(result, hitValue, abi
     end
 end
 
-function LUIE_CompanionAbilityTrack:RegisterEvents()
+function CompanionAbilityTrack:RegisterEvents()
     if self.eventsRegistered then
         return
     end
@@ -1468,7 +1477,7 @@ function LUIE_CompanionAbilityTrack:RegisterEvents()
     RegisterCompanionLifecycleEvents()
 end
 
-function LUIE_CompanionAbilityTrack:Initialize()
+function CompanionAbilityTrack:Initialize()
     self:BuildLookupTables()
 
     local frame = UnitFrames.CustomFrames["companion"]

@@ -29,26 +29,26 @@ local PRIORITY_SHIELD_LAYER_DRAW_LEVEL = Shared.HEALTH_BAR_FILL_DRAW_LEVEL + 3
 local OVERLAY_ABOVE_SHIELD_DRAW_LEVEL = Shared.HEALTH_BAR_FILL_DRAW_LEVEL + 4
 local OVERLAY_BELOW_SHIELD_DRAW_LEVEL = Shared.HEALTH_BAR_FILL_DRAW_LEVEL + 1
 
---- @class LUIE_PlayerDamageShieldRecord
+--- @class UnitFrames.PlayerDamageShieldRecord
 --- @field effectSlot integer|nil
 --- @field abilityId integer|nil
 --- @field beginTime number
 --- @field value number
 --- @field awaitingIdentity boolean
 
---- @class LUIE_PlayerDamageShieldHeldGain
+--- @class UnitFrames.PlayerDamageShieldHeldGain
 --- @field effectSlot integer
 --- @field abilityId integer
 --- @field beginTime number
 --- @field reconcilesRemaining integer
 
---- @class LUIE_PlayerDamageShieldLayers
+--- @class UnitFrames.PlayerDamageShieldLayers
 local PlayerDamageShieldLayers = {}
-LUIE.PlayerDamageShieldLayers = PlayerDamageShieldLayers
+UnitFrames.PlayerDamageShieldLayers = PlayerDamageShieldLayers
 
---- @type LUIE_PlayerDamageShieldRecord[]
+--- @type UnitFrames.PlayerDamageShieldRecord[]
 local playerShieldRecords = {}
---- @type LUIE_PlayerDamageShieldHeldGain[]
+--- @type UnitFrames.PlayerDamageShieldHeldGain[]
 local heldEffectGains = {}
 --- @type integer[]
 local heldFadedEffectSlots = {}
@@ -408,7 +408,7 @@ local function DropShieldRecordsMissingFromBuffs()
     end
 end
 
---- @param heldGain LUIE_PlayerDamageShieldHeldGain
+--- @param heldGain UnitFrames.PlayerDamageShieldHeldGain
 --- @return boolean
 local function ClaimAwaitingShieldIdentity(heldGain)
     local awaitingIndex = nil

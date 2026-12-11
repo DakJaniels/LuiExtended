@@ -12,31 +12,33 @@ local UnitFrames = LUIE.UnitFrames
 --- @type LUIE.CustomFramesShared
 local Shared = LUIE.CustomFramesShared
 
---- @class LUIE_PooledCustomFrameDataObject : ZO_InitializingObject
-LUIE_PooledCustomFrameDataObject = ZO_InitializingObject:Subclass()
+--- @class UnitFrames.PooledCustomFrameDataObject : ZO_InitializingObject
+local PooledCustomFrameDataObject = ZO_InitializingObject:Subclass()
+UnitFrames.PooledCustomFrameDataObject = PooledCustomFrameDataObject
 
-function LUIE_PooledCustomFrameDataObject:Reset()
+function PooledCustomFrameDataObject:Reset()
 end
 
 --- @param ... unknown
-function LUIE_PooledCustomFrameDataObject:BuildStaticData(...)
+function PooledCustomFrameDataObject:BuildStaticData(...)
 end
 
-function LUIE_PooledCustomFrameDataObject:BuildData(...)
+function PooledCustomFrameDataObject:BuildData(...)
     self:BuildStaticData(...)
     self:RefreshDynamicData()
 end
 
-function LUIE_PooledCustomFrameDataObject:RefreshDynamicData()
+function PooledCustomFrameDataObject:RefreshDynamicData()
 end
 
---- @class LUIE_CustomFramePowerData_Base : LUIE_PooledCustomFrameDataObject
-LUIE_CustomFramePowerData_Base = LUIE_PooledCustomFrameDataObject:Subclass()
+--- @class UnitFrames.CustomFramePowerData_Base : UnitFrames.PooledCustomFrameDataObject
+local CustomFramePowerData_Base = PooledCustomFrameDataObject:Subclass()
+UnitFrames.CustomFramePowerData_Base = CustomFramePowerData_Base
 
 --- Wire UAV-related overlays on a health (or power) row after XML references exist.
 --- @param powerBar UnitFrames.CustomFramePowerEntry|nil
 --- @param frame UnitFrames.CustomFrameUnitEntry|nil
-function LUIE_CustomFramePowerData_Base.BuildAttributeVisualControls(powerBar, frame)
+function CustomFramePowerData_Base.BuildAttributeVisualControls(powerBar, frame)
     if not powerBar or not powerBar.backdrop or not powerBar.bar then
         return
     end
@@ -106,7 +108,7 @@ function LUIE_CustomFramePowerData_Base.BuildAttributeVisualControls(powerBar, f
     end
 end
 
-function LUIE_CustomFramePowerData_Base:ApplyRegenStrips(frameConfig)
+function CustomFramePowerData_Base:ApplyRegenStrips(frameConfig)
     if not UnitFrames.SV[frameConfig.enableFlag] then
         return
     end
@@ -147,7 +149,7 @@ function LUIE_CustomFramePowerData_Base:ApplyRegenStrips(frameConfig)
     end
 end
 
-function LUIE_CustomFramePowerData_Base:ApplyArmorAndPowerOverlays(frameConfig)
+function CustomFramePowerData_Base:ApplyArmorAndPowerOverlays(frameConfig)
     local armorEnabled = frameConfig.enableFlag and UnitFrames.SV[frameConfig.enableFlag]
     local powerEnabled = frameConfig.powerEnableFlag and UnitFrames.SV[frameConfig.powerEnableFlag]
     if not armorEnabled and not powerEnabled then
@@ -211,7 +213,7 @@ end
 
 --- @param frame UnitFrames.CustomFrameUnitEntry
 --- @param shieldOverlay boolean
-function LUIE_CustomFramePowerData_Base:ApplyShieldBarMode(frame, shieldOverlay)
+function CustomFramePowerData_Base:ApplyShieldBarMode(frame, shieldOverlay)
     local powerBar = frame[COMBAT_MECHANIC_FLAGS_HEALTH]
     if not powerBar or not powerBar.shield then
         return
@@ -243,7 +245,7 @@ function LUIE_CustomFramePowerData_Base:ApplyShieldBarMode(frame, shieldOverlay)
     end
     powerBar.shield:SetDrawLevel(Shared.HEALTH_BAR_FILL_DRAW_LEVEL + 2)
     if powerBar.shieldLayers then
-        LUIE.PlayerDamageShieldLayers.ApplyAnchors(powerBar)
+        UnitFrames.PlayerDamageShieldLayers.ApplyAnchors(powerBar)
     end
 
     local saved = GetSavedHealthForCustomFrame(frame)
@@ -272,7 +274,7 @@ end
 --- @param powerEffectiveMax integer
 --- @param isDead boolean
 --- @param forceInit boolean|nil
-function LUIE_CustomFramePowerData_Base:UpdatePower(unitTag, powerType, powerValue, powerMax, powerEffectiveMax, isDead, forceInit)
+function CustomFramePowerData_Base:UpdatePower(unitTag, powerType, powerValue, powerMax, powerEffectiveMax, isDead, forceInit)
     local frame = UnitFrames.CustomFrames[unitTag]
     if not frame or not frame[powerType] then
         return
@@ -282,10 +284,10 @@ end
 
 --- Routes custom-frame power updates through frame data power API.
 function UnitFrames.UpdateCustomFramePower(unitTag, powerType, powerValue, powerMax, powerEffectiveMax, isDead, forceInit)
-    LUIE.CustomFramesPowerData:UpdatePower(unitTag, powerType, powerValue, powerMax, powerEffectiveMax, isDead, forceInit)
+    CustomFramePowerData_Base:UpdatePower(unitTag, powerType, powerValue, powerMax, powerEffectiveMax, isDead, forceInit)
 end
 
---- @class LUIE_CustomFrameData_Base : LUIE_PooledCustomFrameDataObject
+--- @class UnitFrames.CustomFrameData_Base : UnitFrames.PooledCustomFrameDataObject
 --- Class-table fields set by ZO_Object:Subclass. Built frame tables do not store them; WrapBuiltTable puts the class on the metatable.
 --- @field __index table|nil
 --- @field __parentClasses table[]|nil
@@ -294,32 +296,34 @@ end
 --- @field frameRegistryKey string|nil
 --- @field frameCategory string|nil
 --- @field visualizerUnitTag string|nil
---- @field attributeVisualizer LUIE_UnitAttributeVisualizer|nil
+--- @field attributeVisualizer UnitFrames.UnitAttributeVisualizer|nil
 --- @field hudSceneFragment ZO_HUDFadeSceneFragment|nil
---- @field tlw LUIE_PositionableTopLevelWindow|nil
+--- @field tlw UnitFrames.PositionableTopLevelWindow|nil
 --- @field control Control|nil
 --- @field roleIcon Control|nil
 --- @field resourceMagicka UnitFrames.CustomFrameResourceRow|nil
 --- @field resourceStamina UnitFrames.CustomFrameResourceRow|nil
 --- @field [integer] UnitFrames.CustomFramePowerEntry
 --- @field [string] unknown
-LUIE_CustomFrameData_Base = LUIE_PooledCustomFrameDataObject:Subclass()
-LUIE_CustomFrameData_Base:IGNORE_UNIMPLEMENTED()
+local CustomFrameData_Base = PooledCustomFrameDataObject:Subclass()
+UnitFrames.CustomFrameData_Base = CustomFrameData_Base
+CustomFrameData_Base:IGNORE_UNIMPLEMENTED()
 
 --- ZOS-style custom unit frame object (alias for frame data base metatable).
---- @class LUIE_CustomFrameObject : LUIE_CustomFrameData_Base
+--- @class UnitFrames.CustomFrameObject : UnitFrames.CustomFrameData_Base
 --- @field __index table|nil
 --- @field __parentClasses table[]|nil
 --- @field __isAbstractClass boolean|nil
-LUIE_CustomFrameObject = LUIE_CustomFrameData_Base
+local CustomFrameObject = CustomFrameData_Base
+UnitFrames.CustomFrameObject = CustomFrameObject
 
 --- Promote a built frame table to ZOS-style frame object semantics (backward-compatible field access).
 --- @param frame table
 --- @param registryKey string CustomFrames registry key (e.g. SmallGroup1)
 --- @param category string
---- @return LUIE_CustomFrameObject
-function LUIE_CustomFrameObject.WrapBuiltTable(frame, registryKey, category)
-    setmetatable(frame, LUIE_CustomFrameObject)
+--- @return UnitFrames.CustomFrameObject
+function CustomFrameObject.WrapBuiltTable(frame, registryKey, category)
+    setmetatable(frame, CustomFrameObject)
     frame.frameRegistryKey = registryKey
     frame.frameCategory = category
     if frame.tlw and frame.tlw.hudSceneFragment then
@@ -328,45 +332,45 @@ function LUIE_CustomFrameObject.WrapBuiltTable(frame, registryKey, category)
     return frame
 end
 
---- @deprecated Use CustomFramesManager:CreateFrame or LUIE_CustomFrameObject.WrapBuiltTable
-function LUIE_CustomFrameData_Base.Adopt(frame, registryKey, category)
-    return LUIE_CustomFrameObject.WrapBuiltTable(frame, registryKey, category)
+--- @deprecated Use CustomFramesManager:CreateFrame or UnitFrames.CustomFrameObject.WrapBuiltTable
+function CustomFrameData_Base.Adopt(frame, registryKey, category)
+    return CustomFrameObject.WrapBuiltTable(frame, registryKey, category)
 end
 
 --- @param unitTag string
 --- @param frame table
-function LUIE_CustomFrameData_Base.Register(unitTag, frame)
+function CustomFrameData_Base.Register(unitTag, frame)
     UnitFrames.CustomFrames[unitTag] = frame
 end
 
-function LUIE_CustomFrameData_Base:GetUnitTag()
+function CustomFrameData_Base:GetUnitTag()
     return self.unitTag or self.frameRegistryKey
 end
 
-function LUIE_CustomFrameData_Base:GetFrameRegistryKey()
+function CustomFrameData_Base:GetFrameRegistryKey()
     return self.frameRegistryKey
 end
 
-function LUIE_CustomFrameData_Base:GetFrameCategory()
+function CustomFrameData_Base:GetFrameCategory()
     return self.frameCategory
 end
 
-function LUIE_CustomFrameData_Base:GetTopLevel()
+function CustomFrameData_Base:GetTopLevel()
     return self.tlw
 end
 
 --- Game unit tag for UnitFrames.GetVisualizerForUnit / UAV (may differ from registry key before group alias).
-function LUIE_CustomFrameData_Base:GetVisualizerUnitTag()
+function CustomFrameData_Base:GetVisualizerUnitTag()
     return self.unitTag or self.visualizerUnitTag or self.frameRegistryKey
 end
 
 --- @param mechanic integer|string
 --- @return UnitFrames.CustomFramePowerEntry|nil
-function LUIE_CustomFrameData_Base:GetPowerEntry(mechanic)
+function CustomFrameData_Base:GetPowerEntry(mechanic)
     return self[mechanic]
 end
 
-function LUIE_CustomFrameData_Base:SetupPowerBarAnchors()
+function CustomFrameData_Base:SetupPowerBarAnchors()
     local powerTypeList = { COMBAT_MECHANIC_FLAGS_HEALTH, COMBAT_MECHANIC_FLAGS_MAGICKA, COMBAT_MECHANIC_FLAGS_STAMINA, "alternative" }
     local powerTypeKey = nil
     local powerType
@@ -397,7 +401,7 @@ function LUIE_CustomFrameData_Base:SetupPowerBarAnchors()
             end
 
             if powerType == COMBAT_MECHANIC_FLAGS_HEALTH or powerBar.noHealingOverlay or powerBar.possessionOverlay then
-                LUIE_CustomFramePowerData_Base.BuildAttributeVisualControls(powerBar, self)
+                CustomFramePowerData_Base.BuildAttributeVisualControls(powerBar, self)
             end
         end
     end
@@ -412,7 +416,7 @@ function LUIE_CustomFrameData_Base:SetupPowerBarAnchors()
     end
 end
 
-function LUIE_CustomFrameData_Base:SetupMovementAndPreview(moduleName, eventManager)
+function CustomFrameData_Base:SetupMovementAndPreview(moduleName, eventManager)
     if not self.tlw then
         return
     end
@@ -478,14 +482,14 @@ function LUIE_CustomFrameData_Base:SetupMovementAndPreview(moduleName, eventMana
     end
 end
 
-function LUIE_CustomFrameData_Base:RefreshDynamicData()
+function CustomFrameData_Base:RefreshDynamicData()
 end
 
-function LUIE_CustomFrameData_Base:OnUnitChanged()
+function CustomFrameData_Base:OnUnitChanged()
 end
 
 --- Keeps per-frame UAV event filters aligned with `unitTag` after group/pet slot aliasing.
-function LUIE_CustomFrameData_Base:SyncAttributeVisualizerUnitTag()
+function CustomFrameData_Base:SyncAttributeVisualizerUnitTag()
     if not self.attributeVisualizer then
         return
     end
@@ -502,25 +506,25 @@ end
 
 --- @param mechanic integer|string
 --- @return Control|nil
-function LUIE_CustomFrameData_Base:GetPowerBackdrop(mechanic)
+function CustomFrameData_Base:GetPowerBackdrop(mechanic)
     local powerEntry = self[mechanic]
     return powerEntry and powerEntry.backdrop
 end
 
---- @return LUIE_UnitAttributeVisualizer|nil
-function LUIE_CustomFrameData_Base:GetAttributeVisualizer()
+--- @return UnitFrames.UnitAttributeVisualizer|nil
+function CustomFrameData_Base:GetAttributeVisualizer()
     return self.attributeVisualizer
 end
 
 --- @param soundTable table|nil
---- @return LUIE_UnitAttributeVisualizer
-function LUIE_CustomFrameData_Base:CreateAttributeVisualizer(soundTable)
+--- @return UnitFrames.UnitAttributeVisualizer
+function CustomFrameData_Base:CreateAttributeVisualizer(soundTable)
     if not self.attributeVisualizer then
         local unitTag = self:GetVisualizerUnitTag()
         local health = self:GetPowerBackdrop(COMBAT_MECHANIC_FLAGS_HEALTH)
         local magicka = self:GetPowerBackdrop(COMBAT_MECHANIC_FLAGS_MAGICKA)
         local stamina = self:GetPowerBackdrop(COMBAT_MECHANIC_FLAGS_STAMINA)
-        self.attributeVisualizer = LUIE_UnitAttributeVisualizer:New(unitTag, soundTable, health, magicka, stamina)
+        self.attributeVisualizer = UnitFrames.UnitAttributeVisualizer:New(unitTag, soundTable, health, magicka, stamina)
         self.attributeVisualizer.customFrame = self
         local vizUnitTag = self:GetVisualizerUnitTag()
         if vizUnitTag then
@@ -530,50 +534,59 @@ function LUIE_CustomFrameData_Base:CreateAttributeVisualizer(soundTable)
     return self.attributeVisualizer
 end
 
---- @class LUIE_GroupMemberCustomFrameData_Base : LUIE_CustomFrameData_Base
-LUIE_GroupMemberCustomFrameData_Base = LUIE_CustomFrameData_Base:Subclass()
-LUIE_GroupMemberCustomFrameData_Base:IGNORE_UNIMPLEMENTED()
+--- @class UnitFrames.GroupMemberCustomFrameData_Base : UnitFrames.CustomFrameData_Base
+local GroupMemberCustomFrameData_Base = CustomFrameData_Base:Subclass()
+UnitFrames.GroupMemberCustomFrameData_Base = GroupMemberCustomFrameData_Base
+GroupMemberCustomFrameData_Base:IGNORE_UNIMPLEMENTED()
 
-LUIE_CustomFrameData_Base:MUST_IMPLEMENT("BuildStaticData")
+CustomFrameData_Base:MUST_IMPLEMENT("BuildStaticData")
 
---- @class LUIE_PlayerCustomFrameData : LUIE_CustomFrameData_Base
-LUIE_PlayerCustomFrameData = LUIE_CustomFrameData_Base:Subclass()
+--- @class UnitFrames.PlayerCustomFrameData : UnitFrames.CustomFrameData_Base
+local PlayerCustomFrameData = CustomFrameData_Base:Subclass()
+UnitFrames.PlayerCustomFrameData = PlayerCustomFrameData
 
---- @class LUIE_TargetCustomFrameData : LUIE_CustomFrameData_Base
-LUIE_TargetCustomFrameData = LUIE_CustomFrameData_Base:Subclass()
+--- @class UnitFrames.TargetCustomFrameData : UnitFrames.CustomFrameData_Base
+local TargetCustomFrameData = CustomFrameData_Base:Subclass()
+UnitFrames.TargetCustomFrameData = TargetCustomFrameData
 
---- @class LUIE_AvaTargetCustomFrameData : LUIE_CustomFrameData_Base
-LUIE_AvaTargetCustomFrameData = LUIE_CustomFrameData_Base:Subclass()
+--- @class UnitFrames.AvaTargetCustomFrameData : UnitFrames.CustomFrameData_Base
+local AvaTargetCustomFrameData = CustomFrameData_Base:Subclass()
+UnitFrames.AvaTargetCustomFrameData = AvaTargetCustomFrameData
 
---- @class LUIE_SmallGroupCustomFrameData : LUIE_GroupMemberCustomFrameData_Base
-LUIE_SmallGroupCustomFrameData = LUIE_GroupMemberCustomFrameData_Base:Subclass()
+--- @class UnitFrames.SmallGroupCustomFrameData : UnitFrames.GroupMemberCustomFrameData_Base
+local SmallGroupCustomFrameData = GroupMemberCustomFrameData_Base:Subclass()
+UnitFrames.SmallGroupCustomFrameData = SmallGroupCustomFrameData
 
---- @class LUIE_RaidCustomFrameData : LUIE_GroupMemberCustomFrameData_Base
-LUIE_RaidCustomFrameData = LUIE_GroupMemberCustomFrameData_Base:Subclass()
+--- @class UnitFrames.RaidCustomFrameData : UnitFrames.GroupMemberCustomFrameData_Base
+local RaidCustomFrameData = GroupMemberCustomFrameData_Base:Subclass()
+UnitFrames.RaidCustomFrameData = RaidCustomFrameData
 
---- @class LUIE_PetCustomFrameData : LUIE_GroupMemberCustomFrameData_Base
-LUIE_PetCustomFrameData = LUIE_GroupMemberCustomFrameData_Base:Subclass()
+--- @class UnitFrames.PetCustomFrameData : UnitFrames.GroupMemberCustomFrameData_Base
+local PetCustomFrameData = GroupMemberCustomFrameData_Base:Subclass()
+UnitFrames.PetCustomFrameData = PetCustomFrameData
 
---- @class LUIE_CompanionCustomFrameData : LUIE_CustomFrameData_Base
-LUIE_CompanionCustomFrameData = LUIE_CustomFrameData_Base:Subclass()
+--- @class UnitFrames.CompanionCustomFrameData : UnitFrames.CustomFrameData_Base
+local CompanionCustomFrameData = CustomFrameData_Base:Subclass()
+UnitFrames.CompanionCustomFrameData = CompanionCustomFrameData
 
---- @class LUIE_BossCustomFrameData : LUIE_CustomFrameData_Base
-LUIE_BossCustomFrameData = LUIE_CustomFrameData_Base:Subclass()
+--- @class UnitFrames.BossCustomFrameData : UnitFrames.CustomFrameData_Base
+local BossCustomFrameData = CustomFrameData_Base:Subclass()
+UnitFrames.BossCustomFrameData = BossCustomFrameData
 
---- @class LUIE_ControlledSiegeCustomFrameData : LUIE_CustomFrameData_Base
-LUIE_ControlledSiegeCustomFrameData = LUIE_CustomFrameData_Base:Subclass()
+--- @class UnitFrames.ControlledSiegeCustomFrameData : UnitFrames.CustomFrameData_Base
+local ControlledSiegeCustomFrameData = CustomFrameData_Base:Subclass()
+UnitFrames.ControlledSiegeCustomFrameData = ControlledSiegeCustomFrameData
 
-function LUIE_ControlledSiegeCustomFrameData:BuildStaticData()
+function ControlledSiegeCustomFrameData:BuildStaticData()
     local built =
     {
         ["unitTag"] = "controlledsiege",
     }
     UnitFrames.CustomFrames["controlledsiege"] = built
-    UnitFrames.CustomFramesManager:CreateFrame("controlledsiege", built, "controlledsiege", LUIE_CustomFrameVisualizers.SetupControlledSiegeFrame)
+    UnitFrames.CustomFramesManager:CreateFrame("controlledsiege", built, "controlledsiege", UnitFrames.CustomFrameVisualizers.SetupControlledSiegeFrame)
 end
 
-function LUIE_ControlledSiegeCustomFrameData:BuildData()
+function ControlledSiegeCustomFrameData:BuildData()
     self:BuildStaticData()
 end
 
-LUIE.CustomFramesPowerData = LUIE_CustomFramePowerData_Base

@@ -10,11 +10,11 @@ local LUIE = LUIE
 --- @class (partial) UnitFrames
 local UnitFrames = LUIE.UnitFrames
 
---- @class LUIE_CustomFrameObject
-local FrameObject = LUIE_CustomFrameObject
+--- @class UnitFrames.CustomFrameObject
+local FrameObject = UnitFrames.CustomFrameObject
 
 --- Custom portrait texture. The animation and the last applied account live on the control.
---- @class LUIE_CustomIconControl : TextureControl
+--- @class UnitFrames.CustomIconControl : TextureControl
 --- @field customIconAnimation AnimationObjectTexture|nil
 --- @field customIconAccountName string|nil
 --- @field customIconUsesAnimation boolean|nil
@@ -24,7 +24,7 @@ local CUSTOM_ICON_FULL_RIGHT = 1
 local CUSTOM_ICON_FULL_TOP = 0
 local CUSTOM_ICON_FULL_BOTTOM = 1
 
---- @param iconControl LUIE_CustomIconControl
+--- @param iconControl UnitFrames.CustomIconControl
 local function StopCustomIconAnimation(iconControl)
     local animationObject = iconControl.customIconAnimation
     if not animationObject then
@@ -37,7 +37,7 @@ local function StopCustomIconAnimation(iconControl)
 end
 
 --- Texture and texture coords are already set by the caller. SetTexture here would reset those coords.
---- @param iconControl LUIE_CustomIconControl
+--- @param iconControl UnitFrames.CustomIconControl
 --- @param columns number
 --- @param rows number
 --- @param frameRate number
@@ -56,8 +56,8 @@ local function PlayCustomIconAnimation(iconControl, columns, rows, frameRate)
     end
 end
 
---- @param unitFrame LUIE_CustomFrameObject
---- @param iconControl LUIE_CustomIconControl
+--- @param unitFrame UnitFrames.CustomFrameObject
+--- @param iconControl UnitFrames.CustomIconControl
 local function MatchCustomIconToClassIconSize(unitFrame, iconControl)
     local classIcon = unitFrame.classIcon
     if not classIcon then
@@ -70,12 +70,12 @@ local function MatchCustomIconToClassIconSize(unitFrame, iconControl)
 end
 
 --- Hide the portrait and stop its timeline. Safe when the frame has no custom icon control.
---- @param unitFrame LUIE_CustomFrameObject|nil
+--- @param unitFrame UnitFrames.CustomFrameObject|nil
 function UnitFrames.HideCustomPlayerIcon(unitFrame)
     if not unitFrame or not unitFrame.customIcon then
         return
     end
-    local iconControl = unitFrame.customIcon --- @type LUIE_CustomIconControl
+    local iconControl = unitFrame.customIcon --- @type UnitFrames.CustomIconControl
     StopCustomIconAnimation(iconControl)
     iconControl.customIconAccountName = nil
     iconControl.customIconUsesAnimation = false
@@ -192,12 +192,12 @@ function UnitFrames.GetCustomPlayerName(unitTag)
 end
 
 --- Apply or hide the sibling custom-icon texture. Does not change the class icon.
---- @param unitFrame LUIE_CustomFrameObject|nil
+--- @param unitFrame UnitFrames.CustomFrameObject|nil
 function UnitFrames.ApplyCustomPlayerIcon(unitFrame)
     if not unitFrame or not unitFrame.customIcon then
         return
     end
-    local iconControl = unitFrame.customIcon --- @type LUIE_CustomIconControl
+    local iconControl = unitFrame.customIcon --- @type UnitFrames.CustomIconControl
     local unitTag = unitFrame.unitTag
     local showCustomIcon = UnitFrames.SV and UnitFrames.SV.CustomIcons == true and LibCustomIcons ~= nil
     if showCustomIcon and unitTag == "player" and UnitFrames.SV.PlayerEnableYourname ~= true then
@@ -244,7 +244,7 @@ function UnitFrames.ApplyCustomPlayerIcon(unitFrame)
 end
 
 --- Re-anchor after the portrait is shown or hidden outside a full static-control pass (offline label, settings).
---- @param unitFrame LUIE_CustomFrameObject|nil
+--- @param unitFrame UnitFrames.CustomFrameObject|nil
 function UnitFrames.RelayoutCustomPlayerIcon(unitFrame)
     if not unitFrame or not unitFrame.customIcon then
         return

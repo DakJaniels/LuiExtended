@@ -96,7 +96,7 @@ function LUIE.CustomFramesBuildSmallGroup()
                 UnitFrames.CustomFrames[unitTag].visualizerUnitTag = realUnitTag
                 UnitFrames.CustomFrames[realUnitTag] = UnitFrames.CustomFrames[unitTag]
             end
-            UnitFrames.CustomFramesManager:CreateFrame(unitTag, UnitFrames.CustomFrames[unitTag], "smallGroup", LUIE_CustomFrameVisualizers.SetupGroupFrame)
+            UnitFrames.CustomFramesManager:CreateFrame(unitTag, UnitFrames.CustomFrames[unitTag], "smallGroup", UnitFrames.CustomFrameVisualizers.SetupGroupFrame)
         end
     end
 end
@@ -104,6 +104,6 @@ end
 -- Helper to create the Raid Group Frames
 
 
-function LUIE_SmallGroupCustomFrameData:BuildStaticData()
+function UnitFrames.SmallGroupCustomFrameData:BuildStaticData()
     LUIE.CustomFramesBuildSmallGroup()
 end

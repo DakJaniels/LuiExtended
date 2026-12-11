@@ -4900,9 +4900,13 @@ function UnitFrames.CreateConsoleSettings()
             end,
             setFunction = function (value)
                 Settings.CompanionAbilityTrack.enabled = value
+                if value and not UnitFrames.CompanionAbilityTrack.companionAbilityTrackData then
+                    UnitFrames.CompanionAbilityTrack.CreateCompanionAbilityTrackData()
+                    UnitFrames.CompanionAbilityTrack.companionAbilityTrackData:Initialize()
+                end
                 UnitFrames.CustomFramesApplyLayoutCompanion(false)
-                if UnitFrames.companionAbilityTrack then
-                    UnitFrames.companionAbilityTrack:RefreshAll()
+                if UnitFrames.CompanionAbilityTrack.companionAbilityTrackData then
+                    UnitFrames.CompanionAbilityTrack.companionAbilityTrackData:RefreshAll()
                 end
             end,
             disable = function ()
@@ -4942,9 +4946,7 @@ function UnitFrames.CreateConsoleSettings()
             end,
             setFunction = function (value)
                 Settings.CompanionAbilityTrack.showEffectTimer = value
-                if UnitFrames.companionAbilityTrack then
-                    UnitFrames.companionAbilityTrack:RefreshAll()
-                end
+                UnitFrames.CompanionAbilityTrack.companionAbilityTrackData:RefreshAll()
             end,
             disable = function ()
                 return not (LUIE.SV.UnitFrames_Enabled and Settings.CustomFramesCompanion and Settings.CompanionAbilityTrack.enabled)
@@ -4962,9 +4964,7 @@ function UnitFrames.CreateConsoleSettings()
             end,
             setFunction = function (value)
                 Settings.CompanionAbilityTrack.showStacks = value
-                if UnitFrames.companionAbilityTrack then
-                    UnitFrames.companionAbilityTrack:RefreshAll()
-                end
+                UnitFrames.CompanionAbilityTrack.companionAbilityTrackData:RefreshAll()
             end,
             disable = function ()
                 return not (LUIE.SV.UnitFrames_Enabled and Settings.CustomFramesCompanion and Settings.CompanionAbilityTrack.enabled)

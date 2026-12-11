@@ -7,13 +7,13 @@
 local LUIE = LUIE
 
 --- Facade for the HUD minimap. XML handlers, keybinds, settings and InfoPanel call into this table;
---- the runtime lives in `LUIE_MiniMap_Manager` (modules/MiniMap/MiniMap_Manager.lua).
+--- the runtime lives in `LUIE.MiniMap.Manager` (modules/MiniMap/MiniMap_Manager.lua).
 --- @class (partial) LUIE.MiniMap : ZO_Object
 --- @field SV MiniMapDefaults
 --- @field Defaults MiniMapDefaults
 --- @field Enabled boolean
 --- @field moduleName string
---- @field manager LUIE_MiniMap_Manager|nil
+--- @field manager LUIE.MiniMap.Manager|nil
 local MiniMap = ZO_Object:Subclass()
 LUIE.MiniMap = MiniMap
 
@@ -41,7 +41,7 @@ MiniMap.MINIMAP_ZOOM_STEP = 0.1
 
 --- Floor matches ZOS: ZO_WorldMap's Update only moves pins every CONSTANTS.PIN_UPDATE_DELAY = 0.04s
 --- (EsoUI/Ingame/Map/WorldMap.lua:55, 1681-1687), so updating or mirroring faster than 40ms re-reads identical data.
---- Follow scroll and pip headings are per frame regardless (LUIE_MiniMap_Manager:OnFrameUpdate).
+--- Follow scroll and pip headings are per frame regardless (LUIE.MiniMap.Manager:OnFrameUpdate).
 MiniMap.MINIMAP_PIN_REFRESH_MS_MIN = 40
 MiniMap.MINIMAP_PIN_REFRESH_MS_MAX = 500
 
@@ -123,7 +123,7 @@ MiniMap.MINIMAP_PIN_MAX_SCALE = 1.0
 --- @field m_PinType integer|nil
 
 --- Pin entry control (`LUIE_MiniMap_Pin` virtual template).
---- @class LUIE_MiniMap_PinControl : Control
+--- @class LUIE.MiniMap.PinControl : Control
 --- @field background TextureControl
 --- @field highlight TextureControl
 --- @field worldMapPin ZO_MapPin|nil

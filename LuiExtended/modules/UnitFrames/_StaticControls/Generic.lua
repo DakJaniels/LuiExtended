@@ -5,8 +5,8 @@
 --- @class (partial) UnitFrames
 local UnitFrames = LUIE.UnitFrames
 
---- @class LUIE_CustomFrameObject
-local FrameObject = LUIE_CustomFrameObject
+--- @class UnitFrames.CustomFrameObject
+local FrameObject = UnitFrames.CustomFrameObject
 
 function FrameObject:UpdateGenericFrameStaticControls()
     FrameObject.UpdateStaticControlRoleIcon(self)
@@ -50,7 +50,7 @@ function FrameObject:UpdateStaticControls()
 end
 
 --- Entry for default extenders and call sites that hold a plain frame table.
---- @param unitFrame LUIE_CustomFrameObject|table|nil
+--- @param unitFrame UnitFrames.CustomFrameObject|table|nil
 function UnitFrames.UpdateStaticControls(unitFrame)
     if unitFrame == nil then
         return

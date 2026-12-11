@@ -129,7 +129,7 @@ function UnitFrames.CustomFramesSetMovingState(state)
         tlw:SetMouseEnabled(state)
         tlw:SetMovable(state)
 
-        --- @param self LUIE_PositionableTopLevelWindow
+        --- @param self UnitFrames.PositionableTopLevelWindow
         local function OnMoveStop(self)
             if UnitFrames.CustomFramesMovingState ~= true then
                 return
@@ -466,7 +466,7 @@ local function CustomFramesApplyColorsInternal(sections)
                     ApplyHealthBarHalos(thb, health)
                     thb.shield:SetColor(unpack(shield))
                     if thb.shieldLayers then
-                        LUIE.PlayerDamageShieldLayers.RefreshFromSavedHealth()
+                        UnitFrames.PlayerDamageShieldLayers.RefreshFromSavedHealth()
                     end
                     thb.trauma:SetColor(unpack(trauma))
                     if thb.invulnerable then

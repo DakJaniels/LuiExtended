@@ -24,15 +24,16 @@ local COST_REFRESH_ABILITY_IDS =
     [DODGE_FATIGUE_ABILITY_ID] = true,
 }
 
---- @class LUIE_PlayerDodgePrediction : ZO_InitializingCallbackObject
+--- @class UnitFrames.PlayerDodgePrediction : ZO_InitializingCallbackObject
 --- @field markerPool ZO_ControlPool|nil
 --- @field animationPool ZO_ObjectPool|nil
 --- @field lastCost integer|nil
-LUIE_PlayerDodgePrediction = ZO_InitializingCallbackObject:Subclass()
+local PlayerDodgePrediction = ZO_InitializingCallbackObject:Subclass()
+UnitFrames.PlayerDodgePrediction = PlayerDodgePrediction
 
-LUIE_PlayerDodgePrediction.DODGE_COST_CHANGED = "DodgeCostChanged"
+PlayerDodgePrediction.DODGE_COST_CHANGED = "DodgeCostChanged"
 
-function LUIE_PlayerDodgePrediction:Initialize()
+function PlayerDodgePrediction:Initialize()
     self.markerPool = nil
     self.animationPool = nil
     self.lastCost = nil
@@ -69,24 +70,24 @@ function LUIE_PlayerDodgePrediction:Initialize()
 end
 
 --- @return boolean
-function LUIE_PlayerDodgePrediction:IsEnabled()
+function PlayerDodgePrediction:IsEnabled()
     local sv = UnitFrames.SV
     return UnitFrames.Enabled and sv and sv.CustomFramesPlayer and sv.ShowPlayerDodgePrediction
 end
 
 --- @return boolean
-function LUIE_PlayerDodgePrediction:ShouldUseSmoothBar()
+function PlayerDodgePrediction:ShouldUseSmoothBar()
     return self:IsEnabled() and UnitFrames.SV.CustomSmoothBar
 end
 
 --- @return table|nil
-function LUIE_PlayerDodgePrediction:GetStaminaFrame()
+function PlayerDodgePrediction:GetStaminaFrame()
     local player = UnitFrames.CustomFrames and UnitFrames.CustomFrames["player"]
     return player and player[COMBAT_MECHANIC_FLAGS_STAMINA]
 end
 
 --- @return integer
-function LUIE_PlayerDodgePrediction:GetDodgeCost()
+function PlayerDodgePrediction:GetDodgeCost()
     return zo_max(0, GetAbilityCost(ROLL_DODGE_ABILITY_ID, COMBAT_MECHANIC_FLAGS_STAMINA, nil, "player"))
 end
 
@@ -122,7 +123,7 @@ end
 --- @param staminaFrame table
 --- @return number displayed
 --- @return number effectiveMax
-function LUIE_PlayerDodgePrediction:GetBarValues(staminaFrame)
+function PlayerDodgePrediction:GetBarValues(staminaFrame)
     local bar = staminaFrame.bar
     if bar then
         local _, max = bar:GetMinMax()
@@ -159,7 +160,7 @@ end
 
 --- @param bar StatusBarControl
 --- @return ZO_ControlPool
-function LUIE_PlayerDodgePrediction:GetMarkerPool(bar)
+function PlayerDodgePrediction:GetMarkerPool(bar)
     if self.markerPool and self.markerPool.parent == bar then
         return self.markerPool
     end
@@ -174,7 +175,7 @@ function LUIE_PlayerDodgePrediction:GetMarkerPool(bar)
 end
 
 --- @param staminaFrame table|nil
-function LUIE_PlayerDodgePrediction:ReleaseMarker(staminaFrame)
+function PlayerDodgePrediction:ReleaseMarker(staminaFrame)
     if staminaFrame and staminaFrame.bar then
         self:StopSmoothAnimation(staminaFrame.bar)
     end
@@ -207,7 +208,7 @@ end
 --- @return Control|nil
 --- @return Control|nil
 --- @return Control|nil
-function LUIE_PlayerDodgePrediction:AcquireMarkers(bar, staminaFrame, alignment)
+function PlayerDodgePrediction:AcquireMarkers(bar, staminaFrame, alignment)
     local pool = self:GetMarkerPool(bar)
 
     if alignment == 3 then
@@ -244,7 +245,7 @@ end
 --- @param lineLeft Control|nil
 --- @param lineRight Control|nil
 --- @param canAfford boolean
-function LUIE_PlayerDodgePrediction:PositionMarkers(bar, predicted, effectiveMax, alignment, line, lineLeft, lineRight, canAfford)
+function PlayerDodgePrediction:PositionMarkers(bar, predicted, effectiveMax, alignment, line, lineLeft, lineRight, canAfford)
     local barWidth, barHeight = bar:GetWidth(), bar:GetHeight()
 
     if alignment == 3 then
@@ -285,7 +286,7 @@ end
 --- @param bar StatusBarControl
 --- @param displayed number
 --- @param effectiveMax number|nil
-function LUIE_PlayerDodgePrediction:PositionMarkerFromBar(bar, displayed, effectiveMax)
+function PlayerDodgePrediction:PositionMarkerFromBar(bar, displayed, effectiveMax)
     local staminaFrame = self:GetStaminaFrame()
     if not staminaFrame or staminaFrame.bar ~= bar or not staminaFrame.dodgePredictionLastCost then
         return
@@ -318,7 +319,7 @@ function LUIE_PlayerDodgePrediction:PositionMarkerFromBar(bar, displayed, effect
 end
 
 -- Smooth transition mirrors ZO_StatusBar_SmoothTransition (StatusBarTemplates.lua) + marker sync.
-function LUIE_PlayerDodgePrediction:AcquireAnimation()
+function PlayerDodgePrediction:AcquireAnimation()
     if not self.animationPool then
         local owner = self
         self.animationPool = ZO_ObjectPool:New(function ()
@@ -362,7 +363,7 @@ function LUIE_PlayerDodgePrediction:AcquireAnimation()
 end
 
 --- @param bar StatusBarControl|nil
-function LUIE_PlayerDodgePrediction:StopSmoothAnimation(bar)
+function PlayerDodgePrediction:StopSmoothAnimation(bar)
     if bar and bar.luiDodgeMarkerAnimation then
         bar.luiDodgeMarkerAnimation:Stop()
     end
@@ -372,7 +373,7 @@ end
 --- @param value number
 --- @param max number
 --- @param forceInit boolean|nil
-function LUIE_PlayerDodgePrediction:SmoothTransition(bar, value, max, forceInit)
+function PlayerDodgePrediction:SmoothTransition(bar, value, max, forceInit)
     local cost = self:GetDodgeCost()
     local staminaFrame = self:GetStaminaFrame()
     if cost > 0 and staminaFrame and staminaFrame.bar == bar and staminaFrame.backdrop then
@@ -424,7 +425,7 @@ function LUIE_PlayerDodgePrediction:SmoothTransition(bar, value, max, forceInit)
 end
 
 --- @param positionOnly boolean|nil
-function LUIE_PlayerDodgePrediction:Refresh(positionOnly)
+function PlayerDodgePrediction:Refresh(positionOnly)
     local staminaFrame = self:GetStaminaFrame()
 
     if not self:IsEnabled() then
@@ -471,7 +472,7 @@ function LUIE_PlayerDodgePrediction:Refresh(positionOnly)
 
     if not positionOnly and self.lastCost ~= cost then
         self.lastCost = cost
-        self:FireCallbacks(LUIE_PlayerDodgePrediction.DODGE_COST_CHANGED, cost)
+        self:FireCallbacks(PlayerDodgePrediction.DODGE_COST_CHANGED, cost)
     end
 
     staminaFrame.dodgePredictionLastCost = cost

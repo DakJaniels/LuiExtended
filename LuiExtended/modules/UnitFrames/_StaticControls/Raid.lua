@@ -5,8 +5,8 @@
 --- @class (partial) UnitFrames
 local UnitFrames = LUIE.UnitFrames
 
---- @class LUIE_CustomFrameObject
-local FrameObject = LUIE_CustomFrameObject
+--- @class UnitFrames.CustomFrameObject
+local FrameObject = UnitFrames.CustomFrameObject
 
 function FrameObject:UpdateRaidFrameStaticControls()
     FrameObject.UpdateStaticControlRoleIcon(self)

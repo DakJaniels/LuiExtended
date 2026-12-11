@@ -83,13 +83,13 @@ function LUIE.CustomFramesBuildTarget()
         }
         UnitFrames.CustomFrames["reticleover"].name:SetWrapMode(TEXT_WRAP_MODE_TRUNCATE)
         UnitFrames.CustomFrames["reticleover"].className:SetDrawLayer(DL_BACKGROUND)
-        UnitFrames.CustomFramesManager:CreateFrame("reticleover", UnitFrames.CustomFrames["reticleover"], "target", LUIE_CustomFrameVisualizers.SetupTargetFrame)
+        UnitFrames.CustomFramesManager:CreateFrame("reticleover", UnitFrames.CustomFrames["reticleover"], "target", UnitFrames.CustomFrameVisualizers.SetupTargetFrame)
     end
 end
 
 -- Helper to create the Ava Player Target Frame
 
 
-function LUIE_TargetCustomFrameData:BuildStaticData()
+function UnitFrames.TargetCustomFrameData:BuildStaticData()
     LUIE.CustomFramesBuildTarget()
 end

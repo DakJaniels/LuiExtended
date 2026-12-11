@@ -7,9 +7,9 @@ local LUIE = LUIE
 --- @class (partial) UnitFrames
 local UnitFrames = LUIE.UnitFrames
 
-LUIE_CustomFrameVisualizers = LUIE_CustomFrameVisualizers or {}
+UnitFrames.CustomFrameVisualizers = UnitFrames.CustomFrameVisualizers or {}
 
-local Visualizers = LUIE_CustomFrameVisualizers
+local Visualizers = UnitFrames.CustomFrameVisualizers
 --- @type UnitFrames.VisualizerModuleClasses
 local ModuleClasses = UnitFrames.VisualizerModuleClasses
 
@@ -81,7 +81,7 @@ local function CreateDefaultUnitVisualizer(unitTag)
         return nil
     end
 
-    local visualizer = LUIE_UnitAttributeVisualizer:New(unitTag, nil, nil, nil, nil)
+    local visualizer = UnitFrames.UnitAttributeVisualizer:New(unitTag, nil, nil, nil, nil)
     visualizer.defaultFrameTable = defaultFrameTable
     AddStandardCombatModules(visualizer)
     UnitFrames.defaultVisualizers[unitTag] = visualizer

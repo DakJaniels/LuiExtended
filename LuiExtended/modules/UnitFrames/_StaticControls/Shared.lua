@@ -1,5 +1,5 @@
 -- -----------------------------------------------------------------------------
---  LuiExtended - Shared static control helpers and LUIE_CustomFrameObject methods
+--  LuiExtended - Shared static control helpers and UnitFrames.CustomFrameObject methods
 -- -----------------------------------------------------------------------------
 
 --- @class (partial) LuiExtended
@@ -12,8 +12,8 @@ local zo_strformat = zo_strformat
 local COMPACT_NAME_ICON_SIZE = 18
 local TARGET_OVERLAND_ICON_SIZE = 23
 
---- @class LUIE_CustomFrameObject
-local FrameObject = LUIE_CustomFrameObject
+--- @class UnitFrames.CustomFrameObject
+local FrameObject = UnitFrames.CustomFrameObject
 
 ---
 --- @param iconPath string
@@ -143,7 +143,7 @@ local function IsOverlandDifficultyEnabledForCategory(frameCategory)
     return false
 end
 
---- @param self LUIE_CustomFrameObject
+--- @param self UnitFrames.CustomFrameObject
 --- @return boolean
 function FrameObject.IsOverlandDifficultyEnabledOnFrame(self)
     local frameCategory = FrameObject.GetStaticControlDisplayCategory(self)
@@ -164,7 +164,7 @@ function FrameObject.GetOverlandChallengeDifficultyIconPath(difficulty)
 end
 
 --- LUIE custom frames with dedicated TopInfo level row controls.
---- @param self LUIE_CustomFrameObject
+--- @param self UnitFrames.CustomFrameObject
 --- @return boolean
 function FrameObject.HasCustomTopInfoFrameCategory(self)
     local frameCategory = self.frameCategory
@@ -213,7 +213,7 @@ function FrameObject.ResolveOverlandDifficultyForUnitTag(unitTag, frameCategory)
     return nil
 end
 
---- @param self LUIE_CustomFrameObject
+--- @param self UnitFrames.CustomFrameObject
 --- @return number|nil
 function FrameObject.ResolveTopInfoOverlandDifficulty(self)
     local overlandUnitTag = FrameObject.ResolveOverlandGameUnitTag(self)
@@ -224,7 +224,7 @@ function FrameObject.ResolveTopInfoOverlandDifficulty(self)
     return FrameObject.ResolveOverlandDifficultyForUnitTag(overlandUnitTag, frameCategory)
 end
 
---- @param self LUIE_CustomFrameObject
+--- @param self UnitFrames.CustomFrameObject
 --- @return boolean
 function FrameObject.ShouldShowTopInfoOverlandIcon(self)
     return FrameObject.ResolveTopInfoOverlandDifficulty(self) ~= nil
@@ -535,7 +535,7 @@ function FrameObject:UpdateStaticControlClassName()
     FrameObject.LayoutAvaBotInfoCaptions(self)
 end
 
---- @param self LUIE_CustomFrameObject
+--- @param self UnitFrames.CustomFrameObject
 function FrameObject.LayoutAvaBotInfoCaptions(self)
     if not self or self.frameCategory ~= "avaTarget" or not self.botInfo or not self.title then
         return

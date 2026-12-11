@@ -16,11 +16,11 @@ local LUIE = LUIE
 --- @field MOVER_ANCHOR_REGISTRY_KEYS string[]
 --- @field SMALL_GROUP_SIZE integer
 --- @field RAID_GROUP_SIZE integer
---- @field ForEachMovableAnchorFrame fun(callback: fun(registryKey: string, frame: LUIE_CustomFrameObject, tlw: LUIE_PositionableTopLevelWindow))
+--- @field ForEachMovableAnchorFrame fun(callback: fun(registryKey: string, frame: UnitFrames.CustomFrameObject, tlw: UnitFrames.PositionableTopLevelWindow))
 --- @field CreateLUIETopLevel fun(globalName: string, templateName: string): TopLevelWindow
 --- @field ApplyStackedMemberAnchors fun(parent: Control, unitTagPrefix: string, count: number, startIndex: number|nil)
 --- @field CreateMemberRangeFromVirtual fun(parent: Control, baseName: string, templateName: string, rangeMin: number, rangeMax: number)
---- @field RegisterCustomFrameHudFragment fun(tlw: LUIE_PositionableTopLevelWindow): ZO_HUDFadeSceneFragment
+--- @field RegisterCustomFrameHudFragment fun(tlw: UnitFrames.PositionableTopLevelWindow): ZO_HUDFadeSceneFragment
 --- @field IsCustomFrameHudScene fun(scene: ZO_Scene|nil): boolean
 --- @field CreateRegenAnimation fun(parent: Control, anchors: table|nil, dims: table|nil, alpha: number|nil, number: string): UnitFrames.RegenStripControl|nil
 --- @field CreateRegenTimeline fun(control: UnitFrames.RegenStripControl|nil): boolean
@@ -103,7 +103,7 @@ function Shared.CreateMemberRangeFromVirtual(parent, baseName, templateName, ran
     CreateControlRangeFromVirtual(baseName, parent, templateName, rangeMin, rangeMax)
 end
 
---- @param callback fun(registryKey: string, frame: LUIE_CustomFrameObject, tlw: LUIE_PositionableTopLevelWindow)
+--- @param callback fun(registryKey: string, frame: UnitFrames.CustomFrameObject, tlw: UnitFrames.PositionableTopLevelWindow)
 function Shared.ForEachMovableAnchorFrame(callback)
     --- @type UnitFrames
     local UnitFrames = LUIE.UnitFrames
@@ -123,7 +123,7 @@ function Shared.IsCustomFrameHudScene(scene)
 end
 
 --- Register one HUD fade fragment on all custom-frame gameplay scenes (ZOS UNIT_FRAMES parity).
---- @param tlw LUIE_PositionableTopLevelWindow
+--- @param tlw UnitFrames.PositionableTopLevelWindow
 --- @return ZO_HUDFadeSceneFragment
 function Shared.RegisterCustomFrameHudFragment(tlw)
     return LUIE.HudScene.RegisterHudFadeFragmentOnGameplayScenes(tlw)

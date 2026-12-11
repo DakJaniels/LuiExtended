@@ -156,7 +156,7 @@ function LUIE.CustomFramesBuildRaidGroup()
                 UnitFrames.CustomFrames[unitTag].visualizerUnitTag = realUnitTag
                 UnitFrames.CustomFrames[realUnitTag] = UnitFrames.CustomFrames[unitTag]
             end
-            UnitFrames.CustomFramesManager:CreateFrame(unitTag, UnitFrames.CustomFrames[unitTag], "raid", LUIE_CustomFrameVisualizers.SetupRaidFrame)
+            UnitFrames.CustomFramesManager:CreateFrame(unitTag, UnitFrames.CustomFrames[unitTag], "raid", UnitFrames.CustomFrameVisualizers.SetupRaidFrame)
         end
     end
 end
@@ -164,6 +164,6 @@ end
 -- Helper to create the Pet Frames
 
 
-function LUIE_RaidCustomFrameData:BuildStaticData()
+function UnitFrames.RaidCustomFrameData:BuildStaticData()
     LUIE.CustomFramesBuildRaidGroup()
 end

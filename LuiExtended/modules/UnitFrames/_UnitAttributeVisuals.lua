@@ -16,7 +16,7 @@ local string_sub = string.sub
 -- -----------------------------------------------------------------------------
 
 --- @param unitTag string
---- @return LUIE_UnitAttributeVisualizer|nil
+--- @return UnitFrames.UnitAttributeVisualizer|nil
 function UnitFrames.GetVisualizerForUnit(unitTag)
     if not unitTag then
         return nil
@@ -37,7 +37,7 @@ end
 --- Invokes callback for the visualizer tracking game unitTag (custom / default / Visualizers map).
 --- CustomFrames group aliases (groupN -> RaidGroupN/SmallGroupN) are already keyed in CustomFrames[unitTag].
 --- @param unitTag string
---- @param callback fun(visualizer: LUIE_UnitAttributeVisualizer)
+--- @param callback fun(visualizer: UnitFrames.UnitAttributeVisualizer)
 function UnitFrames.ForEachVisualizerForUnit(unitTag, callback)
     if not unitTag or not callback then
         return
@@ -149,7 +149,7 @@ end
 --- Drops the per-unitTag updateRecencyInfo subtree on every registered visualizer
 --- module so its nested tables can be collected when a unit is destroyed.
 --- Visualizer modules are singletons (one set in UnitFrames.VisualizerModules,
---- mixed into each LUIE_UnitAttributeVisualizer), so without this call every
+--- mixed into each UnitFrames.UnitAttributeVisualizer), so without this call every
 --- unitTag ever seen by a UAV event retains its full sequence-id subtree until
 --- /reloadui.
 --- @param unitTag string
@@ -361,7 +361,7 @@ function UnitFrames.UpdateAttribute(unitTag, powerType, attributeFrame, powerVal
             local str = format
             local shieldLayerCount = 0
             if unitTag == "player" and powerType == COMBAT_MECHANIC_FLAGS_HEALTH then
-                shieldLayerCount = LUIE.PlayerDamageShieldLayers.GetActiveLayerCount()
+                shieldLayerCount = UnitFrames.PlayerDamageShieldLayers.GetActiveLayerCount()
             end
             local shieldLayerText = shieldLayerCount > 0 and ("x" .. tostring(shieldLayerCount)) or ""
             str = StringOnlyGSUB(str, "xLayers", shieldLayerText)

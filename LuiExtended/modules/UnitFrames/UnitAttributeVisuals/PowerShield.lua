@@ -12,8 +12,8 @@ local UnitFrames = LUIE.UnitFrames
 -- -----------------------------------------------------------------------------
 
 --- Module for handling Power Shields, Trauma, and No-Healing overlays
---- @class LUIE_PowerShieldModule : LUIE_UnitAttributeVisualizerModuleBase
-local PowerShieldModule = LUIE_UnitAttributeVisualizerModuleBase:Subclass()
+--- @class UnitFrames.PowerShieldModule : UnitFrames.UnitAttributeVisualizerModuleBase
+local PowerShieldModule = UnitFrames.UnitAttributeVisualizerModuleBase:Subclass()
 
 function PowerShieldModule:IsRelevant(unitAttributeVisual, statType, attributeType, powerType)
     return unitAttributeVisual == ATTRIBUTE_VISUAL_POWER_SHIELDING
@@ -27,7 +27,7 @@ function PowerShieldModule:OnUnitChanged(unitTag)
     end
 
     if unitTag == "player" then
-        LUIE.PlayerDamageShieldLayers.BeginUnitChange()
+        UnitFrames.PlayerDamageShieldLayers.BeginUnitChange()
     end
 
     -- Reinitialize all relevant visuals for the new unit using GetInitialValueAndMarkMostRecent
@@ -74,7 +74,7 @@ function PowerShieldModule:UpdateShield(unitTag, value, maxValue)
     UnitFrames.savedHealth[unitTag][4] = value
 
     if unitTag == "player" then
-        LUIE.PlayerDamageShieldLayers.OnShieldSum(value)
+        UnitFrames.PlayerDamageShieldLayers.OnShieldSum(value)
     end
 
     local healthValue, healthEffectiveMax = GetHealthPowerForUnit(unitTag)
@@ -97,11 +97,11 @@ function PowerShieldModule:UpdateShieldBar(attributeFrame, shieldValue, healthEf
         return
     end
 
-    if attributeFrame.shieldLayers and LUIE.PlayerDamageShieldLayers.UpdateShieldBar(attributeFrame, shieldValue, healthEffectiveMax) then
+    if attributeFrame.shieldLayers and UnitFrames.PlayerDamageShieldLayers.UpdateShieldBar(attributeFrame, shieldValue, healthEffectiveMax) then
         return
     end
     if attributeFrame.shieldLayers then
-        LUIE.PlayerDamageShieldLayers.HideLayerBars(attributeFrame)
+        UnitFrames.PlayerDamageShieldLayers.HideLayerBars(attributeFrame)
     end
 
     local hideShield = not (shieldValue > 0)
@@ -264,9 +264,9 @@ end
 -- -----------------------------------------------------------------------------
 
 function PowerShieldModule:ClearUnitTag(unitTag)
-    LUIE_UnitAttributeVisualizerModuleBase.ClearUnitTag(self, unitTag)
+    UnitFrames.UnitAttributeVisualizerModuleBase.ClearUnitTag(self, unitTag)
     if unitTag == "player" then
-        LUIE.PlayerDamageShieldLayers.ClearForUnitTag()
+        UnitFrames.PlayerDamageShieldLayers.ClearForUnitTag()
     end
 end
 
@@ -300,7 +300,7 @@ function PowerShieldModule:OnVisualizationUpdated(unitTag, unitAttributeVisual, 
     end
 end
 
-LUIE_PowerShieldModule = PowerShieldModule
+UnitFrames.PowerShieldModule = PowerShieldModule
 UnitFrames.VisualizerModuleClasses.PowerShieldModule = PowerShieldModule
 UnitFrames.VisualizerModules.PowerShieldModule = PowerShieldModule
 

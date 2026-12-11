@@ -35,13 +35,13 @@ function MiniMap.Initialize(enabled)
         CreateControlFromVirtual("LUIE_MiniMap", GuiRoot, "LUIE_MiniMap_Template")
     end
     if not MiniMap.manager then
-        MiniMap.manager = LUIE_MiniMap_Manager:New(LUIE_MiniMap)
+        MiniMap.manager = MiniMap.Manager:New(LUIE_MiniMap)
     end
     MiniMap.ClampSavedDefaultZoom()
     MiniMap.manager:Start()
 end
 
---- @return LUIE_MiniMap_Manager|nil
+--- @return LUIE.MiniMap.Manager|nil
 local function GetRunningManager()
     local manager = MiniMap.manager
     if MiniMap.Enabled and manager and manager.running then
@@ -147,7 +147,7 @@ function MiniMap.ApplySettings()
     end
 end
 
---- Position lock toggled from the settings panel (padlock clicks go through LUIE_MiniMap_Input).
+--- Position lock toggled from the settings panel (padlock clicks go through LUIE.MiniMap.Input).
 function MiniMap.NotifySettingsLockChanged()
     local manager = GetRunningManager()
     if manager then

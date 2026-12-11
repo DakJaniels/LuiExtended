@@ -2,8 +2,10 @@
 --  LuiExtended - Small group custom frame static controls
 -- -----------------------------------------------------------------------------
 
---- @class LUIE_CustomFrameObject
-local FrameObject = LUIE_CustomFrameObject
+local UnitFrames = LUIE.UnitFrames
+
+--- @class UnitFrames.CustomFrameObject
+local FrameObject = UnitFrames.CustomFrameObject
 
 function FrameObject:UpdateGroupFrameStaticControls()
     FrameObject.UpdateStaticControlRoleIcon(self)

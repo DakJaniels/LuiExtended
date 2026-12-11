@@ -12,8 +12,8 @@ local UnitFrames = LUIE.UnitFrames
 -- -----------------------------------------------------------------------------
 
 --- Module for handling increased/decreased regeneration power visuals
---- @class LUIE_RegenerationModule : LUIE_UnitAttributeVisualizerModuleBase
-local RegenerationModule = LUIE_UnitAttributeVisualizerModuleBase:Subclass()
+--- @class UnitFrames.RegenerationModule : UnitFrames.UnitAttributeVisualizerModuleBase
+local RegenerationModule = UnitFrames.UnitAttributeVisualizerModuleBase:Subclass()
 
 function RegenerationModule:IsRelevant(unitAttributeVisual, statType, attributeType, powerType)
     return unitAttributeVisual == ATTRIBUTE_VISUAL_INCREASED_REGEN_POWER or unitAttributeVisual == ATTRIBUTE_VISUAL_DECREASED_REGEN_POWER
@@ -119,7 +119,7 @@ function RegenerationModule:OnVisualizationUpdated(unitTag, unitAttributeVisual,
     self:UpdateRegen(unitTag, statType, attributeType, powerType)
 end
 
-LUIE_RegenerationModule = RegenerationModule
+UnitFrames.RegenerationModule = RegenerationModule
 UnitFrames.VisualizerModuleClasses.RegenerationModule = RegenerationModule
 UnitFrames.VisualizerModules.RegenerationModule = RegenerationModule
 

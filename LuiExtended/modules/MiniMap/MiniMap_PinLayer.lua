@@ -67,9 +67,9 @@ function MiniMap.GetPinTypeScaleMultiplier(pinType)
     return baseScale
 end
 
---- @class LUIE_MiniMap_PinEntry
+--- @class LUIE.MiniMap.PinEntry
 --- @field worldMapPin ZO_MapPin
---- @field pinControl LUIE_MiniMap_PinControl
+--- @field pinControl LUIE.MiniMap.PinControl
 --- @field pinKey any
 --- @field areaControl TextureControl|nil
 --- @field areaKey any
@@ -89,9 +89,9 @@ end
 
 --- Mirrors the world-map pin manager (ZO_WorldMap_GetPinManager()) and keep network into minimap-owned
 --- control pools. Nothing in the world map `ZO_WorldMapContainer` tree is reparented or modified.
---- @class LUIE_MiniMap_PinLayer : ZO_InitializingObject
---- @field manager LUIE_MiniMap_Manager
---- @field panAndZoom LUIE_MiniMap_PanAndZoom
+--- @class LUIE.MiniMap.PinLayer : ZO_InitializingObject
+--- @field manager LUIE.MiniMap.Manager
+--- @field panAndZoom LUIE.MiniMap.PanAndZoom
 --- @field pinsContainer Control
 --- @field polygonsContainer Control
 --- @field linksContainer Control
@@ -99,37 +99,38 @@ end
 --- @field areaBlobPool ZO_ControlPool
 --- @field polygonPool ZO_ControlPool
 --- @field linkPool ZO_ControlPool
---- @field pinEntriesByWorldMapPin table<ZO_MapPin, LUIE_MiniMap_PinEntry>
---- @field playerPinEntry LUIE_MiniMap_PinEntry|nil
+--- @field pinEntriesByWorldMapPin table<ZO_MapPin, LUIE.MiniMap.PinEntry>
+--- @field playerPinEntry LUIE.MiniMap.PinEntry|nil
 --- @field generation integer
 --- @field pinsDirty boolean
 --- @field linksDirty boolean
-LUIE_MiniMap_PinLayer = ZO_InitializingObject:Subclass()
+local PinLayer = ZO_InitializingObject:Subclass()
+MiniMap.PinLayer = PinLayer
 
 --- Hooks are installed on class tables once per session; they forward to whichever layer is active.
---- @type LUIE_MiniMap_PinLayer|nil
-LUIE_MiniMap_PinLayer.activeLayer = nil
-LUIE_MiniMap_PinLayer.hooksSetUp = false
+--- @type LUIE.MiniMap.PinLayer|nil
+PinLayer.activeLayer = nil
+PinLayer.hooksSetUp = false
 
 local function MarkActiveLayerPinsDirty()
-    local activeLayer = LUIE_MiniMap_PinLayer.activeLayer
+    local activeLayer = PinLayer.activeLayer
     if activeLayer then
         activeLayer.pinsDirty = true
     end
 end
 
 local function MarkActiveLayerLinksDirty()
-    local activeLayer = LUIE_MiniMap_PinLayer.activeLayer
+    local activeLayer = PinLayer.activeLayer
     if activeLayer then
         activeLayer.linksDirty = true
     end
 end
 
-function LUIE_MiniMap_PinLayer.SetupHooks()
-    if LUIE_MiniMap_PinLayer.hooksSetUp then
+function PinLayer.SetupHooks()
+    if PinLayer.hooksSetUp then
         return
     end
-    LUIE_MiniMap_PinLayer.hooksSetUp = true
+    PinLayer.hooksSetUp = true
     -- EsoUI/Ingame/Map/MapPin_Manager.lua: CreatePin (465), RemovePins (584); ReleaseObject/ReleaseAllObjects are
     -- inherited from ZO_ObjectPool (ZO_PostHook resolves them through the class metatable and writes the wrapper
     -- onto ZO_WorldMapPins_Manager only).
@@ -143,11 +144,11 @@ function LUIE_MiniMap_PinLayer.SetupHooks()
     ZO_PostHook(ZO_KeepNetwork, "RefreshLinks", MarkActiveLayerLinksDirty)
 end
 
---- @param manager LUIE_MiniMap_Manager
+--- @param manager LUIE.MiniMap.Manager
 --- @param pinsContainer Control
 --- @param polygonsContainer Control
 --- @param linksContainer Control
-function LUIE_MiniMap_PinLayer:Initialize(manager, pinsContainer, polygonsContainer, linksContainer)
+function PinLayer:Initialize(manager, pinsContainer, polygonsContainer, linksContainer)
     self.manager = manager
     self.panAndZoom = manager.panAndZoom
     self.pinsContainer = pinsContainer
@@ -162,27 +163,27 @@ function LUIE_MiniMap_PinLayer:Initialize(manager, pinsContainer, polygonsContai
     self.generation = 0
     self.pinsDirty = true
     self.linksDirty = true
-    LUIE_MiniMap_PinLayer.SetupHooks()
+    PinLayer.SetupHooks()
 end
 
-function LUIE_MiniMap_PinLayer:Activate()
-    LUIE_MiniMap_PinLayer.activeLayer = self
+function PinLayer:Activate()
+    PinLayer.activeLayer = self
     self.pinsDirty = true
     self.linksDirty = true
 end
 
-function LUIE_MiniMap_PinLayer:Deactivate()
-    if LUIE_MiniMap_PinLayer.activeLayer == self then
-        LUIE_MiniMap_PinLayer.activeLayer = nil
+function PinLayer:Deactivate()
+    if PinLayer.activeLayer == self then
+        PinLayer.activeLayer = nil
     end
 end
 
-function LUIE_MiniMap_PinLayer:MarkAllDirty()
+function PinLayer:MarkAllDirty()
     self.pinsDirty = true
     self.linksDirty = true
 end
 
-function LUIE_MiniMap_PinLayer:ReleaseAll()
+function PinLayer:ReleaseAll()
     self.pinPool:ReleaseAllObjects()
     self.areaBlobPool:ReleaseAllObjects()
     self.polygonPool:ReleaseAllObjects()
@@ -198,7 +199,7 @@ end
 --- ZO_MapPin:UpdateSize formula (MapPin.lua:2881-2883) with the minimap zoom curve and the user scale multiplier.
 --- @param pinType integer
 --- @return number
-function LUIE_MiniMap_PinLayer:ComputePinSize(pinType)
+function PinLayer:ComputePinSize(pinType)
     local singlePinData = ZO_MapPin.PIN_DATA[pinType]
     local baseSize = MiniMap.MINIMAP_PIN_DEFAULT_SIZE
     local minSize = MiniMap.MINIMAP_PIN_MIN_SIZE
@@ -220,14 +221,14 @@ end
 --- GetPlayerCameraHeading, MapPin_Manager.lua:786). It stays visible while following next to the centre
 --- character arrow; `showPlayerPip` only hides it when the map is panned or scroll-locked.
 --- @return boolean
-function LUIE_MiniMap_PinLayer:IsPlayerPinEntryHidden()
+function PinLayer:IsPlayerPinEntryHidden()
     return (not self.panAndZoom:GetFollowsPlayer()) and MiniMap.SV.showPlayerPip == false
 end
 
 -- Per-frame entry point ------------------------------------------------------
 
 --- Called from the manager interval update while the map is idle and the fragment is showing.
-function LUIE_MiniMap_PinLayer:Update()
+function PinLayer:Update()
     if self.pinsDirty then
         self.pinsDirty = false
         self:RefreshAllPins()
@@ -241,7 +242,7 @@ function LUIE_MiniMap_PinLayer:Update()
 end
 
 --- Content size or user scale changed: every pin entry needs new dimensions and anchors.
-function LUIE_MiniMap_PinLayer:RelayoutAll()
+function PinLayer:RelayoutAll()
     self:RefreshAllPins()
     self:RefreshLinks()
     self.pinsDirty = false
@@ -251,17 +252,17 @@ end
 -- Pin entry -----------------------------------------------------------------
 
 --- @param worldMapPin ZO_MapPin
---- @return LUIE_MiniMap_PinEntry
-function LUIE_MiniMap_PinLayer:CreatePinEntry(worldMapPin)
+--- @return LUIE.MiniMap.PinEntry
+function PinLayer:CreatePinEntry(worldMapPin)
     local pinControl, pinKey = self.pinPool:AcquireObject()
-    --- @cast pinControl LUIE_MiniMap_PinControl
+    --- @cast pinControl LUIE.MiniMap.PinControl
     if not pinControl.background then
         pinControl.background = pinControl:GetNamedChild("Background")
         pinControl.highlight = pinControl:GetNamedChild("Highlight")
     end
     local pinType = worldMapPin:GetPinType()
     local singlePinData = ZO_MapPin.PIN_DATA[pinType]
-    --- @type LUIE_MiniMap_PinEntry
+    --- @type LUIE.MiniMap.PinEntry
     local pinEntry =
     {
         worldMapPin = worldMapPin,
@@ -277,8 +278,8 @@ function LUIE_MiniMap_PinLayer:CreatePinEntry(worldMapPin)
 end
 
 --- @param worldMapPin ZO_MapPin
---- @param pinEntry LUIE_MiniMap_PinEntry
-function LUIE_MiniMap_PinLayer:ReleasePinEntry(worldMapPin, pinEntry)
+--- @param pinEntry LUIE.MiniMap.PinEntry
+function PinLayer:ReleasePinEntry(worldMapPin, pinEntry)
     self.pinPool:ReleaseObject(pinEntry.pinKey)
     if pinEntry.areaKey then
         self.areaBlobPool:ReleaseObject(pinEntry.areaKey)
@@ -292,7 +293,7 @@ function LUIE_MiniMap_PinLayer:ReleasePinEntry(worldMapPin, pinEntry)
     self.pinEntriesByWorldMapPin[worldMapPin] = nil
 end
 
-function LUIE_MiniMap_PinLayer:RefreshAllPins()
+function PinLayer:RefreshAllPins()
     local pinManager = ZO_WorldMap_GetPinManager()
     local activePins = pinManager:GetActiveObjects()
     self.generation = self.generation + 1
@@ -318,8 +319,8 @@ function LUIE_MiniMap_PinLayer:RefreshAllPins()
 end
 
 --- Light pass: unit, objective and animated pins re-read position/visibility only.
---- The player pin entry is skipped here; LUIE_MiniMap_Manager:OnFrameUpdate drives it every frame via UpdatePlayerPinEntry.
-function LUIE_MiniMap_PinLayer:UpdateMovingPins()
+--- The player pin entry is skipped here; LUIE.MiniMap.Manager:OnFrameUpdate drives it every frame via UpdatePlayerPinEntry.
+function PinLayer:UpdateMovingPins()
     local contentWidth = self.panAndZoom:GetContentWidth()
     local contentHeight = self.panAndZoom:GetContentHeight()
     local playerPinHidden = self:IsPlayerPinEntryHidden()
@@ -334,11 +335,11 @@ function LUIE_MiniMap_PinLayer:UpdateMovingPins()
     end
 end
 
---- @param pinEntry LUIE_MiniMap_PinEntry
+--- @param pinEntry LUIE.MiniMap.PinEntry
 --- @param contentWidth number
 --- @param contentHeight number
 --- @param playerPinHidden boolean
-function LUIE_MiniMap_PinLayer:ApplyPinEntryPosition(pinEntry, contentWidth, contentHeight, playerPinHidden)
+function PinLayer:ApplyPinEntryPosition(pinEntry, contentWidth, contentHeight, playerPinHidden)
     local worldMapPin = pinEntry.worldMapPin
     -- IsControlHidden() reads the pin's own flag (ZO_MapPin:SetLocation, MapPin.lua:3113 `myControl:SetHidden(not valid)`).
     -- IsHidden() would include ancestors and ZO_WorldMap is hidden whenever the minimap is running.
@@ -362,13 +363,13 @@ end
 --- @param normalizedY number|nil
 --- @param isShownInCurrentMap boolean|nil
 --- @param isSymbolicLocation boolean|nil
-function LUIE_MiniMap_PinLayer:UpdatePlayerPinEntry(normalizedX, normalizedY, isShownInCurrentMap, isSymbolicLocation)
+function PinLayer:UpdatePlayerPinEntry(normalizedX, normalizedY, isShownInCurrentMap, isSymbolicLocation)
     local pinEntry = self.playerPinEntry
     if not pinEntry then
         return
     end
     -- MapPin_Manager.lua:793-799: shown only when isShownInCurrentMap; rotation 0 for symbolic locations.
-    local hidden = not LUIE_MiniMap_PanAndZoom.IsPlayerPositionShown(normalizedX, normalizedY, isShownInCurrentMap) or self:IsPlayerPinEntryHidden()
+    local hidden = not MiniMap.PanAndZoom.IsPlayerPositionShown(normalizedX, normalizedY, isShownInCurrentMap) or self:IsPlayerPinEntryHidden()
     local rotation = 0
     if not isSymbolicLocation then
         rotation = GetPlayerCameraHeading()
@@ -377,14 +378,14 @@ function LUIE_MiniMap_PinLayer:UpdatePlayerPinEntry(normalizedX, normalizedY, is
 end
 
 --- Shared placement: hidden flag, anchor (only when the normalized position changed) and optional background rotation.
---- @param pinEntry LUIE_MiniMap_PinEntry
+--- @param pinEntry LUIE.MiniMap.PinEntry
 --- @param hidden boolean
 --- @param normalizedX number|nil
 --- @param normalizedY number|nil
 --- @param rotation number|nil
 --- @param contentWidth number
 --- @param contentHeight number
-function LUIE_MiniMap_PinLayer:ApplyPinEntryPlacement(pinEntry, hidden, normalizedX, normalizedY, rotation, contentWidth, contentHeight)
+function PinLayer:ApplyPinEntryPlacement(pinEntry, hidden, normalizedX, normalizedY, rotation, contentWidth, contentHeight)
     local pinControl = pinEntry.pinControl
     if hidden ~= pinEntry.lastHidden then
         pinEntry.lastHidden = hidden
@@ -424,11 +425,11 @@ function LUIE_MiniMap_PinLayer:ApplyPinEntryPlacement(pinEntry, hidden, normaliz
 end
 
 --- Full pass: texture, tint, highlight, draw level, size, area blob, polygon blob, then position.
---- @param pinEntry LUIE_MiniMap_PinEntry
+--- @param pinEntry LUIE.MiniMap.PinEntry
 --- @param contentWidth number
 --- @param contentHeight number
 --- @param playerPinHidden boolean
-function LUIE_MiniMap_PinLayer:ApplyPinEntryAppearance(pinEntry, contentWidth, contentHeight, playerPinHidden)
+function PinLayer:ApplyPinEntryAppearance(pinEntry, contentWidth, contentHeight, playerPinHidden)
     local worldMapPin = pinEntry.worldMapPin
     local pinControl = pinEntry.pinControl
     local pinType = worldMapPin:GetPinType()
@@ -539,7 +540,7 @@ end
 
 --- Mirrors ZO_KeepNetwork's link pool (WorldMap.lua:486-648). Each world map link control stores
 --- startNX/startNY/endNX/endNY and is laid out with ZO_Anchor_LineInContainer (ZO_Anchor.lua:302).
-function LUIE_MiniMap_PinLayer:RefreshLinks()
+function PinLayer:RefreshLinks()
     self.linkPool:ReleaseAllObjects()
     local worldMapLinkContainer = ZO_WorldMapContainerKeepLinks
     if not worldMapLinkContainer or not self.panAndZoom:HasMap() then

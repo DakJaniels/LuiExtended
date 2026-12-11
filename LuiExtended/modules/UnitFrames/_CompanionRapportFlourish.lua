@@ -8,7 +8,7 @@
 local LUIE = LUIE
 
 --- @class (partial) UnitFrames
---- @field companionRapportFlourish LUIE_CompanionRapportFlourish|nil
+--- @field companionRapportFlourish UnitFrames.CompanionRapportFlourish|nil
 local UnitFrames = LUIE.UnitFrames
 if not UnitFrames then
     return
@@ -48,13 +48,14 @@ local function CreateRapportFlourishTimeline(label)
     return timeline
 end
 
---- @class LUIE_CompanionRapportFlourish : ZO_InitializingObject
+--- @class UnitFrames.CompanionRapportFlourish : ZO_InitializingObject
 --- @field label LabelControl|nil
 --- @field timeline AnimationTimeline|nil
-LUIE_CompanionRapportFlourish = ZO_InitializingObject:Subclass()
+local CompanionRapportFlourish = ZO_InitializingObject:Subclass()
+UnitFrames.CompanionRapportFlourish = CompanionRapportFlourish
 
 --- @return boolean
-function LUIE_CompanionRapportFlourish:CanPlayFlourish()
+function CompanionRapportFlourish:CanPlayFlourish()
     if not self.label then
         return false
     end
@@ -72,7 +73,7 @@ function LUIE_CompanionRapportFlourish:CanPlayFlourish()
 end
 
 --- @param frameData table
-function LUIE_CompanionRapportFlourish:BindControls(frameData)
+function CompanionRapportFlourish:BindControls(frameData)
     if frameData.rapportFlourish then
         self.label = frameData.control:GetNamedChild("_RapportFlourish")
         return
@@ -90,7 +91,7 @@ function LUIE_CompanionRapportFlourish:BindControls(frameData)
     frameData.rapportFlourish = true
 end
 
-function LUIE_CompanionRapportFlourish:ReleaseTimeline()
+function CompanionRapportFlourish:ReleaseTimeline()
     local timeline = self.timeline
     if timeline then
         if timeline:IsPlaying() then
@@ -104,7 +105,7 @@ function LUIE_CompanionRapportFlourish:ReleaseTimeline()
     end
 end
 
-function LUIE_CompanionRapportFlourish:StopFlourish()
+function CompanionRapportFlourish:StopFlourish()
     local timeline = self.timeline
     if not timeline then
         return
@@ -115,7 +116,7 @@ function LUIE_CompanionRapportFlourish:StopFlourish()
 end
 
 --- @return AnimationTimeline|nil
-function LUIE_CompanionRapportFlourish:GetOrCreateTimeline()
+function CompanionRapportFlourish:GetOrCreateTimeline()
     if self.timeline then
         return self.timeline
     end
@@ -127,7 +128,7 @@ function LUIE_CompanionRapportFlourish:GetOrCreateTimeline()
 end
 
 --- @param delta integer
-function LUIE_CompanionRapportFlourish:PlayFlourish(delta)
+function CompanionRapportFlourish:PlayFlourish(delta)
     if not self:CanPlayFlourish() then
         self:ReleaseTimeline()
         return
@@ -152,7 +153,7 @@ end
 --- @param previousRapport integer
 --- @param currentRapport integer
 --- @param adjustmentAmountType CompanionRapportAdjustmentAmount
-function LUIE_CompanionRapportFlourish:OnCompanionRapportUpdate(companionId, previousRapport, currentRapport, adjustmentAmountType)
+function CompanionRapportFlourish:OnCompanionRapportUpdate(companionId, previousRapport, currentRapport, adjustmentAmountType)
     if currentRapport == previousRapport then
         return
     end
@@ -162,7 +163,7 @@ function LUIE_CompanionRapportFlourish:OnCompanionRapportUpdate(companionId, pre
     self:PlayFlourish(currentRapport - previousRapport)
 end
 
-function LUIE_CompanionRapportFlourish:Initialize()
+function CompanionRapportFlourish:Initialize()
     eventManager:RegisterForEvent(EVENT_HANDLER, EVENT_COMPANION_RAPPORT_UPDATE, function (eventId, ...)
         self:OnCompanionRapportUpdate(...)
     end)

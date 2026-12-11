@@ -9,8 +9,8 @@ local LUIE = LUIE
 -- Unit Frames namespace
 --- @class (partial) UnitFrames
 local UnitFrames = LUIE.UnitFrames
---- @class LUIE_CustomFrameObject
-local FrameObject = LUIE_CustomFrameObject
+--- @class UnitFrames.CustomFrameObject
+local FrameObject = UnitFrames.CustomFrameObject
 
 local type = type
 local pairs = pairs
@@ -209,11 +209,11 @@ function UnitFrames.Initialize(enabled)
     -- Increment so this doesn't occur again.
     coreAw.AdjustVarsUF = 2
 
-    if not UnitFrames.companionAbilityTrack then
-        UnitFrames.companionAbilityTrack = LUIE_CompanionAbilityTrack:New()
+    if UnitFrames.SV.CompanionAbilityTrack.enabled then
+        UnitFrames.CompanionAbilityTrack.CreateCompanionAbilityTrackData()
     end
     if not UnitFrames.companionRapportFlourish then
-        UnitFrames.companionRapportFlourish = LUIE_CompanionRapportFlourish:New()
+        UnitFrames.companionRapportFlourish = UnitFrames.CompanionRapportFlourish:New()
     end
 
     UnitFrames.CreateDefaultFrames()
@@ -223,7 +223,7 @@ function UnitFrames.Initialize(enabled)
     UnitFrames.UnregisterVanillaCompanionFrameCreation()
     UnitFrames.UnregisterUnusedVanillaUnitFrameRuntime()
     if not UnitFrames.dodgePrediction then
-        UnitFrames.dodgePrediction = LUIE_PlayerDodgePrediction:New()
+        UnitFrames.dodgePrediction = UnitFrames.PlayerDodgePrediction:New()
     end
 
     -- Initialize LibGroupBroadcast integrations if available
@@ -249,8 +249,8 @@ function UnitFrames.Initialize(enabled)
         UnitFrames.GroupFoodDrinkBuff.Initialize()
     end
 
-    if UnitFrames.companionAbilityTrack then
-        UnitFrames.companionAbilityTrack:Initialize()
+    if UnitFrames.SV.CompanionAbilityTrack.enabled then
+        UnitFrames.CompanionAbilityTrack.companionAbilityTrackData:Initialize()
     end
 
     UnitFrames.ResetCompassBarMenu()
@@ -499,13 +499,13 @@ function UnitFrames.CompanionUpdate()
             UnitFrames.CustomFramesApplyCompanionInCombat(true)
             UnitFrames.UpdateCompanionCombatGlow()
         end
-        if UnitFrames.companionAbilityTrack then
-            UnitFrames.companionAbilityTrack:RefreshAll()
+        if UnitFrames.SV.CompanionAbilityTrack.enabled then
+            UnitFrames.CompanionAbilityTrack.companionAbilityTrackData:RefreshAll()
         end
     else
         UnitFrames.CustomFrames[unitTag].control:SetHidden(true)
-        if UnitFrames.companionAbilityTrack then
-            UnitFrames.companionAbilityTrack:RefreshAll()
+        if UnitFrames.SV.CompanionAbilityTrack.enabled then
+            UnitFrames.CompanionAbilityTrack.companionAbilityTrackData:RefreshAll()
         end
     end
 end
@@ -1273,7 +1273,7 @@ function UnitFrames.OnDeath(eventCode, unitTag, isDead)
     if isDead and UnitFrames.CustomFrames[unitTag] and UnitFrames.CustomFrames[unitTag][COMBAT_MECHANIC_FLAGS_HEALTH] then
         local thb = UnitFrames.CustomFrames[unitTag][COMBAT_MECHANIC_FLAGS_HEALTH] -- not a backdrop
         -- 1. Regen/degen
-        local regenModule = LUIE_RegenerationModule
+        local regenModule = UnitFrames.RegenerationModule
         regenModule:DisplayRegen(thb.regen1, false)
         regenModule:DisplayRegen(thb.regen2, false)
         regenModule:DisplayRegen(thb.degen1, false)
@@ -2885,7 +2885,7 @@ local COMPACT_NAME_TEXT_GAP = 4
 --- minimumGutter is the slider (0 when the frame has no clip slider).
 --- A visible health or dead/offline string wider than that gutter wins, plus the
 --- health label's right anchor and a small gap so the name stops before the text.
---- @param unitFrame LUIE_CustomFrameObject
+--- @param unitFrame UnitFrames.CustomFrameObject
 --- @param minimumGutter number
 --- @return number
 local function GetCompactNameRightReserve(unitFrame, minimumGutter)
@@ -2905,7 +2905,7 @@ local function GetCompactNameRightReserve(unitFrame, minimumGutter)
 end
 
 --- Size and anchor a compact name so extra bar width goes to the name, not into the health text.
---- @param unitFrame LUIE_CustomFrameObject
+--- @param unitFrame UnitFrames.CustomFrameObject
 --- @param captionCategory string
 --- @param barWidth number
 --- @param barHeight number
@@ -2940,7 +2940,7 @@ end
 --- Left of name: portrait is the leftmost icon, then that slot, then the name.
 --- Replace class: portrait takes the class slot and the name inset stays at compactRaidBaseNameInset.
 --- When the portrait is hidden, the name inset stays at that base (22 with a left icon, 5 without).
---- @param unitFrame LUIE_CustomFrameObject|nil
+--- @param unitFrame UnitFrames.CustomFrameObject|nil
 function UnitFrames.LayoutCompactRaidCustomIcon(unitFrame)
     if not unitFrame or unitFrame.raidTemplate == UnitFrames.RAID_FRAME_TEMPLATE_EXPANDED then
         return
@@ -3032,7 +3032,7 @@ function UnitFrames.LayoutCompactRaidCustomIcon(unitFrame)
     UnitFrames.ApplyRaidNameClip(unitFrame, baseInset + iconSize + COMPACT_RAID_CUSTOM_ICON_GAP)
 end
 
---- @param unitFrame LUIE_CustomFrameObject
+--- @param unitFrame UnitFrames.CustomFrameObject
 --- @param leftInset number|nil 22 with an icon, 5 without. Omitted calls keep the inset from the last layout.
 function UnitFrames.ApplyRaidNameClip(unitFrame, leftInset)
     -- Expanded template: the name lives in the top row, not on the health text row; only refit the font to the
@@ -3327,7 +3327,7 @@ end
 ---   bottom row : slot container LEFT -> row LEFT | resource container between container (+8) and stats label (-8) | stats RIGHT -> row RIGHT
 ---   resources  : two full-width 4px bars stacked in the container (1px gap), staminaFirst picks the top bar
 --- Safe to call repeatedly (layout pass, fonts, static controls, integration setup). No-op for Compact frames.
---- @param unitFrame LUIE_CustomFrameObject
+--- @param unitFrame UnitFrames.CustomFrameObject
 --- @param showPlaceholders boolean|nil true for the debug raid preview: show empty slot / resource backdrops for enabled integrations
 function UnitFrames.ApplyRaidExpandedMemberLayout(unitFrame, showPlaceholders)
     if not unitFrame or unitFrame.raidTemplate ~= UnitFrames.RAID_FRAME_TEMPLATE_EXPANDED then
@@ -3567,7 +3567,7 @@ end
 
 --- Re-apply the compact name clip after health or status text changes.
 --- Player, target, small group, and AvA names sit on the row above the bar.
---- @param unitFrame LUIE_CustomFrameObject|nil
+--- @param unitFrame UnitFrames.CustomFrameObject|nil
 function UnitFrames.RefreshCompactNameClip(unitFrame)
     if not unitFrame then
         return
@@ -3806,8 +3806,8 @@ function UnitFrames.CustomFramesApplyLayoutCompanion(unhide)
     local barWidth = UnitFrames.SV.CompanionWidth
     local shieldHeight = chb.shieldbackdrop and UnitFrames.SV.CustomShieldBarHeight or 0
     local abilityExtra = 0
-    if UnitFrames.companionAbilityTrack then
-        abilityExtra = UnitFrames.companionAbilityTrack:GetCompanionFrameExtraHeight()
+    if UnitFrames.SV.CompanionAbilityTrack.enabled then
+        abilityExtra = UnitFrames.CompanionAbilityTrack.companionAbilityTrackData:GetCompanionFrameExtraHeight()
     end
     local totalHeight = barHeight + shieldHeight + abilityExtra
 
@@ -3825,8 +3825,8 @@ function UnitFrames.CustomFramesApplyLayoutCompanion(unhide)
     unitFrame[COMBAT_MECHANIC_FLAGS_HEALTH].label:SetDimensions(barWidth - 50, barHeight - 2)
     UnitFrames.ApplyCompactNameClip(unitFrame, "companion", barWidth, barHeight, UnitFrames.SV.CompanionNameClip or 0, COMPACT_NAME_LEFT_INSET)
 
-    if UnitFrames.companionAbilityTrack then
-        UnitFrames.companionAbilityTrack:ApplyLayout()
+    if UnitFrames.SV.CompanionAbilityTrack.enabled then
+        UnitFrames.CompanionAbilityTrack.companionAbilityTrackData:ApplyLayout()
     end
 
     UnitFrames.CustomFramesTryUnhideTlw("companion", unhide)

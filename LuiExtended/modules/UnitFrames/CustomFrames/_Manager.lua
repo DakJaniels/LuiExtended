@@ -12,10 +12,11 @@ local CATEGORY_SMALL_GROUP = "smallGroup"
 local CATEGORY_RAID = "raid"
 local CATEGORY_PET = "pet"
 
---- @class LUIE_CustomFrames_Manager : ZO_InitializingObject
-LUIE_CustomFrames_Manager = ZO_InitializingObject:Subclass()
+--- @class UnitFrames.CustomFrames_Manager : ZO_InitializingObject
+local CustomFrames_Manager = ZO_InitializingObject:Subclass()
+UnitFrames.CustomFrames_Manager = CustomFrames_Manager
 
-function LUIE_CustomFrames_Manager:Initialize()
+function CustomFrames_Manager:Initialize()
     self.staticFrames = {}
     self.smallGroupFrames = {}
     self.raidFrames = {}
@@ -37,7 +38,7 @@ end
 --- @param registryKey string|nil
 --- @param category string|nil
 --- @return table
-function LUIE_CustomFrames_Manager:GetUnitFrameLookupTable(registryKey, category)
+function CustomFrames_Manager:GetUnitFrameLookupTable(registryKey, category)
     category = category or (registryKey and UnitFrames.CustomFrames[registryKey] and UnitFrames.CustomFrames[registryKey].frameCategory)
 
     if category == CATEGORY_SMALL_GROUP or IsSmallGroupRegistryKey(registryKey) then
@@ -53,8 +54,8 @@ function LUIE_CustomFrames_Manager:GetUnitFrameLookupTable(registryKey, category
 end
 
 --- @param registryKey string
---- @return LUIE_CustomFrameObject|nil
-function LUIE_CustomFrames_Manager:GetFrame(registryKey)
+--- @return UnitFrames.CustomFrameObject|nil
+function CustomFrames_Manager:GetFrame(registryKey)
     if not registryKey then
         return nil
     end
@@ -63,8 +64,8 @@ function LUIE_CustomFrames_Manager:GetFrame(registryKey)
 end
 
 --- @param category string
---- @param callback fun(registryKey: string, frameObject: LUIE_CustomFrameObject)
-function LUIE_CustomFrames_Manager:ForEachFrameInBucket(category, callback)
+--- @param callback fun(registryKey: string, frameObject: UnitFrames.CustomFrameObject)
+function CustomFrames_Manager:ForEachFrameInBucket(category, callback)
     local bucket = self:GetUnitFrameLookupTable(nil, category)
     if not bucket then
         return
@@ -74,8 +75,8 @@ function LUIE_CustomFrames_Manager:ForEachFrameInBucket(category, callback)
     end
 end
 
---- @param callback fun(registryKey: string, frameObject: LUIE_CustomFrameObject)
-function LUIE_CustomFrames_Manager:ForEachRegisteredFrame(callback)
+--- @param callback fun(registryKey: string, frameObject: UnitFrames.CustomFrameObject)
+function CustomFrames_Manager:ForEachRegisteredFrame(callback)
     self:ForEachFrameInBucket(CATEGORY_STATIC, callback)
     self:ForEachFrameInBucket(CATEGORY_SMALL_GROUP, callback)
     self:ForEachFrameInBucket(CATEGORY_RAID, callback)
@@ -83,8 +84,8 @@ function LUIE_CustomFrames_Manager:ForEachRegisteredFrame(callback)
 end
 
 --- @param category string
---- @return LUIE_CustomFrameObject|nil
-function LUIE_CustomFrames_Manager:GetCategoryAnchorFrame(category)
+--- @return UnitFrames.CustomFrameObject|nil
+function CustomFrames_Manager:GetCategoryAnchorFrame(category)
     if category == CATEGORY_SMALL_GROUP then
         return self:GetFrame("SmallGroup1")
     elseif category == CATEGORY_RAID then
@@ -96,9 +97,9 @@ function LUIE_CustomFrames_Manager:GetCategoryAnchorFrame(category)
 end
 
 --- @param registryKey string
---- @param frameObject LUIE_CustomFrameObject
+--- @param frameObject UnitFrames.CustomFrameObject
 --- @param category string
-function LUIE_CustomFrames_Manager:RegisterFrame(registryKey, frameObject, category)
+function CustomFrames_Manager:RegisterFrame(registryKey, frameObject, category)
     local bucket = self:GetUnitFrameLookupTable(registryKey, category)
     if bucket then
         bucket[registryKey] = frameObject
@@ -110,8 +111,8 @@ end
 --- @param builtTable table
 --- @param category string
 --- @param visualizerSetupFunction function|nil
---- @return LUIE_CustomFrameObject
-function LUIE_CustomFrames_Manager:CreateFrame(registryKey, builtTable, category, visualizerSetupFunction)
+--- @return UnitFrames.CustomFrameObject
+function CustomFrames_Manager:CreateFrame(registryKey, builtTable, category, visualizerSetupFunction)
     local existing = self:GetFrame(registryKey)
     if existing then
         if existing.tlw and not existing.tlw.hudSceneFragment then
@@ -123,7 +124,7 @@ function LUIE_CustomFrames_Manager:CreateFrame(registryKey, builtTable, category
         return existing
     end
 
-    local frameObject = LUIE_CustomFrameObject.WrapBuiltTable(builtTable, registryKey, category)
+    local frameObject = UnitFrames.CustomFrameObject.WrapBuiltTable(builtTable, registryKey, category)
     self:RegisterFrame(registryKey, frameObject, category)
 
     if frameObject.tlw and not frameObject.tlw.hudSceneFragment then
@@ -141,10 +142,10 @@ function LUIE_CustomFrames_Manager:CreateFrame(registryKey, builtTable, category
 end
 
 --- Created on first UnitFrames enable (not at file load).
---- @return LUIE_CustomFrames_Manager
+--- @return UnitFrames.CustomFrames_Manager
 function UnitFrames.GetCustomFramesManager()
     if not UnitFrames.CustomFramesManager then
-        UnitFrames.CustomFramesManager = LUIE_CustomFrames_Manager:New()
+        UnitFrames.CustomFramesManager = CustomFrames_Manager:New()
     end
     return UnitFrames.CustomFramesManager
 end
