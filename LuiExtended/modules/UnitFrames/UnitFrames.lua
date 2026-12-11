@@ -1240,6 +1240,7 @@ function UnitFrames.OnGroupMemberRoleChange(eventCode, unitTag, dps, healer, tan
         UnitFrames.ReloadValues(unitTag)
         UnitFrames.CustomFramesApplyLayoutGroup(false)
         UnitFrames.CustomFramesApplyLayoutRaid(false)
+        UnitFrames.RefreshCustomFrameShields()
     end
 end
 
@@ -1337,6 +1338,7 @@ end
 function UnitFrames.OnLeaderUpdate(eventId, leaderTag)
     UnitFrames.CustomFramesApplyLayoutGroup(false)
     UnitFrames.CustomFramesApplyLayoutRaid(false)
+    UnitFrames.RefreshCustomFrameShields()
 end
 
 -- Runs on the EVENT_TARGET_MARKER_UPDATE listener.
@@ -1657,7 +1659,6 @@ function UnitFrames.CustomFramesGroupUpdate()
         end
     end
 
-    UnitFrames.RefreshCustomFrameShields()
     UnitFrames.UpdateGroupCombatGlow()
 
     -- Setup LibGroupBroadcast integrations on active frames
@@ -2463,6 +2464,10 @@ function UnitFrames.CustomFramesApplyAllLayouts(options)
     if options.includeBosses then
         UnitFrames.CustomFramesApplyLayoutBosses(unhidePlayer)
     end
+
+    if includeGroup or options.includeRaid then
+        UnitFrames.RefreshCustomFrameShields()
+    end
 end
 
 -- -----------------------------------------------------------------------------
@@ -2686,7 +2691,6 @@ function UnitFrames.CustomFramesApplyLayoutGroup(unhide)
     end
 
     UnitFrames.CustomFramesTryUnhideTlw("SmallGroup1", unhide)
-    UnitFrames.RefreshCustomFrameShields()
 end
 
 -- Raid layouts (12 player content): RaidLayout SV value -> { columns, rows }.
@@ -3786,7 +3790,6 @@ function UnitFrames.CustomFramesApplyLayoutRaid(unhide, layoutAllRaidSlots)
     end
 
     UnitFrames.CustomFramesTryUnhideTlw("RaidGroup1", unhide)
-    UnitFrames.RefreshCustomFrameShields()
 end
 
 -- Set dimensions of custom companion frame and anchors

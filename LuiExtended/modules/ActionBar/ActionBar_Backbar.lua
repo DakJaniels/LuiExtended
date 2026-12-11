@@ -30,18 +30,18 @@ local KEYBOARD_CONSTANTS = ActionBar.KEYBOARD_CONSTANTS
 local ACTION_BUTTON_BORDERS = ActionBar.ACTION_BUTTON_BORDERS
 local BOUNCE_DURATION_MS = ActionBar.BOUNCE_DURATION_MS
 
-local CHAOS_BALL_WEREWOLF_ABILITY_ID = 227032
-local CHAOS_BALL_VAMPIRE_ABILITY_ID = 227041
-
 --- @type {[integer]:ActionButton}
 local g_backbarButtons = {}
 local g_backbarContainer
-local g_chaosBallFormActive = false
+
+--- @param hotbarCategory HotBarCategory
+--- @return boolean
+local function IsTemporaryOrDaedricArtifactHotbar(hotbarCategory)
+    return hotbarCategory == HOTBAR_CATEGORY_DAEDRIC_ARTIFACT
+        or hotbarCategory == HOTBAR_CATEGORY_TEMPORARY
+end
 
 local function ShouldHideDefaultBackRowTimers()
-    if g_chaosBallFormActive then
-        return true
-    end
     if not ActionBar.SV.BarShowBack or not g_backbarContainer or g_backbarContainer:IsHidden() then
         return false
     end
@@ -50,12 +50,6 @@ local function ShouldHideDefaultBackRowTimers()
     end
     if Backbar.OakensoulEquipped() then
         return false
-    end
-    for buffIndex = 1, GetNumBuffs("player") do
-        local _, _, _, _, _, _, _, _, abilityType = GetUnitBuffInfo("player", buffIndex)
-        if abilityType == ABILITY_TYPE_SETHOTBAR then
-            return false
-        end
     end
     return true
 end
@@ -568,7 +562,7 @@ end
 -- Called from the menu and on init
 --- Shows/hides backbar container and slots per SV (BarShowBack, BarHideUnused, BarDarkUnused, etc.).
 function Backbar.BackbarToggleSettings()
-    if g_chaosBallFormActive and g_backbarContainer then
+    if g_backbarContainer and IsTemporaryOrDaedricArtifactHotbar(GetActiveHotbarCategory()) then
         g_backbarContainer:SetHidden(true)
         Backbar.SyncDefaultBackRowTimers()
         return
@@ -587,14 +581,6 @@ function Backbar.BackbarToggleSettings()
             g_backbarContainer:SetHidden(true)
             Backbar.SyncDefaultBackRowTimers()
             return
-        end
-        for i = 1, GetNumBuffs("player") do
-            local _, _, _, _, _, _, _, _, abilityType = GetUnitBuffInfo("player", i)
-            if abilityType == ABILITY_TYPE_SETHOTBAR then
-                g_backbarContainer:SetHidden(true)
-                Backbar.SyncDefaultBackRowTimers()
-                return
-            end
         end
     end
 
@@ -653,31 +639,6 @@ function Backbar.OnActionUpdateCooldowns()
     end
 end
 
---- Chaos Ball gained. Result is filtered to ACTION_RESULT_EFFECT_GAINED.
-local function OnChaosBallGained(eventId, result, isError, abilityName, abilityGraphic, abilityActionSlotType, sourceName, sourceType, targetName, targetType, hitValue, powerType, damageType, log, sourceUnitId, targetUnitId, abilityId, overflow, errorStringOverride)
-    g_chaosBallFormActive = true
-    if g_backbarContainer then
-        g_backbarContainer:SetHidden(true)
-    end
-    Backbar.SyncDefaultBackRowTimers()
-end
-
---- Chaos Ball faded. Result is filtered to ACTION_RESULT_EFFECT_FADED.
-local function OnChaosBallFaded(eventId, result, isError, abilityName, abilityGraphic, abilityActionSlotType, sourceName, sourceType, targetName, targetType, hitValue, powerType, damageType, log, sourceUnitId, targetUnitId, abilityId, overflow, errorStringOverride)
-    g_chaosBallFormActive = false
-    Backbar.BackbarToggleSettings()
-end
-
---- @param eventName string
---- @param abilityId integer
---- @param combatResult ActionResult
---- @param callback function
-local function RegisterChaosBallCombatEvent(eventName, abilityId, combatResult, callback)
-    eventManager:UnregisterForEvent(eventName, EVENT_COMBAT_EVENT)
-    eventManager:RegisterForEvent(eventName, EVENT_COMBAT_EVENT, callback)
-    eventManager:AddFilterForEvent(eventName, EVENT_COMBAT_EVENT, REGISTER_FILTER_ABILITY_ID, abilityId, REGISTER_FILTER_IS_ERROR, false, REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER, REGISTER_FILTER_COMBAT_RESULT, combatResult)
-end
-
 function Backbar.RegisterEvents()
     eventManager:UnregisterForEvent(moduleName .. "BackbarCooldowns", EVENT_ACTION_UPDATE_COOLDOWNS)
     eventManager:UnregisterForEvent(moduleName .. "BackbarSlotState", EVENT_HOTBAR_SLOT_STATE_UPDATED)
@@ -699,10 +660,6 @@ function Backbar.RegisterEvents()
             g_backbarContainer:SetHidden(werewolf)
         end
     end)
-    RegisterChaosBallCombatEvent(moduleName .. "ChaosBallWerewolfGained", CHAOS_BALL_WEREWOLF_ABILITY_ID, ACTION_RESULT_EFFECT_GAINED, OnChaosBallGained)
-    RegisterChaosBallCombatEvent(moduleName .. "ChaosBallWerewolfFaded", CHAOS_BALL_WEREWOLF_ABILITY_ID, ACTION_RESULT_EFFECT_FADED, OnChaosBallFaded)
-    RegisterChaosBallCombatEvent(moduleName .. "ChaosBallVampireGained", CHAOS_BALL_VAMPIRE_ABILITY_ID, ACTION_RESULT_EFFECT_GAINED, OnChaosBallGained)
-    RegisterChaosBallCombatEvent(moduleName .. "ChaosBallVampireFaded", CHAOS_BALL_VAMPIRE_ABILITY_ID, ACTION_RESULT_EFFECT_FADED, OnChaosBallFaded)
     eventManager:RegisterForEvent(moduleName, EVENT_ARMORY_BUILD_RESTORE_RESPONSE, function (eventId, result, buildIndex)
         Backbar.BackbarToggleSettings()
     end)
@@ -735,6 +692,8 @@ function Backbar.RegisterEvents()
     end)
 
     eventManager:RegisterForEvent(moduleName .. "BackbarActiveHotbar", EVENT_ACTION_SLOTS_ACTIVE_HOTBAR_UPDATED, function (eventId, didActiveHotbarChange, shouldUpdateAbilityAssignments, activeHotbarCategory)
+        ActionBar.SetHotbarCategory(activeHotbarCategory)
+        Backbar.BackbarToggleSettings()
         Backbar._updateButtonActionIds()
         Backbar.RefreshAllActivationHighlights()
         Backbar.OnActionUpdateCooldowns()
@@ -773,31 +732,8 @@ function Backbar.OnPlayerActivatedScan()
         g_backbarContainer:SetHidden(true)
     elseif IsPlayerInWerewolfForm() then
         g_backbarContainer:SetHidden(true)
-    else
-        for i = 1, GetNumBuffs("player") do
-            local _, _, _, _, _, _, _, _, abilityType = GetUnitBuffInfo("player", i)
-            if abilityType == ABILITY_TYPE_SETHOTBAR then
-                g_backbarContainer:SetHidden(true)
-                break
-            end
-        end
+    elseif IsTemporaryOrDaedricArtifactHotbar(GetActiveHotbarCategory()) then
+        g_backbarContainer:SetHidden(true)
     end
     Backbar.RefreshAllActivationHighlights()
-end
-
-function Backbar.OnSetHotbarEffect(changeType)
-    if not ActionBar.SV.BarShowBack then
-        return false
-    end
-    if changeType == EFFECT_RESULT_GAINED then
-        if g_backbarContainer then
-            g_backbarContainer:SetHidden(true)
-        end
-    elseif changeType == EFFECT_RESULT_FADED then
-        if g_backbarContainer then
-            g_backbarContainer:SetHidden(false)
-        end
-        Backbar.BackbarToggleSettings()
-    end
-    return true
 end

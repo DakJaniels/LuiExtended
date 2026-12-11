@@ -62,19 +62,15 @@ end
 
 function LUIE:InitializeHooks()
     self.API_Hooks()
-    -- Icon / skill / map / action-bar visual overrides only when CustomIcons is on.
-    if LUIE.SV.CustomIcons then
-        self.HookActionButton()
-        -- self.HookSynergy() --TODO: Disabled due to performance issue. Investigating.
-        self.InitializeHooksSkillAdvisor()
-        self.HookGamePadIcons()
-        self.HookGamePadStats()
-        self.HookGamePadMap()
-
-        self.HookKeyboardIcons()
-        self.HookKeyboardStats()
-        self.HookKeyboardMap()
-    end
+    self.HookActionButton()
+    -- self.HookSynergy() --TODO: Disabled due to performance issue. Investigating.
+    self.InitializeHooksSkillAdvisor()
+    self.HookGamePadIcons()
+    self.HookGamePadStats()
+    self.HookGamePadMap()
+    self.HookKeyboardIcons()
+    self.HookKeyboardStats()
+    self.HookKeyboardMap()
 
     self.RegisterDebugEnvironmentLogoutHooks()
 end

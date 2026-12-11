@@ -34,6 +34,13 @@ LUIE.buffTypes =
     [LUIE_BUFF_TYPE_NONE] = GetString(LUIE_STRING_BUFF_TYPE_NONE),
 }
 
+local function ResolveAbilityTexture(stockTexture, customTexture)
+    if LUIE.SV.CustomIcons and customTexture then
+        return customTexture
+    end
+    return stockTexture
+end
+
 function LUIE.API_Hooks()
     -- Friend / ignore chat feedback only when CA or SlashCommands is enabled.
     if LUIE.SV.ChatAnnouncements_Enable or LUIE.SV.SlashCommands_Enable then
@@ -71,310 +78,306 @@ function LUIE.API_Hooks()
         end
     end
 
-    -- If true then override -
-    if LUIE.SV.CustomIcons then
-        --
-        -- Apply protected function hooks (see ProtectedHooks.lua)
-        LUIE.ApplyProtectedHooks()
+    LUIE.ApplyProtectedHooks()
 
-        local zos_GetSkillAbilityInfo = GetSkillAbilityInfo
-        --- Hook for Icon/Name changes.
-        --- @param skillType SkillType
-        --- @param skillIndex luaindex
-        --- @param abilityIndex luaindex
-        --- @return string name
-        --- @return textureName texture
-        --- @return luaindex earnedRank
-        --- @return boolean passive
-        --- @return boolean ultimate
-        --- @return boolean purchased
-        --- @return luaindex|nil progressionIndex
-        --- @return integer rank
-        GetSkillAbilityInfo = function (skillType, skillIndex, abilityIndex)
-            local name, texture, earnedRank, passive, ultimate, purchased, progressionIndex, rankIndex = zos_GetSkillAbilityInfo(skillType, skillIndex, abilityIndex)
-            local abilityId = GetSkillAbilityId(skillType, skillIndex, abilityIndex, true)
-            if Effects.EffectOverride[abilityId] and Effects.EffectOverride[abilityId].icon then
-                texture = Effects.EffectOverride[abilityId].icon
+    local zos_GetSkillAbilityInfo = GetSkillAbilityInfo
+    --- Hook for Icon/Name changes.
+    --- @param skillType SkillType
+    --- @param skillIndex luaindex
+    --- @param abilityIndex luaindex
+    --- @return string name
+    --- @return textureName texture
+    --- @return luaindex earnedRank
+    --- @return boolean passive
+    --- @return boolean ultimate
+    --- @return boolean purchased
+    --- @return luaindex|nil progressionIndex
+    --- @return integer rank
+    GetSkillAbilityInfo = function (skillType, skillIndex, abilityIndex)
+        local abilityName, abilityTexture, earnedRank, passive, ultimate, purchased, progressionIndex, rankIndex = zos_GetSkillAbilityInfo(skillType, skillIndex, abilityIndex)
+        local abilityId = GetSkillAbilityId(skillType, skillIndex, abilityIndex, true)
+        local effectOverride = Effects.EffectOverride[abilityId]
+        if effectOverride then
+            abilityTexture = ResolveAbilityTexture(abilityTexture, effectOverride.icon)
+            if effectOverride.name then
+                abilityName = effectOverride.name
             end
-            if Effects.EffectOverride[abilityId] and Effects.EffectOverride[abilityId].name then
-                name = Effects.EffectOverride[abilityId].name
-            end
-            return name, texture, earnedRank, passive, ultimate, purchased, progressionIndex, rankIndex
         end
+        return abilityName, abilityTexture, earnedRank, passive, ultimate, purchased, progressionIndex, rankIndex
+    end
 
-        local zos_GetSkillAbilityNextUpgradeInfo = GetSkillAbilityNextUpgradeInfo
-        --- Hook for Icon/Name changes.
-        --- @param skillType SkillType
-        --- @param skillIndex luaindex
-        --- @param abilityIndex luaindex
-        --- @return string name
-        --- @return textureName texture
-        --- @return luaindex|nil earnedRank
-        GetSkillAbilityNextUpgradeInfo = function (skillType, skillIndex, abilityIndex)
-            local name, texture, earnedRank = zos_GetSkillAbilityNextUpgradeInfo(skillType, skillIndex, abilityIndex)
-            local abilityId = GetSkillAbilityId(skillType, skillIndex, abilityIndex, true)
-            if Effects.EffectOverride[abilityId] and Effects.EffectOverride[abilityId].icon then
-                texture = Effects.EffectOverride[abilityId].icon
+    local zos_GetSkillAbilityNextUpgradeInfo = GetSkillAbilityNextUpgradeInfo
+    --- Hook for Icon/Name changes.
+    --- @param skillType SkillType
+    --- @param skillIndex luaindex
+    --- @param abilityIndex luaindex
+    --- @return string name
+    --- @return textureName texture
+    --- @return luaindex|nil earnedRank
+    GetSkillAbilityNextUpgradeInfo = function (skillType, skillIndex, abilityIndex)
+        local abilityName, abilityTexture, earnedRank = zos_GetSkillAbilityNextUpgradeInfo(skillType, skillIndex, abilityIndex)
+        local abilityId = GetSkillAbilityId(skillType, skillIndex, abilityIndex, true)
+        local effectOverride = Effects.EffectOverride[abilityId]
+        if effectOverride then
+            abilityTexture = ResolveAbilityTexture(abilityTexture, effectOverride.icon)
+            if effectOverride.name then
+                abilityName = effectOverride.name
             end
-            if Effects.EffectOverride[abilityId] and Effects.EffectOverride[abilityId].name then
-                name = Effects.EffectOverride[abilityId].name
-            end
-            return name, texture, earnedRank
         end
+        return abilityName, abilityTexture, earnedRank
+    end
 
-        local zos_GetUnitBuffInfo = GetUnitBuffInfo
-        --- Hook for Icon/Name changes.
-        --- @param unitTag string
-        --- @param buffIndex luaindex
-        --- @return string buffName
-        --- @return number timeStarted
-        --- @return number timeEnding
-        --- @return integer buffSlot
-        --- @return integer stackCount
-        --- @return textureName iconFilename
-        --- @return string deprecatedBuffType
-        --- @return BuffEffectType effectType
-        --- @return AbilityType abilityType
-        --- @return StatusEffectType statusEffectType
-        --- @return integer abilityId
-        --- @return boolean canClickOff
-        --- @return boolean castByPlayer
-        GetUnitBuffInfo = function (unitTag, buffIndex)
-            local buffName, startTime, endTime, buffSlot, stackCount, iconFile, buffType, effectType, abilityType, statusEffectType, abilityId, canClickOff, castByPlayer = zos_GetUnitBuffInfo(unitTag, buffIndex)
-            local override = Effects.EffectOverride[abilityId]
-            if override then
-                if override.name then
-                    buffName = override.name
-                end
-                if override.icon then
-                    iconFile = override.icon
-                end
+    local zos_GetUnitBuffInfo = GetUnitBuffInfo
+    --- Hook for Icon/Name changes.
+    --- @param unitTag string
+    --- @param buffIndex luaindex
+    --- @return string buffName
+    --- @return number timeStarted
+    --- @return number timeEnding
+    --- @return integer buffSlot
+    --- @return integer stackCount
+    --- @return textureName iconFilename
+    --- @return string deprecatedBuffType
+    --- @return BuffEffectType effectType
+    --- @return AbilityType abilityType
+    --- @return StatusEffectType statusEffectType
+    --- @return integer abilityId
+    --- @return boolean canClickOff
+    --- @return boolean castByPlayer
+    GetUnitBuffInfo = function (unitTag, buffIndex)
+        local buffName, startTime, endTime, buffSlot, stackCount, iconFile, buffType, effectType, abilityType, statusEffectType, abilityId, canClickOff, castByPlayer = zos_GetUnitBuffInfo(unitTag, buffIndex)
+        local effectOverride = Effects.EffectOverride[abilityId]
+        if effectOverride then
+            if effectOverride.name then
+                buffName = effectOverride.name
             end
-            return buffName, startTime, endTime, buffSlot, stackCount, iconFile, buffType, effectType, abilityType, statusEffectType, abilityId, canClickOff, castByPlayer
+            iconFile = ResolveAbilityTexture(iconFile, effectOverride.icon)
         end
+        return buffName, startTime, endTime, buffSlot, stackCount, iconFile, buffType, effectType, abilityType, statusEffectType, abilityId, canClickOff, castByPlayer
+    end
 
-        local zos_GetKillingAttackerInfo = GetKillingAttackerInfo               -- Add a source to attacks that don't normally show one (mostly for environmental effects).
-        local zos_GetKillingAttackInfo = GetKillingAttackInfo                   -- Change Source Name, Pet Name, or toggle damage that is sourced from the Player on/off.
-        local zos_DoesKillingAttackHaveAttacker = DoesKillingAttackHaveAttacker -- Change Icon or Name (additional support for Zone based changes, and source attacker/pet changes).
+    local zos_GetKillingAttackerInfo = GetKillingAttackerInfo               -- Add a source to attacks that don't normally show one (mostly for environmental effects).
+    local zos_GetKillingAttackInfo = GetKillingAttackInfo                   -- Change Source Name, Pet Name, or toggle damage that is sourced from the Player on/off.
+    local zos_DoesKillingAttackHaveAttacker = DoesKillingAttackHaveAttacker -- Change Icon or Name (additional support for Zone based changes, and source attacker/pet changes).
 
-        --- Override function for DoesKillingAttackHaveAttacker.
-        --- @param index luaindex
-        --- @return boolean hasAttacker
-        DoesKillingAttackHaveAttacker = function (index)
-            local hasAttacker = zos_DoesKillingAttackHaveAttacker(index)
-            local attackName, attackDamage, attackIcon, wasKillingBlow, castTimeAgoMS, durationMS, numAttackHits, abilityId = zos_GetKillingAttackInfo(index)
-            if Effects.EffectSourceOverride[abilityId] then
-                if Effects.EffectSourceOverride[abilityId].addSource then
-                    hasAttacker = true
-                end
-            end
-            return hasAttacker
+    --- Override function for DoesKillingAttackHaveAttacker.
+    --- @param index luaindex
+    --- @return boolean hasAttacker
+    DoesKillingAttackHaveAttacker = function (index)
+        local hasAttacker = zos_DoesKillingAttackHaveAttacker(index)
+        local attackName, attackDamage, attackIcon, wasKillingBlow, castTimeAgoMS, durationMS, numAttackHits, abilityId = zos_GetKillingAttackInfo(index)
+        local effectSourceOverride = Effects.EffectSourceOverride[abilityId]
+        if effectSourceOverride and effectSourceOverride.addSource then
+            hasAttacker = true
         end
+        return hasAttacker
+    end
 
-        --- Override function for GetKillingAttackerInfo.
-        --- @param index luaindex
-        --- @return string attackerRawName
-        --- @return integer attackerChampionPoints
-        --- @return integer attackerLevel
-        --- @return integer attackerAvARank
-        --- @return boolean isPlayer
-        --- @return boolean isBoss
-        --- @return Alliance alliance
-        --- @return string minionName
-        --- @return string attackerDisplayName
-        GetKillingAttackerInfo = function (index)
-            local attackerRawName, attackerChampionPoints, attackerLevel, attackerAvARank, isPlayer, isBoss, alliance, minionName, attackerDisplayName = zos_GetKillingAttackerInfo(index)
-            local attackName, attackDamage, attackIcon, wasKillingBlow, castTimeAgoMS, durationMS, numAttackHits, abilityId = zos_GetKillingAttackInfo(index)
-            if Effects.EffectSourceOverride[abilityId] then
-                if Effects.EffectSourceOverride[abilityId].source then
-                    attackerRawName = Effects.EffectSourceOverride[abilityId].source
-                end
-                if Effects.EffectSourceOverride[abilityId].pet then
-                    minionName = Effects.EffectSourceOverride[abilityId].pet
-                end
-                if Effects.EffectSourceOverride[abilityId].removePlayer then
-                    isPlayer = false
-                end
-                if Effects.ZoneDataOverride[abilityId] then
-                    local index1 = GetZoneId(GetCurrentMapZoneIndex())
-                    local zoneName = GetPlayerLocationName()
-                    if Effects.ZoneDataOverride[abilityId][index1] then
-                        if Effects.ZoneDataOverride[abilityId][index1].source then
-                            attackerRawName = Effects.ZoneDataOverride[abilityId][index1].source
-                        end
-                    end
-                    if Effects.ZoneDataOverride[abilityId][zoneName] then
-                        if Effects.ZoneDataOverride[abilityId][zoneName].source then
-                            attackerRawName = Effects.ZoneDataOverride[abilityId][zoneName].source
-                        end
-                    end
-                end
+    --- Override function for GetKillingAttackerInfo.
+    --- @param index luaindex
+    --- @return string attackerRawName
+    --- @return integer attackerChampionPoints
+    --- @return integer attackerLevel
+    --- @return integer attackerAvARank
+    --- @return boolean isPlayer
+    --- @return boolean isBoss
+    --- @return Alliance alliance
+    --- @return string minionName
+    --- @return string attackerDisplayName
+    GetKillingAttackerInfo = function (index)
+        local attackerRawName, attackerChampionPoints, attackerLevel, attackerAvARank, isPlayer, isBoss, alliance, minionName, attackerDisplayName = zos_GetKillingAttackerInfo(index)
+        local attackName, attackDamage, attackIcon, wasKillingBlow, castTimeAgoMS, durationMS, numAttackHits, abilityId = zos_GetKillingAttackInfo(index)
+        local effectSourceOverride = Effects.EffectSourceOverride[abilityId]
+        if effectSourceOverride then
+            if effectSourceOverride.source then
+                attackerRawName = effectSourceOverride.source
             end
-            return attackerRawName, attackerChampionPoints, attackerLevel, attackerAvARank, isPlayer, isBoss, alliance, minionName, attackerDisplayName
-        end
-
-        --- Override function for GetKillingAttackInfo.
-        --- @param index luaindex
-        --- @return string|nil attackName
-        --- @return integer|nil attackDamage
-        --- @return textureName|nil attackIcon
-        --- @return boolean|nil wasKillingBlow
-        --- @return integer|nil castTimeAgoMS
-        --- @return integer|nil durationMS
-        --- @return integer|nil numAttackHits
-        --- @return integer|nil abilityId
-        --- @return textureName|nil abilityFxIcon
-        GetKillingAttackInfo = function (index)
-            local attackerRawName, attackerChampionPoints, attackerLevel, attackerAvARank, isPlayer, isBoss, alliance, minionName, attackerDisplayName = zos_GetKillingAttackerInfo(index)
-            local attackName, attackDamage, attackIcon, wasKillingBlow, castTimeAgoMS, durationMS, numAttackHits, abilityId, abilityFxIcon = zos_GetKillingAttackInfo(index)
-
-            -- Check if there is an effect override for the abilityId
-            if Effects.EffectOverride[abilityId] then
-                attackName = Effects.EffectOverride[abilityId].name or attackName
-                attackIcon = Effects.EffectOverride[abilityId].icon or attackIcon
+            if effectSourceOverride.pet then
+                minionName = effectSourceOverride.pet
             end
-
-            -- Check if there is a zone data override for the abilityId
-            if Effects.ZoneDataOverride[abilityId] then
-                local index2 = GetZoneId(GetCurrentMapZoneIndex())
+            if effectSourceOverride.removePlayer then
+                isPlayer = false
+            end
+            local zoneDataOverride = Effects.ZoneDataOverride[abilityId]
+            if zoneDataOverride then
+                local zoneId = GetZoneId(GetCurrentMapZoneIndex())
                 local zoneName = GetPlayerLocationName()
-
-                -- Check if there is a zone data override for the current zone index
-                if Effects.ZoneDataOverride[abilityId][index2] then
-                    if Effects.ZoneDataOverride[abilityId][index2].icon then
-                        attackIcon = Effects.ZoneDataOverride[abilityId][index2].icon
-                    end
-                    if Effects.ZoneDataOverride[abilityId][index2].name then
-                        attackName = Effects.ZoneDataOverride[abilityId][index2].name
-                    end
-                    if Effects.ZoneDataOverride[abilityId][index2].hide then
-                        return nil, nil, nil, nil, nil, nil, nil, nil, nil
-                    end
+                local zoneIdOverride = zoneDataOverride[zoneId]
+                if zoneIdOverride and zoneIdOverride.source then
+                    attackerRawName = zoneIdOverride.source
                 end
-
-                -- Check if there is a zone data override for the current zone name
-                if Effects.ZoneDataOverride[abilityId][zoneName] then
-                    if Effects.ZoneDataOverride[abilityId][zoneName].icon then
-                        attackIcon = Effects.ZoneDataOverride[abilityId][zoneName].icon
-                    end
-                    if Effects.ZoneDataOverride[abilityId][zoneName].name then
-                        attackName = Effects.ZoneDataOverride[abilityId][zoneName].name
-                    end
-                    if Effects.ZoneDataOverride[abilityId][zoneName].hide then
-                        return nil, nil, nil, nil, nil, nil, nil, nil, nil
-                    end
+                local zoneNameOverride = zoneDataOverride[zoneName]
+                if zoneNameOverride and zoneNameOverride.source then
+                    attackerRawName = zoneNameOverride.source
                 end
             end
+        end
+        return attackerRawName, attackerChampionPoints, attackerLevel, attackerAvARank, isPlayer, isBoss, alliance, minionName, attackerDisplayName
+    end
 
-            -- Check if there is a map data override for the abilityId
-            if Effects.MapDataOverride[abilityId] then
-                local mapName = GetMapName()
+    --- Override function for GetKillingAttackInfo.
+    --- @param index luaindex
+    --- @return string|nil attackName
+    --- @return integer|nil attackDamage
+    --- @return textureName|nil attackIcon
+    --- @return boolean|nil wasKillingBlow
+    --- @return integer|nil castTimeAgoMS
+    --- @return integer|nil durationMS
+    --- @return integer|nil numAttackHits
+    --- @return integer|nil abilityId
+    --- @return textureName|nil abilityFxIcon
+    GetKillingAttackInfo = function (index)
+        local attackerRawName, attackerChampionPoints, attackerLevel, attackerAvARank, isPlayer, isBoss, alliance, minionName, attackerDisplayName = zos_GetKillingAttackerInfo(index)
+        local attackName, attackDamage, attackIcon, wasKillingBlow, castTimeAgoMS, durationMS, numAttackHits, abilityId, abilityFxIcon = zos_GetKillingAttackInfo(index)
 
-                -- Check if there is a map data override for the current map name
-                if Effects.MapDataOverride[abilityId][mapName] then
-                    if Effects.MapDataOverride[abilityId][mapName].icon then
-                        attackIcon = Effects.MapDataOverride[abilityId][mapName].icon
-                    end
-                    if Effects.MapDataOverride[abilityId][mapName].name then
-                        attackName = Effects.MapDataOverride[abilityId][mapName].name
-                    end
-                    if Effects.MapDataOverride[abilityId][mapName].hide then
-                        return nil, nil, nil, nil, nil, nil, nil, nil, nil
-                    end
-                end
+        local effectOverride = Effects.EffectOverride[abilityId]
+        if effectOverride then
+            if effectOverride.name then
+                attackName = effectOverride.name
             end
-
-            -- Check if there is an effect override by name for the abilityId
-            if Effects.EffectOverrideByName[abilityId] then
-                local unitName = zo_strformat("<<C:1>>", attackerRawName)
-                local petName = zo_strformat("<<C:1>>", minionName)
-
-                -- Check if there is an effect override by name for the attacker unit name
-                if Effects.EffectOverrideByName[abilityId][unitName] then
-                    if Effects.EffectOverrideByName[abilityId][unitName].hide then
-                        return nil, nil, nil, nil, nil, nil, nil, nil, nil
-                    end
-                    attackName = Effects.EffectOverrideByName[abilityId][unitName].name or attackName
-                    attackIcon = Effects.EffectOverrideByName[abilityId][unitName].icon or attackIcon
-                end
-
-                -- Check if there is an effect override by name for the minion name
-                if Effects.EffectOverrideByName[abilityId][petName] then
-                    if Effects.EffectOverrideByName[abilityId][petName].hide then
-                        return nil, nil, nil, nil, nil, nil, nil, nil, nil
-                    end
-                    attackName = Effects.EffectOverrideByName[abilityId][petName].name or attackName
-                    attackIcon = Effects.EffectOverrideByName[abilityId][petName].icon or attackIcon
-                end
-            end
-
-            -- Check if the attack name is "Fall Damage" and there is an effect override for abilityId 10950
-            if attackName == GetString(LUIE_STRING_SKILL_FALL_DAMAGE) then
-                if Effects.EffectOverride[10950] then
-                    attackIcon = Effects.EffectOverride[10950].icon
-                end
-            end
-
-            return attackName, attackDamage, attackIcon, wasKillingBlow, castTimeAgoMS, durationMS, numAttackHits, abilityId, abilityFxIcon
+            attackIcon = ResolveAbilityTexture(attackIcon, effectOverride.icon)
         end
 
-        LUIE.GetAbilityIcon = GetAbilityIcon -- Used only for PTS testing
-        local zos_GetAbilityIcon = GetAbilityIcon
-        --- Hook support for Custom Ability Icons (Helps normalize with other addons)
-        --- @param abilityId integer
-        --- @return textureName icon
-        GetAbilityIcon = function (abilityId)
-            local icon = zos_GetAbilityIcon(abilityId)
-            if Effects.EffectOverride[abilityId] and Effects.EffectOverride[abilityId].icon then
-                icon = Effects.EffectOverride[abilityId].icon
+        local zoneDataOverride = Effects.ZoneDataOverride[abilityId]
+        if zoneDataOverride then
+            local zoneId = GetZoneId(GetCurrentMapZoneIndex())
+            local zoneName = GetPlayerLocationName()
+
+            local zoneIdOverride = zoneDataOverride[zoneId]
+            if zoneIdOverride then
+                attackIcon = ResolveAbilityTexture(attackIcon, zoneIdOverride.icon)
+                if zoneIdOverride.name then
+                    attackName = zoneIdOverride.name
+                end
+                if zoneIdOverride.hide then
+                    return nil, nil, nil, nil, nil, nil, nil, nil, nil
+                end
             end
-            return icon
+
+            local zoneNameOverride = zoneDataOverride[zoneName]
+            if zoneNameOverride then
+                attackIcon = ResolveAbilityTexture(attackIcon, zoneNameOverride.icon)
+                if zoneNameOverride.name then
+                    attackName = zoneNameOverride.name
+                end
+                if zoneNameOverride.hide then
+                    return nil, nil, nil, nil, nil, nil, nil, nil, nil
+                end
+            end
         end
 
-        LUIE.GetAbilityName = GetAbilityName -- Used only for PTS testing
-        local zos_GetAbilityName = GetAbilityName
-        --- Hook support for Custom Ability Names (Helps normalize with other addons)
-        --- @param abilityId integer
-        --- @param casterUnitTag? string
-        --- @return string abilityName
-        GetAbilityName = function (abilityId, casterUnitTag)
-            local overrideCasterUnitTag = casterUnitTag or "player"
-            local abilityName = zos_GetAbilityName(abilityId, overrideCasterUnitTag)
-            if Effects.EffectOverride[abilityId] and Effects.EffectOverride[abilityId].name then
-                abilityName = Effects.EffectOverride[abilityId].name
+        local mapDataOverride = Effects.MapDataOverride[abilityId]
+        if mapDataOverride then
+            local mapName = GetMapName()
+            local mapNameOverride = mapDataOverride[mapName]
+            if mapNameOverride then
+                attackIcon = ResolveAbilityTexture(attackIcon, mapNameOverride.icon)
+                if mapNameOverride.name then
+                    attackName = mapNameOverride.name
+                end
+                if mapNameOverride.hide then
+                    return nil, nil, nil, nil, nil, nil, nil, nil, nil
+                end
             end
-            return abilityName
         end
 
-        LUIE.GetArtificialEffectInfo = GetArtificialEffectInfo -- Used only for PTS testing
-        local zos_GetArtificialEffectInfo = GetArtificialEffectInfo
-        --- Hook support for ArtificialEffectId's
-        --- @param artificialEffectId integer
-        --- @return string displayName
-        --- @return textureName icon
-        --- @return BuffEffectType effectType
-        --- @return integer sortOrder
-        --- @return number timeStartedS
-        --- @return number timeEndingS
-        GetArtificialEffectInfo = function (artificialEffectId)
-            local displayName, iconFile, effectType, sortOrder, timeStarted, timeEnding = zos_GetArtificialEffectInfo(artificialEffectId)
-            if Effects.ArtificialEffectOverride[artificialEffectId] and Effects.ArtificialEffectOverride[artificialEffectId].name then
-                displayName = Effects.ArtificialEffectOverride[artificialEffectId].name
+        local effectOverrideByName = Effects.EffectOverrideByName[abilityId]
+        if effectOverrideByName then
+            local unitName = zo_strformat("<<C:1>>", attackerRawName)
+            local petName = zo_strformat("<<C:1>>", minionName)
+
+            local unitNameOverride = effectOverrideByName[unitName]
+            if unitNameOverride then
+                if unitNameOverride.hide then
+                    return nil, nil, nil, nil, nil, nil, nil, nil, nil
+                end
+                if unitNameOverride.name then
+                    attackName = unitNameOverride.name
+                end
+                attackIcon = ResolveAbilityTexture(attackIcon, unitNameOverride.icon)
             end
-            return displayName, iconFile, effectType, sortOrder, timeStarted, timeEnding
+
+            local petNameOverride = effectOverrideByName[petName]
+            if petNameOverride then
+                if petNameOverride.hide then
+                    return nil, nil, nil, nil, nil, nil, nil, nil, nil
+                end
+                if petNameOverride.name then
+                    attackName = petNameOverride.name
+                end
+                attackIcon = ResolveAbilityTexture(attackIcon, petNameOverride.icon)
+            end
         end
 
-        local zos_GetArtificialEffectTooltipText = GetArtificialEffectTooltipText
-        LUIE.zos_GetArtificialEffectTooltipText = zos_GetArtificialEffectTooltipText
-        --- Hook support to pull custom tooltips for ArtificialEffectId's
-        --- @param artificialEffectId integer
-        --- @return string tooltipText
-        GetArtificialEffectTooltipText = function (artificialEffectId)
-            local ov = Effects.ArtificialEffectOverride[artificialEffectId]
-            if ov and ov.tooltip and LUIE.FormatArtificialEffectTooltip then
-                return LUIE.FormatArtificialEffectTooltip(artificialEffectId)
+        if attackName == GetString(LUIE_STRING_SKILL_FALL_DAMAGE) then
+            local fallDamageOverride = Effects.EffectOverride[10950]
+            if fallDamageOverride then
+                attackIcon = ResolveAbilityTexture(attackIcon, fallDamageOverride.icon)
             end
-            return zos_GetArtificialEffectTooltipText(artificialEffectId)
         end
+
+        return attackName, attackDamage, attackIcon, wasKillingBlow, castTimeAgoMS, durationMS, numAttackHits, abilityId, abilityFxIcon
+    end
+
+    LUIE.GetAbilityIcon = GetAbilityIcon -- Used only for PTS testing
+    local zos_GetAbilityIcon = GetAbilityIcon
+    --- Hook support for Custom Ability Icons (Helps normalize with other addons)
+    --- @param abilityId integer
+    --- @return textureName icon
+    GetAbilityIcon = function (abilityId)
+        local abilityIcon = zos_GetAbilityIcon(abilityId)
+        local effectOverride = Effects.EffectOverride[abilityId]
+        if effectOverride then
+            abilityIcon = ResolveAbilityTexture(abilityIcon, effectOverride.icon)
+        end
+        return abilityIcon
+    end
+
+    LUIE.GetAbilityName = GetAbilityName -- Used only for PTS testing
+    local zos_GetAbilityName = GetAbilityName
+    --- Hook support for Custom Ability Names (Helps normalize with other addons)
+    --- @param abilityId integer
+    --- @param casterUnitTag? string
+    --- @return string abilityName
+    GetAbilityName = function (abilityId, casterUnitTag)
+        local overrideCasterUnitTag = casterUnitTag or "player"
+        local abilityName = zos_GetAbilityName(abilityId, overrideCasterUnitTag)
+        local effectOverride = Effects.EffectOverride[abilityId]
+        if effectOverride and effectOverride.name then
+            abilityName = effectOverride.name
+        end
+        return abilityName
+    end
+
+    LUIE.GetArtificialEffectInfo = GetArtificialEffectInfo -- Used only for PTS testing
+    local zos_GetArtificialEffectInfo = GetArtificialEffectInfo
+    --- Hook support for ArtificialEffectId's
+    --- @param artificialEffectId integer
+    --- @return string displayName
+    --- @return textureName icon
+    --- @return BuffEffectType effectType
+    --- @return integer sortOrder
+    --- @return number timeStartedS
+    --- @return number timeEndingS
+    GetArtificialEffectInfo = function (artificialEffectId)
+        local displayName, iconFile, effectType, sortOrder, timeStarted, timeEnding = zos_GetArtificialEffectInfo(artificialEffectId)
+        local artificialEffectOverride = Effects.ArtificialEffectOverride[artificialEffectId]
+        if artificialEffectOverride and artificialEffectOverride.name then
+            displayName = artificialEffectOverride.name
+        end
+        return displayName, iconFile, effectType, sortOrder, timeStarted, timeEnding
+    end
+
+    local zos_GetArtificialEffectTooltipText = GetArtificialEffectTooltipText
+    LUIE.zos_GetArtificialEffectTooltipText = zos_GetArtificialEffectTooltipText
+    --- Hook support to pull custom tooltips for ArtificialEffectId's
+    --- @param artificialEffectId integer
+    --- @return string tooltipText
+    GetArtificialEffectTooltipText = function (artificialEffectId)
+        local artificialEffectOverride = Effects.ArtificialEffectOverride[artificialEffectId]
+        if artificialEffectOverride and artificialEffectOverride.tooltip and LUIE.FormatArtificialEffectTooltip then
+            return LUIE.FormatArtificialEffectTooltip(artificialEffectId)
+        end
+        return zos_GetArtificialEffectTooltipText(artificialEffectId)
     end
 end

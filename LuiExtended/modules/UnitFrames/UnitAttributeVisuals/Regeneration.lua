@@ -46,7 +46,7 @@ end
 -- -----------------------------------------------------------------------------
 
 --- Performs actual display of animation control
---- @param control {animation:AnimationObject, timeline:AnimationTimeline}|object
+--- @param control UnitFrames.RegenStripControl|nil
 --- @param isShown boolean
 function RegenerationModule:DisplayRegen(control, isShown)
     if control == nil then
@@ -55,6 +55,9 @@ function RegenerationModule:DisplayRegen(control, isShown)
 
     control:SetHidden(not isShown)
     if isShown then
+        if not LUIE.CustomFramesShared.CreateRegenTimeline(control) then
+            return
+        end
         -- We restart the animation here only if its not already playing (prevents sharp fades mid-animation)
         if control.animation:IsPlaying() then
             return
@@ -62,7 +65,9 @@ function RegenerationModule:DisplayRegen(control, isShown)
         control.timeline:SetPlaybackType(ANIMATION_PLAYBACK_LOOP, LOOP_INDEFINITELY)
         control.timeline:PlayFromStart()
     else
-        control.timeline:SetPlaybackLoopsRemaining(0)
+        if control.timeline then
+            control.timeline:SetPlaybackLoopsRemaining(0)
+        end
     end
 end
 

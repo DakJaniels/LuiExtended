@@ -409,17 +409,11 @@ function AbilityAlerts.CreateAlertFrame()
     eventManager:AddFilterForEvent(moduleName .. "Combat", EVENT_COMBAT_EVENT, REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER)
     eventManager:RegisterForEvent(moduleName .. "Effect", EVENT_EFFECT_CHANGED, AbilityAlerts.AlertEffectChanged)
 
-    for abilityId, data in pairs(Alerts) do
-        if data.eventdetect == true then
-            eventManager:RegisterForEvent(moduleName .. abilityId, EVENT_COMBAT_EVENT, AbilityAlerts.OnCombatAlert)
-            eventManager:AddFilterForEvent(moduleName .. abilityId, EVENT_COMBAT_EVENT, REGISTER_FILTER_ABILITY_ID, abilityId, REGISTER_FILTER_IS_ERROR, false)
-        end
-    end
+    eventManager:RegisterForEvent(moduleName .. "EventDetect", EVENT_COMBAT_EVENT, AbilityAlerts.OnCombatAlert)
+    eventManager:AddFilterForEvent(moduleName .. "EventDetect", EVENT_COMBAT_EVENT, REGISTER_FILTER_IS_ERROR, false)
 
-    for result, _ in pairs(ccResults) do
-        eventManager:RegisterForEvent(moduleName .. result, EVENT_COMBAT_EVENT, AbilityAlerts.AlertInterrupt)
-        eventManager:AddFilterForEvent(moduleName .. result, EVENT_COMBAT_EVENT, REGISTER_FILTER_COMBAT_RESULT, result, REGISTER_FILTER_IS_ERROR, false)
-    end
+    eventManager:RegisterForEvent(moduleName .. "Interrupt", EVENT_COMBAT_EVENT, AbilityAlerts.AlertInterrupt)
+    eventManager:AddFilterForEvent(moduleName .. "Interrupt", EVENT_COMBAT_EVENT, REGISTER_FILTER_IS_ERROR, false)
 
     eventManager:RegisterForUpdate(moduleName .. "AlertUpdate", 100, AbilityAlerts.AlertUpdate)
 
@@ -590,6 +584,9 @@ function AbilityAlerts.AlertUpdate(currentTime)
 end
 
 function AbilityAlerts.AlertInterrupt(eventCode, result, isError, abilityName, abilityGraphic, abilityActionSlotType, sourceName, sourceType, targetName, targetType, hitValue, powerType, damageType, log, sourceUnitId, targetUnitId, abilityId, overflow)
+    if not ccResults[result] then
+        return
+    end
     if targetType == COMBAT_UNIT_TYPE_PLAYER or targetType == COMBAT_UNIT_TYPE_PLAYER_PET or targetType == COMBAT_UNIT_TYPE_GROUP then
         return
     end
@@ -1354,7 +1351,10 @@ end
 
 function AbilityAlerts.OnCombatAlert(eventCode, resultType, isError, abilityName, abilityGraphic, abilityAction_slotType, sourceName, sourceType, targetName, targetType, hitValue, powerType, damageType, log, sourceUnitId, targetUnitId, abilityId)
     local alertEntry = Alerts[abilityId]
-    if alertEntry and alertEntry.clearOnFade and resultType == ACTION_RESULT_EFFECT_FADED then
+    if not alertEntry or not alertEntry.eventdetect then
+        return
+    end
+    if alertEntry.clearOnFade and resultType == ACTION_RESULT_EFFECT_FADED then
         AbilityAlerts.ClearActiveAlertsForAbility(abilityId)
         return
     end
@@ -1370,13 +1370,13 @@ function AbilityAlerts.OnCombatAlert(eventCode, resultType, isError, abilityName
     if Settings.toggles.alertEnable and (Settings.toggles.mitigationAura or sourceUnitId ~= 0 or IsUnitInDungeon("player")) then
         if not refireDelay[abilityId] then
             -- Filter when only a certain event type should fire this
-            if Alerts[abilityId].result and resultType ~= Alerts[abilityId].result then
+            if alertEntry.result and resultType ~= alertEntry.result then
                 return
             end
-            if Alerts[abilityId].auradetect then
+            if alertEntry.auradetect then
                 return
             end -- Don't create a duplicate warning if aura detection already handles this.
-            if Alerts[abilityId].noSelf and targetName == LUIE.PlayerNameRaw then
+            if alertEntry.noSelf and targetName == LUIE.PlayerNameRaw then
                 return
             end -- Don't create alert for self in cases where this is true.
 

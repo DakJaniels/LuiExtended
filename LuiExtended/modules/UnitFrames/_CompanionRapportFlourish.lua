@@ -36,6 +36,9 @@ local function CreateRapportFlourishTimeline(label)
     alphaAnimation:SetAlphaValues(1, 0)
     alphaAnimation:SetOffsetInParent(FLOURISH_FADE_DELAY_MS)
     alphaAnimation:SetDuration(FLOURISH_FADE_DURATION_MS)
+    if alphaAnimation.SetEasingFunction then
+        alphaAnimation:SetEasingFunction(ZO_EaseOutQuadratic)
+    end
 
     timeline:SetHandler("OnStop", function ()
         label:SetHidden(true)
@@ -50,11 +53,32 @@ end
 --- @field timeline AnimationTimeline|nil
 LUIE_CompanionRapportFlourish = ZO_InitializingObject:Subclass()
 
+--- @return boolean
+function LUIE_CompanionRapportFlourish:CanPlayFlourish()
+    if not self.label then
+        return false
+    end
+    if not UnitFrames.SV.CustomFramesCompanion or not UnitFrames.SV.CompanionRapportFlourish.enabled then
+        return false
+    end
+    if not HasActiveCompanion() or not DoesUnitExist("companion") then
+        return false
+    end
+    local companionFrame = UnitFrames.CustomFrames["companion"]
+    if not companionFrame or companionFrame.control:IsHidden() then
+        return false
+    end
+    return true
+end
+
 --- @param frameData table
 function LUIE_CompanionRapportFlourish:BindControls(frameData)
     if frameData.rapportFlourish then
+        self.label = frameData.control:GetNamedChild("_RapportFlourish")
         return
     end
+
+    self:ReleaseTimeline()
 
     local label = frameData.control:GetNamedChild("_RapportFlourish")
     local appearance = UnitFrames.GetCustomFrameAppearance("companion")
@@ -63,29 +87,65 @@ function LUIE_CompanionRapportFlourish:BindControls(frameData)
     label:SetHidden(true)
 
     self.label = label
-    self.timeline = CreateRapportFlourishTimeline(label)
     frameData.rapportFlourish = true
 end
 
+function LUIE_CompanionRapportFlourish:ReleaseTimeline()
+    local timeline = self.timeline
+    if timeline then
+        if timeline:IsPlaying() then
+            timeline:Stop()
+        end
+        self.timeline = nil
+    end
+    if self.label then
+        self.label:SetHidden(true)
+        self.label:SetAlpha(1)
+    end
+end
+
 function LUIE_CompanionRapportFlourish:StopFlourish()
-    if not self.timeline then
+    local timeline = self.timeline
+    if not timeline then
         return
     end
-    self.timeline:Stop()
-    self.timeline:SetProgress(0)
+    if timeline:IsPlaying() then
+        timeline:Stop()
+    end
+end
+
+--- @return AnimationTimeline|nil
+function LUIE_CompanionRapportFlourish:GetOrCreateTimeline()
+    if self.timeline then
+        return self.timeline
+    end
+    if not self.label then
+        return nil
+    end
+    self.timeline = CreateRapportFlourishTimeline(self.label)
+    return self.timeline
 end
 
 --- @param delta integer
 function LUIE_CompanionRapportFlourish:PlayFlourish(delta)
-    self.timeline:Stop()
-    self.timeline:SetProgress(0)
+    if not self:CanPlayFlourish() then
+        self:ReleaseTimeline()
+        return
+    end
+
+    local timeline = self:GetOrCreateTimeline()
+    if not timeline then
+        return
+    end
+
+    self:StopFlourish()
 
     local color = delta > 0 and RAPPORT_GRADIENT_END or RAPPORT_GRADIENT_START
     self.label:SetText(delta > 0 and string.format("+%d", delta) or string.format("-%d", -delta))
     self.label:SetColor(color:UnpackRGBA())
     self.label:SetAlpha(1)
     self.label:SetHidden(false)
-    self.timeline:PlayFromStart()
+    timeline:PlayFromStart()
 end
 
 --- @param companionId integer
@@ -96,24 +156,17 @@ function LUIE_CompanionRapportFlourish:OnCompanionRapportUpdate(companionId, pre
     if currentRapport == previousRapport then
         return
     end
-
-    if not self.label
-    or not UnitFrames.SV.CustomFramesCompanion
-    or not UnitFrames.SV.CompanionRapportFlourish.enabled
-    or companionId ~= GetActiveCompanionDefId() then
+    if not HasActiveCompanion() or companionId ~= GetActiveCompanionDefId() then
         return
     end
-
-    local companionFrame = UnitFrames.CustomFrames["companion"]
-    if not companionFrame or companionFrame.control:IsHidden() then
-        return
-    end
-
     self:PlayFlourish(currentRapport - previousRapport)
 end
 
 function LUIE_CompanionRapportFlourish:Initialize()
     eventManager:RegisterForEvent(EVENT_HANDLER, EVENT_COMPANION_RAPPORT_UPDATE, function (eventId, ...)
         self:OnCompanionRapportUpdate(...)
+    end)
+    eventManager:RegisterForEvent(EVENT_HANDLER, EVENT_COMPANION_DEACTIVATED, function ()
+        self:ReleaseTimeline()
     end)
 end

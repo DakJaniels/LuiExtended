@@ -26,10 +26,10 @@ local PAUSE_REASON_FAST_TRAVEL = "FastTravel"
 --- the parent map is then left alone until the next zone change.
 local MAP_CLICK_REVERT_WINDOW_MS = 3000
 local MINIMAP_UI_CANVAS_NAMESPACE = "LUIE_MiniMap_UiCanvas"
+-- ZOS WorldMap.lua MAP_REFRESH_UPDATE_DELAY
+local WORLD_MAP_REFRESH_FLUSH_INTERVAL_MS = 1000
 
 --- Owns every minimap object and the single map state machine (Disabled / LoadingTiles / Idle / Paused).
---- The world map stays untouched: the manager updates the hidden ZO_WorldMap OnUpdate handler so ZOS refreshes its
---- own pins and map identity, and the layers mirror the result.
 --- @class LUIE_MiniMap_Manager : ZO_InitializingCallbackObject
 --- @field root TopLevelWindow
 --- @field frame LUIE_MiniMap_Frame
@@ -46,6 +46,9 @@ local MINIMAP_UI_CANVAS_NAMESPACE = "LUIE_MiniMap_UiCanvas"
 --- @field intervalUpdateRegistered boolean
 --- @field frameUpdateRegistered boolean
 --- @field worldMapUpdateHandler fun(control: Control, currentTimeS: number)|nil
+--- @field lastMapIdentitySyncMs number|nil
+--- @field lastWorldMapRefreshFlushMs number|nil
+--- @field worldMapRefreshFlushRequested boolean
 --- @field pauseReasons table<string, boolean>
 --- @field mapIdentityDirty boolean
 --- @field currentMapName string|nil
@@ -53,6 +56,7 @@ local MINIMAP_UI_CANVAS_NAMESPACE = "LUIE_MiniMap_UiCanvas"
 --- @field zoneName string|nil
 --- @field subZoneName string|nil
 --- @field displayedLocationName string|nil
+--- @field locationLabelCacheKey string|nil
 --- @field mapClickSuppressedMapNames table<string, boolean>
 --- @field lastMapClickFromMapName string|nil
 --- @field lastMapClickToMapName string|nil
@@ -75,11 +79,15 @@ function LUIE_MiniMap_Manager:Initialize(rootControl)
     self.zoneName = nil
     self.subZoneName = nil
     self.displayedLocationName = nil
+    self.locationLabelCacheKey = nil
     self.mapClickSuppressedMapNames = {}
     self.lastMapClickFromMapName = nil
     self.lastMapClickToMapName = nil
     self.lastMapClickTimeMs = 0
     self.mapClickPending = false
+    self.lastMapIdentitySyncMs = nil
+    self.lastWorldMapRefreshFlushMs = nil
+    self.worldMapRefreshFlushRequested = false
 
     self.frame = LUIE_MiniMap_Frame:New(self, rootControl)
     self.panAndZoom = LUIE_MiniMap_PanAndZoom:New(self.frame.scroll, self.frame.map)
@@ -332,6 +340,7 @@ function LUIE_MiniMap_Manager:OnWorldMapChanged()
         return
     end
     self.mapIdentityDirty = true
+    self:RequestWorldMapRefreshFlush()
     MiniMap.LogDebug("World map changed: %s", GetMapName())
     if self:IsIdle() then
         self:FireCommand(LUIE_MINIMAP_MAP_TRIGGER_COMMANDS.MAP_CHANGED)
@@ -343,23 +352,53 @@ function LUIE_MiniMap_Manager:SyncMapToPlayerLocation()
     if not self.running or self:IsPaused() or ZO_WorldMap_IsWorldMapShowing() then
         return
     end
+    self.lastMapIdentitySyncMs = GetGameTimeMilliseconds()
     if SetMapToPlayerLocation() == SET_MAP_RESULT_MAP_CHANGED then
         CALLBACK_MANAGER:FireCallbacks("OnWorldMapChanged")
     end
 end
 
---- Runs the hidden ZO_WorldMap OnUpdate (WorldMap.lua:1663 Update, installed at 3490) so ZOS flushes its pin
---- refresh groups, moving pins and periodic SetMapToPlayerLocation while the world map is closed.
---- The handler is installed once in ZO_WorldMapManager:Initialize (WorldMap.lua:3490) and never replaced, so it is
---- resolved once in Start() instead of a GetHandler lookup every interval update.
+--- @param currentTimeMs number
+function LUIE_MiniMap_Manager:SyncMapToPlayerLocationIfDue(currentTimeMs)
+    if self.lastMapIdentitySyncMs and (currentTimeMs - self.lastMapIdentitySyncMs) < WORLD_MAP_REFRESH_FLUSH_INTERVAL_MS then
+        return
+    end
+    self:SyncMapToPlayerLocation()
+end
+
+function LUIE_MiniMap_Manager:RequestWorldMapRefreshFlush()
+    self.worldMapRefreshFlushRequested = true
+end
+
 function LUIE_MiniMap_Manager:UpdateWorldMap()
     if ZO_WorldMap_IsWorldMapShowing() then
         return
     end
-    local onUpdate = self.worldMapUpdateHandler
-    if onUpdate then
-        onUpdate(WORLD_MAP_MANAGER.control, GetFrameTimeSeconds())
+    local currentTimeMs = GetGameTimeMilliseconds()
+    self:SyncMapToPlayerLocationIfDue(currentTimeMs)
+    local pinManager = ZO_WorldMap_GetPinManager()
+    if pinManager and pinManager.UpdateMovingPins then
+        pinManager:UpdateMovingPins()
     end
+end
+
+function LUIE_MiniMap_Manager:FlushWorldMapRefreshGroups()
+    if ZO_WorldMap_IsWorldMapShowing() then
+        return
+    end
+    local onUpdate = self.worldMapUpdateHandler
+    if not onUpdate then
+        return
+    end
+    local currentTimeMs = GetGameTimeMilliseconds()
+    local dueByInterval = not self.lastWorldMapRefreshFlushMs
+        or (currentTimeMs - self.lastWorldMapRefreshFlushMs) >= WORLD_MAP_REFRESH_FLUSH_INTERVAL_MS
+    if not self.worldMapRefreshFlushRequested and not dueByInterval then
+        return
+    end
+    self.worldMapRefreshFlushRequested = false
+    self.lastWorldMapRefreshFlushMs = currentTimeMs
+    onUpdate(WORLD_MAP_MANAGER.control, GetFrameTimeSeconds())
 end
 
 -- Pause / resume -----------------------------------------------------------
@@ -389,6 +428,7 @@ function LUIE_MiniMap_Manager:RemovePauseReason(reason)
         -- ZO_WorldMap_OnHide (WorldMap.lua:2476) only clears g_playerChoseCurrentMap; bring the world map back
         -- to the player before the tiles are re-read so a browsed map is never loaded.
         self:SyncMapToPlayerLocation()
+        self:RequestWorldMapRefreshFlush()
         self:FireCommand(LUIE_MINIMAP_MAP_TRIGGER_COMMANDS.RESUME)
     end
 end
@@ -433,7 +473,7 @@ function LUIE_MiniMap_Manager:GetUpdateRegistrationName()
     return MiniMap.moduleName .. "IntervalUpdate"
 end
 
---- One interval update (movingPinRefreshMs) for the world-map update, pin entries and the location label, plus a per-frame
+--- One interval update (movingPinRefreshMs) for the world-map update and pin entries, plus a per-frame
 --- OnUpdate on the root control for everything that must track the character smoothly (follow scroll, pip headings,
 --- player pin entry). ZOS itself runs ZO_WorldMap's Update every frame and moves pins every PIN_UPDATE_DELAY = 0.04s
 --- (WorldMap.lua:55, 1681-1687); a 100ms interval update alone made the arrow and camera pip visibly step.
@@ -463,6 +503,7 @@ end
 
 function LUIE_MiniMap_Manager:OnIntervalUpdate()
     self:UpdateWorldMap()
+    self:FlushWorldMapRefreshGroups()
     if not self:IsIdle() then
         return
     end
@@ -479,7 +520,6 @@ function LUIE_MiniMap_Manager:OnIntervalUpdate()
         panAndZoom:TryAutoZoomOutAtMapEdge(normalizedX, normalizedY, isShownInCurrentMap)
     end
     self.pinLayer:Update()
-    self:UpdateLocationLabel()
 end
 
 --- @param frameUpdateEnabled boolean
@@ -577,8 +617,32 @@ function LUIE_MiniMap_Manager:GetLocationDisplayName()
     return GetMapName()
 end
 
+--- @return string
+function LUIE_MiniMap_Manager:GetLocationLabelCacheKey()
+    local settings = MiniMap.SV
+    local showSubzone = settings and settings.showSubzoneName == true
+    local locationName = GetPlayerLocationName() or ""
+    local mapName = GetMapName() or ""
+    return table.concat(
+        {
+            tostring(showSubzone),
+            self.zoneName or "",
+            self.subZoneName or "",
+            self.playerLocationMapName or "",
+            locationName,
+            mapName,
+        },
+        "\0"
+    )
+end
+
 function LUIE_MiniMap_Manager:UpdateLocationLabel()
+    local cacheKey = self:GetLocationLabelCacheKey()
+    if cacheKey == self.locationLabelCacheKey then
+        return
+    end
     local displayName = self:GetLocationDisplayName()
+    self.locationLabelCacheKey = cacheKey
     if displayName == self.displayedLocationName then
         return
     end
@@ -607,10 +671,12 @@ function LUIE_MiniMap_Manager:RegisterEvents()
     end)
     root:RegisterForEvent(EVENT_ZONE_UPDATE, function ()
         self:SyncMapToPlayerLocation()
+        self:UpdateLocationLabel()
     end)
     root:AddFilterForEvent(EVENT_ZONE_UPDATE, REGISTER_FILTER_UNIT_TAG, "player")
     root:RegisterForEvent(EVENT_CURRENT_SUBZONE_LIST_CHANGED, function ()
         self:SyncMapToPlayerLocation()
+        self:UpdateLocationLabel()
     end)
     root:RegisterForEvent(EVENT_START_FAST_TRAVEL_INTERACTION, function ()
         self:OnFastTravelStart()
@@ -709,6 +775,9 @@ function LUIE_MiniMap_Manager:Start()
     self.running = true
     self.pauseReasons = {}
     self.mapClickSuppressedMapNames = {}
+    self.lastMapIdentitySyncMs = nil
+    self.lastWorldMapRefreshFlushMs = nil
+    self.worldMapRefreshFlushRequested = true
     self.worldMapUpdateHandler = WORLD_MAP_MANAGER.control:GetHandler("OnUpdate")
     MiniMap.ApplyDebugLogging()
 

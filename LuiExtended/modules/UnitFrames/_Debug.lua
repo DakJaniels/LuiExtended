@@ -277,10 +277,12 @@ local function ShowFrameForDebug(frameKey)
     if string.sub(frameKey, 1, 10) == "SmallGroup" then
         ApplyPositions()
         UnitFrames.CustomFramesApplyLayoutGroup(false)
+        UnitFrames.RefreshCustomFrameShields()
         if frame.tlw then frame.tlw:SetHidden(false) end
     elseif string.sub(frameKey, 1, 9) == "RaidGroup" then
         ApplyPositions()
         UnitFrames.CustomFramesApplyLayoutRaid(false, true)
+        UnitFrames.RefreshCustomFrameShields()
         if frame.tlw then frame.tlw:SetHidden(false) end
     elseif frameKey == "player" then
         ApplyPositions()

@@ -263,7 +263,6 @@ local function placeOutgoingStatusEffectFake(abilityId, effectName, iconName, du
     )
 end
 
---- Ability-id-filtered EVENT_COMBAT_EVENT for Effects.CombatEventStatusEffects.
 --- @param eventCode integer
 --- @param result ActionResult
 --- @param isError boolean

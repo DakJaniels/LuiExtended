@@ -281,4 +281,5 @@ function UnitFrames.RefreshCustomIdentityFrames()
     end
     UnitFrames.CustomFramesApplyLayoutGroup(false)
     UnitFrames.CustomFramesApplyLayoutRaid(false)
+    UnitFrames.RefreshCustomFrameShields()
 end

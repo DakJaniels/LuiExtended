@@ -297,12 +297,12 @@
                        text="&lt;Title&gt;"
                        font="ZoFontGameSmall"
                        color="FFFFFF"
-                       horizontalAlignment="TOP"
-                       verticalAlignment="BOTTOM"
+                       horizontalAlignment="CENTER"
+                       verticalAlignment="TOP"
                        hidden="false">
                   <Anchor point="TOP"
-                          relativeTo="$(parent)_ClassName"
-                          relativePoint="BOTTOM" />
+                          relativeTo="$(parent)"
+                          relativePoint="TOP" />
                 </Label>
                 <Label name="$(parent)_AvaRank"
                        text="ava"
