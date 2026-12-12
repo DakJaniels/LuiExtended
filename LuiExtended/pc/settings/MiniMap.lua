@@ -424,7 +424,7 @@ function MiniMap.CreateSettings()
             width = "half",
             default = 100,
             disabled = disabled,
-            tooltip = category.tooltip and GetString(category.tooltip) or nil,
+            tooltip = category.tooltip and GetString(category.tooltip),
         }
     end
     pinControls[#pinControls + 1] =

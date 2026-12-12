@@ -824,8 +824,8 @@ function UnitFrames.LogReticleTargetShowHide()
     end
     local unitExists = DoesUnitExist("reticleover")
     local reactionType = unitExists and GetUnitReaction("reticleover") or nil
-    local isPlayer = unitExists and IsUnitPlayer("reticleover") or false
-    local isDead = unitExists and IsUnitDead("reticleover") or false
+    local isPlayer = unitExists and IsUnitPlayer("reticleover")
+    local isDead = unitExists and IsUnitDead("reticleover")
     local showAvaPlayerTarget = UnitFrames.ShouldShowAvaPlayerTargetForReticleover(reactionType)
     local quickHideDead = GetReticleoverQuickHideDead(reactionType)
     local targetFrame = UnitFrames.CustomFrames["reticleover"]

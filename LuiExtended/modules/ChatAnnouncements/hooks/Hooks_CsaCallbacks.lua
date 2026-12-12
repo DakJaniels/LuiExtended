@@ -66,11 +66,7 @@ function ChatAnnouncements.Hooks.RegisterCsaCallbacks(ctx)
         if ChatAnnouncements.SV.Companion.SkillLineCSA then
             local messageParams = CENTER_SCREEN_ANNOUNCE:CreateMessageParams(CSA_CATEGORY_SMALL_TEXT, SOUNDS.SKILL_LINE_ADDED)
             local formattedIcon = zo_iconFormat(icon, 32, 32)
-            if CENTER_SCREEN_ANNOUNCE_TYPE_COMPANION_SKILL_LINE_ADDED then
-                messageParams:SetCSAType(CENTER_SCREEN_ANNOUNCE_TYPE_COMPANION_SKILL_LINE_ADDED)
-            else
-                messageParams:SetCSAType(CENTER_SCREEN_ANNOUNCE_TYPE_SKILL_POINTS_PARTIAL_GAINED)
-            end
+            messageParams:SetCSAType(CENTER_SCREEN_ANNOUNCE_TYPE_COMPANION_SKILL_LINE_ADDED)
             messageParams:SetText(zo_strformat(companionSkillLineAddedFormat, formattedIcon, lineName))
             CENTER_SCREEN_ANNOUNCE:AddMessageWithParams(messageParams)
         end
@@ -105,9 +101,7 @@ function ChatAnnouncements.Hooks.RegisterCsaCallbacks(ctx)
         if ChatAnnouncements.SV.Companion.SkillUnlockCSA then
             local messageParams = CENTER_SCREEN_ANNOUNCE:CreateMessageParams(CSA_CATEGORY_LARGE_TEXT, SOUNDS.COMPANION_ACTIVE_SKILL_UNLOCKED)
             messageParams:SetText(primaryText, secondaryText)
-            if CENTER_SCREEN_ANNOUNCE_TYPE_COMPANION_ACTIVE_SKILL_UNLOCKED then
-                messageParams:SetCSAType(CENTER_SCREEN_ANNOUNCE_TYPE_COMPANION_ACTIVE_SKILL_UNLOCKED)
-            end
+            messageParams:SetCSAType(CENTER_SCREEN_ANNOUNCE_TYPE_COMPANION_ACTIVE_SKILL_UNLOCKED)
             messageParams:SetIconData(progressionData:GetIcon())
             CENTER_SCREEN_ANNOUNCE:AddMessageWithParams(messageParams)
         end
@@ -120,130 +114,120 @@ function ChatAnnouncements.Hooks.RegisterCsaCallbacks(ctx)
         return true
     end)
 
-    if PROMOTIONAL_EVENT_MANAGER then
-        PreHookCsaCallback(ctx, "RewardsClaimed", PROMOTIONAL_EVENT_MANAGER, function (_campaignData, rewards, hasCapstoneReward)
-            if not Internal.AnyDisplayGeneralAnnouncementEnabled() then
-                return
-            end
-            if hasCapstoneReward then
-                return true
-            end
-            if PROMOTIONAL_EVENT_MANAGER:IsShowingCapstoneDialog() or (PROMOTIONAL_EVENTS_CLAIM_CHOICE_DIALOG_GAMEPAD and PROMOTIONAL_EVENTS_CLAIM_CHOICE_DIALOG_GAMEPAD:ShouldShowCapstoneDialogOnClose()) then
-                return true
-            end
-
-            -- Chat for claimed rewards is printed from PROMOTIONAL_EVENT_MANAGER RewardsClaimed
-            -- (OnPromotionalEventsRewardsClaimed). This prehook only replaces CSA / Alert so
-            -- Display Announcements General chat cannot duplicate the typed Golden Pursuit lines.
-            local general = ChatAnnouncements.SV.DisplayAnnouncements.General
-            if #rewards > MAX_INDIVIDUAL_CSAS then
-                local primaryText = zo_strformat(promotionalEventRewardsClaimedAnnouncementFormat, #rewards)
-                if general.CSA then
-                    local messageParams = CENTER_SCREEN_ANNOUNCE:CreateMessageParams(CSA_CATEGORY_LARGE_TEXT)
-                    messageParams:SetText(primaryText)
-                    if CENTER_SCREEN_ANNOUNCE_TYPE_PROMOTIONAL_EVENT_REWARD_CLAIMED then
-                        messageParams:SetCSAType(CENTER_SCREEN_ANNOUNCE_TYPE_PROMOTIONAL_EVENT_REWARD_CLAIMED)
-                    end
-                    CENTER_SCREEN_ANNOUNCE:AddMessageWithParams(messageParams)
-                end
-                if general.Alert then
-                    ZO_Alert(UI_ALERT_CATEGORY_ALERT, nil, primaryText)
-                end
-                return true
-            end
-
-            for _, reward in ipairs(rewards) do
-                local claimedReward = reward.rewardableEventData:GetRewardData()
-                local _, wasFallbackClaimed = reward.rewardableEventData:IsRewardClaimed()
-                if wasFallbackClaimed then
-                    claimedReward = claimedReward:GetFallbackRewardData()
-                end
-                local headerText = promotionalEventRewardClaimedAnnouncementText
-                local secondaryText = claimedReward:GetQuantity() > 1 and claimedReward:GetFormattedNameWithStack() or claimedReward:GetFormattedName()
-                local formattedMessage = zo_strformat("<<1>>: <<2>>", headerText, secondaryText)
-
-                if general.CSA then
-                    local messageParams = CENTER_SCREEN_ANNOUNCE:CreateMessageParams(CSA_CATEGORY_LARGE_TEXT)
-                    messageParams:SetText(headerText, secondaryText)
-                    messageParams:SetIconData(claimedReward:GetPlatformLootIcon())
-                    if CENTER_SCREEN_ANNOUNCE_TYPE_PROMOTIONAL_EVENT_REWARD_CLAIMED then
-                        messageParams:SetCSAType(CENTER_SCREEN_ANNOUNCE_TYPE_PROMOTIONAL_EVENT_REWARD_CLAIMED)
-                    end
-                    CENTER_SCREEN_ANNOUNCE:AddMessageWithParams(messageParams)
-                end
-                if general.Alert then
-                    ZO_Alert(UI_ALERT_CATEGORY_ALERT, nil, formattedMessage)
-                end
-            end
+    PreHookCsaCallback(ctx, "RewardsClaimed", PROMOTIONAL_EVENT_MANAGER, function (_campaignData, rewards, hasCapstoneReward)
+        if not Internal.AnyDisplayGeneralAnnouncementEnabled() then
+            return
+        end
+        if hasCapstoneReward then
             return true
-        end)
-    end
+        end
+        if PROMOTIONAL_EVENT_MANAGER:IsShowingCapstoneDialog() or (PROMOTIONAL_EVENTS_CLAIM_CHOICE_DIALOG_GAMEPAD and PROMOTIONAL_EVENTS_CLAIM_CHOICE_DIALOG_GAMEPAD:ShouldShowCapstoneDialogOnClose()) then
+            return true
+        end
 
-    if SPECTACLE_EVENTS_MANAGER then
-        local function SpectaclePhaseHook(getAnnouncementInfo, spectacleEventId, spectacleEventPhaseId, isInitialUpdate)
-            if not Internal.AnyDisplayGeneralAnnouncementEnabled() then
-                return
-            end
-            if isInitialUpdate then
-                return true
-            end
-            local broadcastMessage, soundId = getAnnouncementInfo(spectacleEventId, spectacleEventPhaseId)
-            if broadcastMessage == "" then
-                return true
-            end
-            local displayText = string.format("|cffff00%s|r", broadcastMessage)
-            local general = ChatAnnouncements.SV.DisplayAnnouncements.General
-            if general.CA then
-                ChatAnnouncements.QueuedMessages[ChatAnnouncements.QueuedMessagesCounter] = { message = broadcastMessage, type = "DISPLAY" }
-                ChatAnnouncements.QueuedMessagesCounter = ChatAnnouncements.QueuedMessagesCounter + 1
-                eventManager:RegisterForUpdate(moduleName .. "Printer", 50, ChatAnnouncements.PrintQueuedMessages, true)
-            end
+        -- Chat for claimed rewards is printed from PROMOTIONAL_EVENT_MANAGER RewardsClaimed
+        -- (OnPromotionalEventsRewardsClaimed). This prehook only replaces CSA / Alert so
+        -- Display Announcements General chat cannot duplicate the typed Golden Pursuit lines.
+        local general = ChatAnnouncements.SV.DisplayAnnouncements.General
+        if #rewards > MAX_INDIVIDUAL_CSAS then
+            local primaryText = zo_strformat(promotionalEventRewardsClaimedAnnouncementFormat, #rewards)
             if general.CSA then
-                local messageParams = CENTER_SCREEN_ANNOUNCE:CreateMessageParams(CSA_CATEGORY_SMALL_TEXT)
-                messageParams:SetText(displayText)
-                messageParams:SetCSAType(CENTER_SCREEN_ANNOUNCE_TYPE_SYSTEM_BROADCAST)
-                messageParams:SetSound(soundId)
+                local messageParams = CENTER_SCREEN_ANNOUNCE:CreateMessageParams(CSA_CATEGORY_LARGE_TEXT)
+                messageParams:SetText(primaryText)
+                messageParams:SetCSAType(CENTER_SCREEN_ANNOUNCE_TYPE_PROMOTIONAL_EVENT_REWARD_CLAIMED)
                 CENTER_SCREEN_ANNOUNCE:AddMessageWithParams(messageParams)
-            elseif soundId then
-                PlaySound(soundId)
             end
             if general.Alert then
-                ZO_Alert(UI_ALERT_CATEGORY_ALERT, nil, broadcastMessage)
+                ZO_Alert(UI_ALERT_CATEGORY_ALERT, nil, primaryText)
             end
             return true
         end
 
-        PreHookCsaCallback(ctx, "ActiveSpectacleEventPhaseComplete", SPECTACLE_EVENTS_MANAGER, function (spectacleEventId, spectacleEventPhaseId, isInitialUpdate)
-            return SpectaclePhaseHook(GetSpectacleEventPhaseCompleteAnnouncementInfo, spectacleEventId, spectacleEventPhaseId, isInitialUpdate)
-        end)
-        PreHookCsaCallback(ctx, "ActiveSpectacleEventPhaseStarted", SPECTACLE_EVENTS_MANAGER, function (spectacleEventId, spectacleEventPhaseId, isInitialUpdate)
-            return SpectaclePhaseHook(GetSpectacleEventPhaseStartedAnnouncementInfo, spectacleEventId, spectacleEventPhaseId, isInitialUpdate)
-        end)
+        for _, reward in ipairs(rewards) do
+            local claimedReward = reward.rewardableEventData:GetRewardData()
+            local _, wasFallbackClaimed = reward.rewardableEventData:IsRewardClaimed()
+            if wasFallbackClaimed then
+                claimedReward = claimedReward:GetFallbackRewardData()
+            end
+            local headerText = promotionalEventRewardClaimedAnnouncementText
+            local secondaryText = claimedReward:GetQuantity() > 1 and claimedReward:GetFormattedNameWithStack() or claimedReward:GetFormattedName()
+            local formattedMessage = zo_strformat("<<1>>: <<2>>", headerText, secondaryText)
+
+            if general.CSA then
+                local messageParams = CENTER_SCREEN_ANNOUNCE:CreateMessageParams(CSA_CATEGORY_LARGE_TEXT)
+                messageParams:SetText(headerText, secondaryText)
+                messageParams:SetIconData(claimedReward:GetPlatformLootIcon())
+                messageParams:SetCSAType(CENTER_SCREEN_ANNOUNCE_TYPE_PROMOTIONAL_EVENT_REWARD_CLAIMED)
+                CENTER_SCREEN_ANNOUNCE:AddMessageWithParams(messageParams)
+            end
+            if general.Alert then
+                ZO_Alert(UI_ALERT_CATEGORY_ALERT, nil, formattedMessage)
+            end
+        end
+        return true
+    end)
+
+    local function SpectaclePhaseHook(getAnnouncementInfo, spectacleEventId, spectacleEventPhaseId, isInitialUpdate)
+        if not Internal.AnyDisplayGeneralAnnouncementEnabled() then
+            return
+        end
+        if isInitialUpdate then
+            return true
+        end
+        local broadcastMessage, soundId = getAnnouncementInfo(spectacleEventId, spectacleEventPhaseId)
+        if broadcastMessage == "" then
+            return true
+        end
+        local displayText = string.format("|cffff00%s|r", broadcastMessage)
+        local general = ChatAnnouncements.SV.DisplayAnnouncements.General
+        if general.CA then
+            ChatAnnouncements.QueuedMessages[ChatAnnouncements.QueuedMessagesCounter] = { message = broadcastMessage, type = "DISPLAY" }
+            ChatAnnouncements.QueuedMessagesCounter = ChatAnnouncements.QueuedMessagesCounter + 1
+            eventManager:RegisterForUpdate(moduleName .. "Printer", 50, ChatAnnouncements.PrintQueuedMessages, true)
+        end
+        if general.CSA then
+            local messageParams = CENTER_SCREEN_ANNOUNCE:CreateMessageParams(CSA_CATEGORY_SMALL_TEXT)
+            messageParams:SetText(displayText)
+            messageParams:SetCSAType(CENTER_SCREEN_ANNOUNCE_TYPE_SYSTEM_BROADCAST)
+            messageParams:SetSound(soundId)
+            CENTER_SCREEN_ANNOUNCE:AddMessageWithParams(messageParams)
+        elseif soundId then
+            PlaySound(soundId)
+        end
+        if general.Alert then
+            ZO_Alert(UI_ALERT_CATEGORY_ALERT, nil, broadcastMessage)
+        end
+        return true
     end
 
-    if TITLE_MANAGER then
-        PreHookCsaCallback(ctx, "UpdateTitlesData", TITLE_MANAGER, function (newUnlockedTitles)
-            if not AnyAchievementAnnouncementEnabled() or not newUnlockedTitles then
-                return
+    PreHookCsaCallback(ctx, "ActiveSpectacleEventPhaseComplete", SPECTACLE_EVENTS_MANAGER, function (spectacleEventId, spectacleEventPhaseId, isInitialUpdate)
+        return SpectaclePhaseHook(GetSpectacleEventPhaseCompleteAnnouncementInfo, spectacleEventId, spectacleEventPhaseId, isInitialUpdate)
+    end)
+    PreHookCsaCallback(ctx, "ActiveSpectacleEventPhaseStarted", SPECTACLE_EVENTS_MANAGER, function (spectacleEventId, spectacleEventPhaseId, isInitialUpdate)
+        return SpectaclePhaseHook(GetSpectacleEventPhaseStartedAnnouncementInfo, spectacleEventId, spectacleEventPhaseId, isInitialUpdate)
+    end)
+
+    PreHookCsaCallback(ctx, "UpdateTitlesData", TITLE_MANAGER, function (newUnlockedTitles)
+        if not AnyAchievementAnnouncementEnabled() or not newUnlockedTitles then
+            return
+        end
+        for _, newUnlockedTitle in ipairs(newUnlockedTitles) do
+            local formattedMessage = zo_strformat(titleUnlockedAnnounceTitleFormat, 1) .. ": " .. newUnlockedTitle.name
+            if ChatAnnouncements.SV.Achievement.AchievementCompleteCA then
+                ChatAnnouncements.QueuedMessages[ChatAnnouncements.QueuedMessagesCounter] = { message = formattedMessage, type = "ACHIEVEMENT" }
+                ChatAnnouncements.QueuedMessagesCounter = ChatAnnouncements.QueuedMessagesCounter + 1
+                eventManager:RegisterForUpdate(moduleName .. "Printer", 50, ChatAnnouncements.PrintQueuedMessages, true)
             end
-            for _, newUnlockedTitle in ipairs(newUnlockedTitles) do
-                local formattedMessage = zo_strformat(titleUnlockedAnnounceTitleFormat, 1) .. ": " .. newUnlockedTitle.name
-                if ChatAnnouncements.SV.Achievement.AchievementCompleteCA then
-                    ChatAnnouncements.QueuedMessages[ChatAnnouncements.QueuedMessagesCounter] = { message = formattedMessage, type = "ACHIEVEMENT" }
-                    ChatAnnouncements.QueuedMessagesCounter = ChatAnnouncements.QueuedMessagesCounter + 1
-                    eventManager:RegisterForUpdate(moduleName .. "Printer", 50, ChatAnnouncements.PrintQueuedMessages, true)
-                end
-                if ChatAnnouncements.SV.Achievement.AchievementCompleteCSA then
-                    local messageParams = CENTER_SCREEN_ANNOUNCE:CreateMessageParams(CSA_CATEGORY_LARGE_TEXT)
-                    messageParams:SetCSAType(CENTER_SCREEN_ANNOUNCE_TYPE_ACHIEVEMENT_AWARDED)
-                    messageParams:SetText(zo_strformat(titleUnlockedAnnounceTitleFormat, 1), newUnlockedTitle.name)
-                    CENTER_SCREEN_ANNOUNCE:AddMessageWithParams(messageParams)
-                end
-                if ChatAnnouncements.SV.Achievement.AchievementCompleteAlert then
-                    ZO_Alert(UI_ALERT_CATEGORY_ALERT, nil, formattedMessage)
-                end
+            if ChatAnnouncements.SV.Achievement.AchievementCompleteCSA then
+                local messageParams = CENTER_SCREEN_ANNOUNCE:CreateMessageParams(CSA_CATEGORY_LARGE_TEXT)
+                messageParams:SetCSAType(CENTER_SCREEN_ANNOUNCE_TYPE_ACHIEVEMENT_AWARDED)
+                messageParams:SetText(zo_strformat(titleUnlockedAnnounceTitleFormat, 1), newUnlockedTitle.name)
+                CENTER_SCREEN_ANNOUNCE:AddMessageWithParams(messageParams)
             end
-            return true
-        end)
-    end
+            if ChatAnnouncements.SV.Achievement.AchievementCompleteAlert then
+                ZO_Alert(UI_ALERT_CATEGORY_ALERT, nil, formattedMessage)
+            end
+        end
+        return true
+    end)
 end

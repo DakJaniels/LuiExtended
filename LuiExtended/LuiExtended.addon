@@ -7,14 +7,17 @@
 ## Description: Provides UnitFrames, InfoPanel, Combat Text & Info, Buff & Debuff Tracking, Chat Announcements, Slash Commands, and MiniMap.
 ## DependsOn: LuiMedia>=7134 LuiData>=7231
 ## PCDependsOn: LibAddonMenu-2.0>=43
-## ConsoleDependsOn: LibHarvensAddonSettings>=20109 LibConsoleDialogs
-## OptionalDependsOn: LibChatMessage>=118 pChat>=10006050 rChat GamepadMiniChatTabs CombatMetrics>=10705 CrutchAlerts>=20502
-## OptionalDependsOn: LibGroupResources>=91 LibGroupCombatStats>=20251011 LibGroupPotionCooldowns>=20250727
-## OptionalDependsOn: LibDebugLogger>=268 DebugLogViewer>=697 DolgubonsLazyWritCreator>=4038 LibLazyCrafting>=4028
-## OptionalDependsOn: LootLog>=408040 Taneth LibCombat LibCombat2 LibSlashCommander HarvestMap LibMapPins-1.0 Pre101046UI
-## OptionalDependsOn: LibCustomNames>=20261019 LibCustomIcons>=20261019
+## ConsoleDependsOn: LibHarvensAddonSettings>=20202 LibConsoleDialogs>=10004
+## OptionalDependsOn: LibChatMessage pChat rChat GamepadMiniChatTabs CombatMetrics CrutchAlerts
+## OptionalDependsOn: LibGroupResources LibGroupCombatStats LibGroupPotionCooldowns
+## OptionalDependsOn: LibDebugLogger DebugLogViewer DolgubonsLazyWritCreator LibLazyCrafting
+## OptionalDependsOn: LootLog Taneth LibCombat LibCombat2 LibSlashCommander HarvestMap LibMapPins-1.0 Pre101046UI
+## OptionalDependsOn: LibCustomNames LibCustomIcons
 ## SavedVariables: LUIESV ACACUpdateCheckDisabled ACACUC_LuiExtended LUIE_UnitFrames_SV LUIE_CombatText_SV LUIE_ChatAnnouncements_SV LUIE_SpellCastBuffs_SV
 ## SavedVariables: LUIE_ActionBar_SV LUIE_InfoPanel_SV LUIE_SlashCommands_SV LUIE_CombatInfo_SV LUIE_MiniMap_SV
+
+# Addon Namespace
+src/Namespace.lua
 
 ## Clank Clank
 pc/AntiClankerAddonConsortiumUpdateChecker.lua

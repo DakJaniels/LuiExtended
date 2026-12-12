@@ -6,6 +6,9 @@
 --- Combat Text user-editable format strings in SavedVariables.
 --- SV keeps English default.lua text when not customized; runtime and LAM resolve via GetString.
 
+--- @class (partial) LuiExtended
+local LUIE = LUIE
+
 --- @class (partial) LuiExtended.CombatText
 local CombatText = LUIE.CombatText
 
@@ -38,7 +41,7 @@ local function isDefaultStoredFormat(stored, stringId)
     if stored == nil or stored == "" then
         return true
     end
-    local canonicalEnglish = LUIE_GetRegisteredDefaultString(stringId)
+    local canonicalEnglish = LUIE.GetRegisteredDefaultString(stringId)
     if canonicalEnglish and stored == canonicalEnglish then
         return true
     end
@@ -70,7 +73,7 @@ function CombatText.RefreshMessageFormatDefaultsTable()
         return
     end
     for key, stringId in pairs(formatIds) do
-        local canonicalEnglish = LUIE_GetRegisteredDefaultString(stringId)
+        local canonicalEnglish = LUIE.GetRegisteredDefaultString(stringId)
         if canonicalEnglish then
             defaults.formats[key] = canonicalEnglish
         end
@@ -89,7 +92,7 @@ function CombatText.NormalizeStoredMessageFormats()
     end
     for key, stringId in pairs(formatIds) do
         local stored = sv.formats[key]
-        local canonicalEnglish = LUIE_GetRegisteredDefaultString(stringId)
+        local canonicalEnglish = LUIE.GetRegisteredDefaultString(stringId)
         if canonicalEnglish and isDefaultStoredFormat(stored, stringId) and stored ~= canonicalEnglish then
             sv.formats[key] = canonicalEnglish
         end
@@ -119,7 +122,7 @@ function CombatText.SetFormat(formatKey, value)
     end
     local stringId = CombatText.FormatStringIds and CombatText.FormatStringIds[formatKey]
     if stringId and isDefaultStoredFormat(value, stringId) then
-        sv.formats[formatKey] = LUIE_GetRegisteredDefaultString(stringId) or value
+        sv.formats[formatKey] = LUIE.GetRegisteredDefaultString(stringId) or value
     else
         sv.formats[formatKey] = value
     end

@@ -68,7 +68,7 @@ function SpellCastBuffs.DisguiseItem(bagId, slotIndex)
     end
 
     -- Set current disguise
-    SpellCastBuffs.currentDisguise = GetItemId(bagId, EQUIP_SLOT_COSTUME) or 0
+    SpellCastBuffs.currentDisguise = GetItemId(bagId, EQUIP_SLOT_COSTUME)
 
     -- Set the icon for the disguise to display
     SpellCastBuffs.SetDisguiseItem()

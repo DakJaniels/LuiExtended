@@ -675,4 +675,4 @@ local strings =
     LUIE_STRING_LAM_UF_NEUTRAL_USE_DEFAULT_COLOR_TP = "Use default caption color for neutral units instead of the neutral font color.",
 }
 
-LUIE_RegisterStrings(strings, false)
+LUIE.RegisterStrings(strings, false)

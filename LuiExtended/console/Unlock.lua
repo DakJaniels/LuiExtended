@@ -134,9 +134,7 @@ function Unlock.ApplyAlertFrameAlignment()
     local alignment = GetResolvedAlertFrameAlignment()
 
     -- ZO_AlertTextNotification is the keyboard top-level from AlertText_Keyboard.xml.
-    if ZO_AlertTextNotificationGamepad then
-        Unlock.ApplyAlertTextFadingBufferAnchor(ZO_AlertTextNotificationGamepad, alignment)
-    end
+    Unlock.ApplyAlertTextFadingBufferAnchor(ZO_AlertTextNotificationGamepad, alignment)
 
     RefreshActiveAlertLineAlignment(ALERT_MESSAGES_GAMEPAD)
 end

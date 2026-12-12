@@ -168,9 +168,7 @@ local function GetNetPendingSkillPointDelta()
             pendingSkillPointDelta = pendingSkillPointDelta + skillPointAllocator:GetPendingPointAllocationDelta()
         end
     end
-    if SKILL_LINE_ASSIGNMENT_MANAGER then
-        pendingSkillPointDelta = pendingSkillPointDelta + SKILL_LINE_ASSIGNMENT_MANAGER:GetPendingPointAllocationDelta()
-    end
+    pendingSkillPointDelta = pendingSkillPointDelta + SKILL_LINE_ASSIGNMENT_MANAGER:GetPendingPointAllocationDelta()
     return pendingSkillPointDelta
 end
 

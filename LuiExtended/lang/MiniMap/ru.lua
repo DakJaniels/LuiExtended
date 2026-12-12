@@ -84,4 +84,4 @@ local strings =
     LUIE_STRING_LAM_MINIMAP_CAMERA_WEDGE_COLOR_TP = "Цвет клина направления камеры. Только при следовании за игроком.",
 }
 
-LUIE_RegisterStrings(strings, true)
+LUIE.RegisterStrings(strings, true)

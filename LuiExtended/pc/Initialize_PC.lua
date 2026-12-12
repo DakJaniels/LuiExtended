@@ -180,7 +180,7 @@ local function OnAddOnLoaded(eventId, addonName)
     -- Dev locale audit: enable lang/_LocalizationCoverage_Dev.lua in LuiExtended.addon, then:
     -- if LUIE_ScheduleLocalizationCoverageReport then LUIE_ScheduleLocalizationCoverageReport() end
     --
-    eventManager:UnregisterForEvent(addonName, eventId)
+    eventManager:UnregisterForEvent(LUIE.name, eventId)
 end
 
 eventManager:RegisterForEvent(LUIE.name, EVENT_ADD_ON_LOADED, OnAddOnLoaded)

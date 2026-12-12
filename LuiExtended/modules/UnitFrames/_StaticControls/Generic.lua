@@ -2,6 +2,9 @@
 --  LuiExtended - Boss, pet, companion, default extenders, uncategorized frames
 -- -----------------------------------------------------------------------------
 
+--- @class (partial) LuiExtended
+local LUIE = LUIE
+
 --- @class (partial) UnitFrames
 local UnitFrames = LUIE.UnitFrames
 

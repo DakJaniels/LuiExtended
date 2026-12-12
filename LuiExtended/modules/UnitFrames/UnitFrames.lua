@@ -261,6 +261,7 @@ function UnitFrames.Initialize(enabled)
     -- Initialize visualizer coordinators for all tracked units
     -- Each coordinator registers its own attribute visual events with unit tag filtering
     UnitFrames.InitializeDefaultVisualizers()
+    UnitFrames.PlayerDamageShieldLayers.RegisterEvents()
 
     -- Set event handlers
     eventManager:RegisterForEvent(moduleName, EVENT_PLAYER_ACTIVATED, UnitFrames.OnPlayerActivated)
@@ -269,6 +270,7 @@ function UnitFrames.Initialize(enabled)
 
     -- Note: EVENT_UNIT_ATTRIBUTE_VISUAL_* events now handled per-unit by coordinator instances
     eventManager:RegisterForEvent(moduleName, EVENT_TARGET_CHANGED, UnitFrames.OnTargetChange)
+    eventManager:AddFilterForEvent(moduleName, EVENT_TARGET_CHANGED, REGISTER_FILTER_UNIT_TAG, "player")
     eventManager:RegisterForEvent(moduleName, EVENT_RETICLE_TARGET_CHANGED, UnitFrames.OnReticleTargetChanged)
     eventManager:RegisterForEvent(moduleName, EVENT_RETICLE_TARGET_PLAYER_CHANGED, UnitFrames.OnReticleTargetPlayerChanged)
     eventManager:RegisterForEvent(moduleName, EVENT_DISPOSITION_UPDATE, UnitFrames.OnDispositionUpdate)
@@ -288,7 +290,7 @@ function UnitFrames.Initialize(enabled)
     -- Next events make sense only for CustomFrames
     if UnitFrames.CustomFrames["player"] or UnitFrames.CustomFrames["reticleover"] or UnitFrames.CustomFrames["companion"] or UnitFrames.CustomFrames["SmallGroup1"] or UnitFrames.CustomFrames["RaidGroup1"] or UnitFrames.CustomFrames["boss1"] or UnitFrames.CustomFrames["PetGroup1"] then
         eventManager:RegisterForEvent(moduleName, EVENT_COMBAT_EVENT, UnitFrames.OnCombatEvent)
-        eventManager:AddFilterForEvent(moduleName, EVENT_COMBAT_EVENT, REGISTER_FILTER_IS_ERROR, true)
+        eventManager:AddFilterForEvent(moduleName, EVENT_COMBAT_EVENT, REGISTER_FILTER_IS_ERROR, true, REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER, REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER)
 
         for _, unitTagPrefix in ipairs(UNIT_LIFETIME_EVENT_TAG_PREFIXES) do
             local namespace = moduleName .. "_UnitDestroyed_" .. unitTagPrefix
@@ -718,9 +720,7 @@ end
 --- @param eventId integer
 --- @param unitTag string
 function UnitFrames.OnTargetChange(eventId, unitTag)
-    if unitTag ~= "player" then
-        return
-    end
+    -- Registered with REGISTER_FILTER_UNIT_TAG = "player"
     UnitFrames.OnReticleTargetChanged(eventId)
 end
 
@@ -958,9 +958,8 @@ end
 -- Runs on the EVENT_DISPOSITION_UPDATE listener.
 -- Used to reread parameters of the target
 function UnitFrames.OnDispositionUpdate(eventCode, unitTag)
-    if unitTag == "reticleover" then
-        UnitFrames.OnReticleTargetChanged(eventCode)
-    end
+    -- Registered with REGISTER_FILTER_UNIT_TAG = "reticleover"
+    UnitFrames.OnReticleTargetChanged(eventCode)
 end
 
 -- Used to query initial values and display them in corresponding control
@@ -1431,7 +1430,8 @@ end
 --- @param abilityId integer
 --- @param overflow integer
 function UnitFrames.OnCombatEvent(eventId, result, isError, abilityName, abilityGraphic, abilityActionSlotType, sourceName, sourceType, targetName, targetType, hitValue, powerType, damageType, log, sourceUnitId, targetUnitId, abilityId, overflow)
-    if isError and sourceType == COMBAT_UNIT_TYPE_PLAYER and targetType == COMBAT_UNIT_TYPE_PLAYER and UnitFrames.CustomFrames["player"] ~= nil and UnitFrames.CustomFrames["player"][powerType] ~= nil and UnitFrames.CustomFrames["player"][powerType].backdrop ~= nil and (powerType == COMBAT_MECHANIC_FLAGS_HEALTH or powerType == COMBAT_MECHANIC_FLAGS_STAMINA or powerType == COMBAT_MECHANIC_FLAGS_MAGICKA) then
+    -- Event is registered with source/target COMBAT_UNIT_TYPE_PLAYER filters; _UnitAttributeVisuals passes the same values directly.
+    if isError and UnitFrames.CustomFrames["player"] ~= nil and UnitFrames.CustomFrames["player"][powerType] ~= nil and UnitFrames.CustomFrames["player"][powerType].backdrop ~= nil and (powerType == COMBAT_MECHANIC_FLAGS_HEALTH or powerType == COMBAT_MECHANIC_FLAGS_STAMINA or powerType == COMBAT_MECHANIC_FLAGS_MAGICKA) then
         if UnitFrames.powerError[powerType] or IsUnitDead("player") then
             return
         end
@@ -3746,7 +3746,7 @@ function UnitFrames.CustomFramesApplyLayoutRaid(unhide, layoutAllRaidSlots)
             end
 
             -- Apply icon settings (uses RaidIconOptions, not unitTag-specific for iconOpt=2/3)
-            local role = unitTag and GetGroupMemberSelectedRole(unitTag) or nil
+            local role = unitTag and GetGroupMemberSelectedRole(unitTag)
             applyIconSettings(unitFrame, unitTag, role)
 
             -- Override for group leader (only when slot has a real, leadered member)

@@ -977,12 +977,10 @@ function ChatAnnouncements.RegisterLootHistoryHooks()
     if ChatAnnouncements._lootHistoryHooksInstalled then
         return
     end
-    if ZO_LootHistory_Shared and ZO_LootHistory_Shared.AddAdventureZoneFactionReputation then
-        ZO_PostHook(ZO_LootHistory_Shared, "AddAdventureZoneFactionReputation", function (_, reputationAdded)
-            ChatAnnouncements.QueueAdventureZoneFactionReputationGain(reputationAdded)
-        end)
-        ChatAnnouncements._lootHistoryHooksInstalled = true
-    end
+    ZO_PostHook(ZO_LootHistory_Shared, "AddAdventureZoneFactionReputation", function (_, reputationAdded)
+        ChatAnnouncements.QueueAdventureZoneFactionReputationGain(reputationAdded)
+    end)
+    ChatAnnouncements._lootHistoryHooksInstalled = true
 end
 
 function ChatAnnouncements.RegisterDisguiseEvents()
@@ -990,7 +988,7 @@ function ChatAnnouncements.RegisterDisguiseEvents()
     if ChatAnnouncements.SV.Notify.DisguiseCA or ChatAnnouncements.SV.Notify.DisguiseCSA or ChatAnnouncements.SV.Notify.DisguiseAlert or ChatAnnouncements.SV.Notify.DisguiseWarnCA or ChatAnnouncements.SV.Notify.DisguiseWarnCSA or ChatAnnouncements.SV.Notify.DisguiseWarnAlert then
         eventManager:RegisterForEvent(moduleName .. "Player", EVENT_DISGUISE_STATE_CHANGED, ChatAnnouncements.DisguiseState)
         eventManager:AddFilterForEvent(moduleName .. "Player", EVENT_DISGUISE_STATE_CHANGED, REGISTER_FILTER_UNIT_TAG, "player")
-        S.g_currentDisguise = GetItemId(BAG_WORN, EQUIP_SLOT_COSTUME) or 0 -- Get the currently equipped disguise itemId if any
+        S.g_currentDisguise = GetItemId(BAG_WORN, EQUIP_SLOT_COSTUME) -- Get the currently equipped disguise itemId if any
         if S.g_activatedFirstLoad then
             S.g_disguiseState = 0
             S.g_activatedFirstLoad = false
@@ -4335,11 +4333,9 @@ function ChatAnnouncements.GetActiveGuildBankId()
     if guildId and guildId ~= 0 then
         return guildId
     end
-    if ZO_GUILD_SELECTOR_MANAGER and ZO_GUILD_SELECTOR_MANAGER.GetSelectedGuildBankId then
-        guildId = ZO_GUILD_SELECTOR_MANAGER:GetSelectedGuildBankId()
-        if guildId and guildId ~= 0 then
-            return guildId
-        end
+    guildId = ZO_GUILD_SELECTOR_MANAGER:GetSelectedGuildBankId()
+    if guildId and guildId ~= 0 then
+        return guildId
     end
     return S.g_selectedGuildBankId
 end
@@ -5161,7 +5157,7 @@ function ChatAnnouncements.DisguiseState(eventId, unitTag, disguiseState)
     end
 
     if S.g_disguiseState == 0 and (disguiseState == DISGUISE_STATE_DISGUISED or disguiseState == DISGUISE_STATE_DANGER or disguiseState == DISGUISE_STATE_SUSPICIOUS or disguiseState == DISGUISE_STATE_DISCOVERED) then
-        S.g_currentDisguise = GetItemId(BAG_WORN, EQUIP_SLOT_COSTUME) or 0
+        S.g_currentDisguise = GetItemId(BAG_WORN, EQUIP_SLOT_COSTUME)
         local message = zo_strformat("<<1>> <<2>>", justiceDisguiseStateDisguisedText, Effects.GetDisguiseDisplayData(S.g_currentDisguise).description)
         if ChatAnnouncements.SV.Notify.DisguiseCA then
             ChatAnnouncements.QueuedMessages[ChatAnnouncements.QueuedMessagesCounter] = { message = message, type = "MESSAGE" }
@@ -5217,7 +5213,7 @@ function ChatAnnouncements.OnPlayerActivated(eventId)
                 return
             elseif S.g_disguiseState ~= 0 then
                 S.g_disguiseState = 1
-                S.g_currentDisguise = GetItemId(BAG_WORN, EQUIP_SLOT_COSTUME) or 0
+                S.g_currentDisguise = GetItemId(BAG_WORN, EQUIP_SLOT_COSTUME)
                 local message = zo_strformat("<<1>> <<2>>", justiceDisguiseStateDisguisedText, Effects.GetDisguiseDisplayData(S.g_currentDisguise).description)
                 if ChatAnnouncements.SV.Notify.DisguiseCA then
                     ChatAnnouncements.QueuedMessages[ChatAnnouncements.QueuedMessagesCounter] = { message = message, type = "MESSAGE" }
@@ -5256,7 +5252,7 @@ function ChatAnnouncements.OnPlayerActivated(eventId)
                 return
             elseif S.g_disguiseState ~= 0 then
                 S.g_disguiseState = 1
-                S.g_currentDisguise = GetItemId(BAG_WORN, EQUIP_SLOT_COSTUME) or 0
+                S.g_currentDisguise = GetItemId(BAG_WORN, EQUIP_SLOT_COSTUME)
                 return
             end
         end
@@ -5420,8 +5416,8 @@ function ChatAnnouncements.IndexGroupLoot()
     for i = 1, groupSize do
         local unitTag = "group" .. i
         local characterName = GetUnitName(unitTag)
-        local displayName = GetUnitDisplayName(unitTag) or ""
-        local platformDisplayName = GetUnitPlatformDisplayName(unitTag) or ""
+        local displayName = GetUnitDisplayName(unitTag)
+        local platformDisplayName = GetUnitPlatformDisplayName(unitTag)
         local entry = { characterName = characterName, displayName = displayName, platformDisplayName = platformDisplayName }
         S.g_groupLootIndex[characterName] = entry
         local formattedCharacterName = zo_strformat("<<C:1>>", characterName)
@@ -5447,7 +5443,7 @@ function ChatAnnouncements.GetGroupLootMemberEntry(receivedBy)
         local unitTag = "group" .. groupIndex
         local characterName = GetUnitName(unitTag)
         if characterName == receivedBy or characterName == formattedReceivedBy or zo_strformat("<<C:1>>", characterName) == formattedReceivedBy then
-            return { characterName = characterName, displayName = GetUnitDisplayName(unitTag) or "", platformDisplayName = GetUnitPlatformDisplayName(unitTag) or "" }
+            return { characterName = characterName, displayName = GetUnitDisplayName(unitTag), platformDisplayName = GetUnitPlatformDisplayName(unitTag) }
         end
     end
     return nil

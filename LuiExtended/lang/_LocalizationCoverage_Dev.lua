@@ -5,6 +5,9 @@
 --   lang/_LocalizationCoverage_Dev.lua
 -- Optionally call LUIE_ScheduleLocalizationCoverageReport() from pc/console init when auditing.
 
+--- @class (partial) LuiExtended
+local LUIE = LUIE
+
 local pairs = pairs
 local table_insert = table.insert
 local table_sort = table.sort
@@ -29,7 +32,7 @@ local LOCALIZATION_MODULE_ORDER =
     "InfoPanel", "SlashCommands", "SpellCastBuffs", "UnitFrames",
 }
 
-local registerStringsCore = LUIE_RegisterStrings
+local registerStringsCore = LUIE.RegisterStrings
 
 local function getOrCreateLocalizationModuleState(moduleName)
     local moduleState = localizationByModule[moduleName]
@@ -101,7 +104,7 @@ end
 --- Dev-only wrapper; same signature as lang/_RegisterStrings.lua.
 --- @param strings table<string, string>
 --- @param isTranslation boolean|nil
-function LUIE_RegisterStrings(strings, isTranslation)
+function LUIE.RegisterStrings(strings, isTranslation)
     for stringId, _ in pairs(strings) do
         local moduleName = getLocalizationModuleForStringId(stringId)
         local moduleState = getOrCreateLocalizationModuleState(moduleName)
@@ -137,7 +140,7 @@ function LUIE_ReportLocalizationCoverage()
         return
     end
 
-    local clientLanguage = GetCVar("Language.2") or "en"
+    local clientLanguage = GetCVar("Language.2")
     local totalDefault = 0
     for _ in pairs(registeredDefaultStringIds) do
         totalDefault = totalDefault + 1

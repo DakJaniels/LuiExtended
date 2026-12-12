@@ -23,10 +23,7 @@
 --- @field chatOutputSettingsUI LUIE_ChatOutputSettingsUI|nil
 --- @field ChatOutput LUIE_ChatOutput
 --- @field ChatOutputClass LUIE_ChatOutput
-LUIE = {}
-LUIE.__index = LUIE
-LUIE.tag = "LUIE"
-LUIE.name = "LuiExtended"
+local LUIE = LUIE
 LUIE.version = "7.2.8.3"
 LUIE.addonVersion = 7283
 

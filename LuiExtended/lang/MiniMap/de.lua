@@ -84,4 +84,4 @@ local strings =
     LUIE_STRING_LAM_MINIMAP_CAMERA_WEDGE_COLOR_TP = "Farbe des Kamera-Richtungskegels. Nur bei Spieler folgen.",
 }
 
-LUIE_RegisterStrings(strings, true)
+LUIE.RegisterStrings(strings, true)
