@@ -649,15 +649,18 @@ local function OnPlayerEffectChanged(eventId, changeType, effectSlot, effectName
 end
 
 local function OnDamageShieldVisibilitySettingChanged(eventId, settingType, settingId)
-    if settingType ~= SETTING_TYPE_COMBAT or settingId ~= COMBAT_SETTING_DAMAGE_SHIELD_VISIBILITY then
+    if settingId ~= COMBAT_SETTING_DAMAGE_SHIELD_VISIBILITY then
         return
     end
     PlayerDamageShieldLayers.RefreshFromSavedHealth()
 end
 
-eventManager:RegisterForEvent(EFFECT_EVENT_NAME, EVENT_EFFECT_CHANGED, OnPlayerEffectChanged)
-eventManager:AddFilterForEvent(EFFECT_EVENT_NAME, EVENT_EFFECT_CHANGED, REGISTER_FILTER_UNIT_TAG, PLAYER_UNIT_TAG)
-eventManager:RegisterForEvent(SETTING_EVENT_NAME, EVENT_INTERFACE_SETTING_CHANGED, OnDamageShieldVisibilitySettingChanged)
-eventManager:AddFilterForEvent(SETTING_EVENT_NAME, EVENT_INTERFACE_SETTING_CHANGED, REGISTER_FILTER_SETTING_SYSTEM_TYPE, SETTING_TYPE_COMBAT)
+--- Registers the shield-ledger event listeners. Called from UnitFrames.Initialize so they only run while the UnitFrames module is enabled.
+function PlayerDamageShieldLayers.RegisterEvents()
+    eventManager:RegisterForEvent(EFFECT_EVENT_NAME, EVENT_EFFECT_CHANGED, OnPlayerEffectChanged)
+    eventManager:AddFilterForEvent(EFFECT_EVENT_NAME, EVENT_EFFECT_CHANGED, REGISTER_FILTER_UNIT_TAG, PLAYER_UNIT_TAG)
+    eventManager:RegisterForEvent(SETTING_EVENT_NAME, EVENT_INTERFACE_SETTING_CHANGED, OnDamageShieldVisibilitySettingChanged)
+    eventManager:AddFilterForEvent(SETTING_EVENT_NAME, EVENT_INTERFACE_SETTING_CHANGED, REGISTER_FILTER_SETTING_SYSTEM_TYPE, SETTING_TYPE_COMBAT)
+end
 
 return PlayerDamageShieldLayers

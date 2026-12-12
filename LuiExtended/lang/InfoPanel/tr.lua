@@ -42,4 +42,4 @@ local strings =
 
 }
 
-LUIE_RegisterStrings(strings, true)
+LUIE.RegisterStrings(strings, true)

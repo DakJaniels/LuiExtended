@@ -1157,6 +1157,7 @@ function ActionBar.RegisterEvents()
             ActionBar.ApplyDisplayAlpha()
         end
     end)
+    eventManager:AddFilterForEvent(moduleName .. "ShowActionBarSetting", EVENT_INTERFACE_SETTING_CHANGED, REGISTER_FILTER_SETTING_SYSTEM_TYPE, SETTING_TYPE_UI)
 
     if ActionBar.SV.UltimateLabelEnabled or ActionBar.SV.UltimatePctEnabled then
         eventManager:RegisterForEvent(moduleName .. "CombatEvent1", EVENT_COMBAT_EVENT, function (_, result, isError, abilityName, abilityGraphic, abilityActionSlotType, sourceName, sourceType, targetName, targetType, hitValue, powerType, damageType, log, sourceUnitId, targetUnitId, abilityId, overflow)
@@ -1202,9 +1203,11 @@ function ActionBar.RegisterEvents()
         eventManager:RegisterForEvent(moduleName, EVENT_UNIT_DEATH_STATE_CHANGED, function (_, unitTag, isDead)
             ActionBar.OnDeath(unitTag, isDead)
         end)
+        eventManager:AddFilterForEvent(moduleName, EVENT_UNIT_DEATH_STATE_CHANGED, REGISTER_FILTER_UNIT_TAG, "player")
         eventManager:RegisterForEvent(moduleName, EVENT_TARGET_CHANGED, function (_, unitTag)
             ActionBar.OnTargetChange(unitTag)
         end)
+        eventManager:AddFilterForEvent(moduleName, EVENT_TARGET_CHANGED, REGISTER_FILTER_UNIT_TAG, "player")
         eventManager:RegisterForEvent(moduleName, EVENT_RETICLE_TARGET_CHANGED, function (_)
             ActionBar.OnReticleTargetChanged()
         end)
@@ -1221,6 +1224,7 @@ function ActionBar.RegisterEvents()
         eventManager:RegisterForEvent(moduleName, EVENT_EFFECT_CHANGED, function (eventId, changeType, effectSlot, effectName, unitTag, beginTime, endTime, stackCount, iconName, deprecatedBuffType, effectType, abilityType, statusEffectType, unitName, unitId, abilityId, sourceType, passThrough, savedId)
             ActionBar.OnEffectChanged(changeType, effectSlot, effectName, unitTag, beginTime, endTime, stackCount, iconName, deprecatedBuffType, effectType, abilityType, statusEffectType, unitName, unitId, abilityId, sourceType, passThrough, savedId)
         end)
+        eventManager:AddFilterForEvent(moduleName, EVENT_EFFECT_CHANGED, REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER)
     end
     -- Register for ring slot changes - Oaken soul Ring (187658) equip/unequip toggles backbar visibility when BarShowBack
     Backbar.RegisterEvents()
@@ -1644,13 +1648,13 @@ end
 local function CaptureGameFallbackEndTime(luiSlotNum, frameTimeMs)
     local physicalSlotNum, hotbarCategory = GetGameFallbackSlotBinding(luiSlotNum)
     local abilityId = GetGameFallbackAbilityId(luiSlotNum, physicalSlotNum, hotbarCategory)
-    local remainMs = GetActionSlotEffectTimeRemaining(physicalSlotNum, hotbarCategory) or 0
+    local remainMs = GetActionSlotEffectTimeRemaining(physicalSlotNum, hotbarCategory)
     if remainMs <= GAME_FALLBACK_MIN_REMAIN_MS or ShouldSkipGameFallback(abilityId) then
         ClearGameFallbackSnapshot(luiSlotNum)
         return
     end
     g_gameFallbackEndTimeMs[luiSlotNum] = frameTimeMs + remainMs
-    g_gameFallbackStackCount[luiSlotNum] = GetActionSlotEffectStackCount(physicalSlotNum, hotbarCategory) or 0
+    g_gameFallbackStackCount[luiSlotNum] = GetActionSlotEffectStackCount(physicalSlotNum, hotbarCategory)
     g_gameFallbackSnapshotAbilityId[luiSlotNum] = abilityId
 end
 
@@ -2212,7 +2216,7 @@ function ActionBar.UpdateCompanionUltimateLabel(optionalCurrentPower)
     if current == nil then
         current = GetUnitPower("companion", COMBAT_MECHANIC_FLAGS_ULTIMATE)
     end
-    local maxCost = GetSlotAbilityCost(g_ultimateSlot, COMBAT_MECHANIC_FLAGS_ULTIMATE, HOTBAR_CATEGORY_COMPANION) or 0
+    local maxCost = GetSlotAbilityCost(g_ultimateSlot, COMBAT_MECHANIC_FLAGS_ULTIMATE, HOTBAR_CATEGORY_COMPANION)
 
     if maxCost <= 0 or not IsSlotUsed(g_ultimateSlot, HOTBAR_CATEGORY_COMPANION) then
         if uiCompanionUltimate.LabelVal then

@@ -3,6 +3,9 @@
 -- Each primary line has its own LUIE string; lookups are built from GetString for localization.
 -- -----------------------------------------------------------------------------
 
+--- @class (partial) LuiExtended
+local LUIE = LUIE
+
 --- @class (partial) LUIE.ChatAnnouncements
 local ChatAnnouncements = LUIE.ChatAnnouncements
 

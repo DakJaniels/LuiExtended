@@ -2,6 +2,9 @@
 --  LuiExtended - Custom frame TopInfo layout (veterancy / overland / level row)
 -- -----------------------------------------------------------------------------
 
+--- @class (partial) LuiExtended
+local LUIE = LUIE
+
 --- @class (partial) UnitFrames
 local UnitFrames = LUIE.UnitFrames
 

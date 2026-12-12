@@ -2,6 +2,9 @@
 -- Unit frame label format options (canonical English tokens for runtime GSUB).
 -- -----------------------------------------------------------------------------
 
+--- @class (partial) LuiExtended
+local LUIE = LUIE
+
 --- @class (partial) UnitFrames
 local UnitFrames = LUIE.UnitFrames
 

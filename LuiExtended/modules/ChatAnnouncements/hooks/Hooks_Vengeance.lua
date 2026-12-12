@@ -53,7 +53,7 @@ function ChatAnnouncements.Hooks.RegisterVengeance(ctx)
                 messageParams:SetCSAType(CENTER_SCREEN_ANNOUNCE_TYPE_VENGEANCE_LOADOUT_EQUIPPED)
             end
             CENTER_SCREEN_ANNOUNCE:AddMessageWithParams(messageParams)
-        elseif SOUNDS.VENGEANCE_LOADOUT_EQUIPPED_ANNOUNCEMENT then
+        else
             PlaySound(SOUNDS.VENGEANCE_LOADOUT_EQUIPPED_ANNOUNCEMENT)
         end
 

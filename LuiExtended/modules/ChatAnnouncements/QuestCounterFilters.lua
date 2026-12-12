@@ -521,11 +521,7 @@ function ChatAnnouncements.RegisterQuestCounterFilterClearDialog()
 end
 
 function ChatAnnouncements.ShowQuestCounterFilterClearDialog()
-    if ZO_Dialogs_ShowDialog then
-        ZO_Dialogs_ShowDialog(QUEST_COUNTER_FILTER_CLEAR_DIALOG)
-    else
-        ZO_Dialogs_ShowGamepadDialog(QUEST_COUNTER_FILTER_CLEAR_DIALOG)
-    end
+    ZO_Dialogs_ShowDialog(QUEST_COUNTER_FILTER_CLEAR_DIALOG)
 end
 
 --- @param settings table

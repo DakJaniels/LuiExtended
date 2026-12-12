@@ -4,6 +4,9 @@
 -- Shown only in zone 1570 (Voyage on the Abecean Sea). Matches outside that zone are swallowed.
 -- -----------------------------------------------------------------------------
 
+--- @class (partial) LuiExtended
+local LUIE = LUIE
+
 --- @class (partial) LUIE.ChatAnnouncements
 local ChatAnnouncements = LUIE.ChatAnnouncements
 

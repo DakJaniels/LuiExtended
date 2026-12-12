@@ -10,7 +10,7 @@ local registeredDefaultStringValues = {}
 --- Register addon string IDs from a locale file.
 --- @param strings table<string, string>
 --- @param isTranslation boolean|nil When true, applies SafeAddString for the active client language.
-function LUIE_RegisterStrings(strings, isTranslation)
+function LUIE.RegisterStrings(strings, isTranslation)
     for stringId, stringValue in pairs(strings) do
         if isTranslation then
             local numericStringId = _G[stringId]
@@ -32,6 +32,6 @@ end
 --- Returns the literal default.lua string for a registered LUIE string id (English canonical text).
 --- @param stringId integer|string
 --- @return string|nil
-function LUIE_GetRegisteredDefaultString(stringId)
+function LUIE.GetRegisteredDefaultString(stringId)
     return registeredDefaultStringValues[stringId]
 end

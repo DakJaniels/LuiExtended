@@ -2,6 +2,9 @@
 --  LuiExtended - Player custom frame static controls
 -- -----------------------------------------------------------------------------
 
+--- @class (partial) LuiExtended
+local LUIE = LUIE
+
 local UnitFrames = LUIE.UnitFrames
 
 --- @class UnitFrames.CustomFrameObject

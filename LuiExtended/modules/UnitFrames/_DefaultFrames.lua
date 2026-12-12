@@ -154,10 +154,8 @@ function UnitFrames.ApplyHideDefaultPlayerAttributeBarsIfNeeded()
             frame:SetHidden(true)
         end
     end
-    if ZO_PlayerAttribute then
-        eventManager:UnregisterForAllEvents("ZO_PlayerAttribute")
-        ZO_PlayerAttribute:SetHidden(true)
-    end
+    eventManager:UnregisterForAllEvents("ZO_PlayerAttribute")
+    ZO_PlayerAttribute:SetHidden(true)
 end
 
 -- ZO_UnitFrameObject:SetHiddenForReason reason. Hides the vanilla reticleover frame object so RefreshControls only marks dirty.
@@ -850,8 +848,6 @@ function UnitFrames.RegisterDefaultFrameHudCallbacks()
 
     HUD_MANAGER:RegisterCallback("PropagateSettings", OnDefaultFrameHudPropagateSettings)
     HUD_MANAGER:RegisterCallback("OffsetsChanged", OnDefaultFrameHudOffsetsChanged)
-    if HUD_EDITOR_SCENE_KEYBOARD then
-        HUD_EDITOR_SCENE_KEYBOARD:RegisterCallback("StateChange", OnHudEditorSceneStateChange)
-    end
+    HUD_EDITOR_SCENE_KEYBOARD:RegisterCallback("StateChange", OnHudEditorSceneStateChange)
     defaultFrameHudCallbacksRegistered = true
 end

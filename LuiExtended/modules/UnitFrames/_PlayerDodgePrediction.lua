@@ -4,6 +4,9 @@
 --  Distributed under The MIT License (MIT) (see LICENSE file)                --
 -- -----------------------------------------------------------------------------
 
+--- @class (partial) LuiExtended
+local LUIE = LUIE
+
 --- @class (partial) UnitFrames
 local UnitFrames = LUIE.UnitFrames
 

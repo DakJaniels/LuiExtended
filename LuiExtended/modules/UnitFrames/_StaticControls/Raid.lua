@@ -2,6 +2,9 @@
 --  LuiExtended - Raid custom frame static controls (compact name on health bar)
 -- -----------------------------------------------------------------------------
 
+--- @class (partial) LuiExtended
+local LUIE = LUIE
+
 --- @class (partial) UnitFrames
 local UnitFrames = LUIE.UnitFrames
 

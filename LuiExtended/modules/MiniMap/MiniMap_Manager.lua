@@ -623,8 +623,8 @@ end
 function Manager:GetLocationLabelCacheKey()
     local settings = MiniMap.SV
     local showSubzone = settings and settings.showSubzoneName == true
-    local locationName = GetPlayerLocationName() or ""
-    local mapName = GetMapName() or ""
+    local locationName = GetPlayerLocationName()
+    local mapName = GetMapName()
     return table.concat(
         {
             tostring(showSubzone),
