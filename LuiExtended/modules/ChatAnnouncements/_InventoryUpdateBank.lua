@@ -282,7 +282,7 @@ function ChatAnnouncements.InventoryUpdateBank(eventId, bagId, slotId, isNewItem
         end
     end
 
-    if BAG_FURNITURE_VAULT and bagId == BAG_FURNITURE_VAULT then
+    if bagId == BAG_FURNITURE_VAULT then
         local gainOrLoss
         local logPrefix
         local icon

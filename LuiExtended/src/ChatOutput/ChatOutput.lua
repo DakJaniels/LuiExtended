@@ -518,7 +518,7 @@ end
 --- @param messageText string
 --- @return string|nil
 function LUIE_ChatOutput:FormatMessageViaLibChatMessageFormatter(messageText)
-    if not self.libChatMessage or not CHAT_ROUTER then
+    if not self.libChatMessage then
         return nil
     end
     self:ApplyLibChatMessageTimePrefixSettings()
@@ -572,13 +572,11 @@ function LUIE_ChatOutput:ApplyExternalSystemFormat(rawMessage)
         end
     end
 
-    if CHAT_ROUTER then
-        local messageFormatter = CHAT_ROUTER:GetRegisteredMessageFormatters()["AddSystemMessage"]
-        if messageFormatter then
-            local formattedMessage = messageFormatter(rawMessage)
-            if formattedMessage then
-                return formattedMessage
-            end
+    local messageFormatter = CHAT_ROUTER:GetRegisteredMessageFormatters()["AddSystemMessage"]
+    if messageFormatter then
+        local formattedMessage = messageFormatter(rawMessage)
+        if formattedMessage then
+            return formattedMessage
         end
     end
 
@@ -919,7 +917,7 @@ function LUIE_ChatOutput:PrintAnnouncementOrSystemFallback(messageText)
 end
 
 function LUIE_ChatOutput:WrapFormatter(eventKey, shouldSuppressFn)
-    if not CHAT_ROUTER or not IsChatSystemAvailableForCurrentPlatform() then
+    if not IsChatSystemAvailableForCurrentPlatform() then
         return
     end
 

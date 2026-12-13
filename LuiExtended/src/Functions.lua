@@ -354,9 +354,7 @@ function LUIE.SetupAlertFrameVisibility()
     if ZO_AlertTextNotification then
         ZO_AlertTextNotification:SetHidden(LUIE.SV.HideAlertFrame)
     end
-    if ZO_AlertTextNotificationGamepad then
-        ZO_AlertTextNotificationGamepad:SetHidden(LUIE.SV.HideAlertFrame)
-    end
+    ZO_AlertTextNotificationGamepad:SetHidden(LUIE.SV.HideAlertFrame)
     if not LUIE.SV.HideAlertFrame then
         LUIE.ApplyAlertFrameAlignment()
     end
@@ -427,8 +425,7 @@ end
 --- @param callback function: The callback function to be executed when the button is clicked.
 --- @return table identifier: The created dialogue button table.
 function LUIE.RegisterDialogueButton(identifier, title, text, callback)
-    -- Require GAMEPAD_DIALOGS (global ESO constant)
-    local dialogType = GAMEPAD_DIALOGS and GAMEPAD_DIALOGS.BASIC or 1
+    local dialogType = GAMEPAD_DIALOGS.BASIC
 
     ESO_Dialogs[identifier] =
     {
@@ -756,10 +753,10 @@ do
         local mode
         if IsInGamepadPreferredMode() == true then
             -- In Gamepad UI, use SMITHING_GAMEPAD.mode
-            mode = SMITHING_GAMEPAD and SMITHING_GAMEPAD.mode
+            mode = SMITHING_GAMEPAD.mode
         else
             -- For Keyboard UI, use SMITHING.mode
-            mode = SMITHING and SMITHING.mode
+            mode = SMITHING.mode
         end
         --- @cast mode SmithingMode
         -- At this point, mode should already be one of:
@@ -849,7 +846,7 @@ do
             return true
         end
 
-        if ZO_Smithing_IsUniversalDeconstructionCraftingMode and ZO_Smithing_IsUniversalDeconstructionCraftingMode() then
+        if ZO_Smithing_IsUniversalDeconstructionCraftingMode() then
             return true
         end
 
@@ -865,9 +862,9 @@ do
 
         local mode
         if IsInGamepadPreferredMode() == true then
-            mode = SMITHING_GAMEPAD and SMITHING_GAMEPAD.mode
+            mode = SMITHING_GAMEPAD.mode
         else
-            mode = SMITHING and SMITHING.mode
+            mode = SMITHING.mode
         end
 
         return mode == SMITHING_MODE_DECONSTRUCTION
