@@ -12,14 +12,6 @@ local ChatAnnouncements = LUIE.ChatAnnouncements
 local displayArachnidInvasionRepelledText = GetString(LUIE_STRING_CA_DISPLAY_ARACHNID_INVASION_REPELLED)
 local displayScavengingMawPrefixText = GetString(LUIE_STRING_CA_DISPLAY_SCAVENGING_MAW_PREFIX)
 
-local function BuildPrimaryTextLookup(stringIds)
-    local lookup = {}
-    for i = 1, #stringIds do
-        lookup[GetString(stringIds[i])] = true
-    end
-    return lookup
-end
-
 local DARING_RACE_STRING_IDS =
 {
     LUIE_STRING_CA_DISPLAY_DARING_RACE_TEMPEST_EARNED,
@@ -134,15 +126,15 @@ local function CreatePrimaryTextLookups()
         return
     end
     primaryTextLookupsBuilt = true
-    daringRaceLookup = BuildPrimaryTextLookup(DARING_RACE_STRING_IDS)
-    boulderDashLookup = BuildPrimaryTextLookup(BOULDER_DASH_STRING_IDS)
-    arachnidLookup = BuildPrimaryTextLookup(ARACHNID_STRING_IDS)
-    guidingLightLookup = BuildPrimaryTextLookup(GUIDING_LIGHT_STRING_IDS)
-    rewardsLookup = BuildPrimaryTextLookup(REWARDS_EARNED_STRING_IDS)
-    scavengingMawLookup = BuildPrimaryTextLookup(SCAVENGING_MAW_STRING_IDS)
-    zoneHuntLookup = BuildPrimaryTextLookup(ZONE_HUNT_STRING_IDS)
-    essenceLookup = BuildPrimaryTextLookup(ESSENCE_STRING_IDS)
-    miscLookup = BuildPrimaryTextLookup(MISC_STRING_IDS)
+    daringRaceLookup = ChatAnnouncements.CreatePrimaryTextLookup(DARING_RACE_STRING_IDS)
+    boulderDashLookup = ChatAnnouncements.CreatePrimaryTextLookup(BOULDER_DASH_STRING_IDS)
+    arachnidLookup = ChatAnnouncements.CreatePrimaryTextLookup(ARACHNID_STRING_IDS)
+    guidingLightLookup = ChatAnnouncements.CreatePrimaryTextLookup(GUIDING_LIGHT_STRING_IDS)
+    rewardsLookup = ChatAnnouncements.CreatePrimaryTextLookup(REWARDS_EARNED_STRING_IDS)
+    scavengingMawLookup = ChatAnnouncements.CreatePrimaryTextLookup(SCAVENGING_MAW_STRING_IDS)
+    zoneHuntLookup = ChatAnnouncements.CreatePrimaryTextLookup(ZONE_HUNT_STRING_IDS)
+    essenceLookup = ChatAnnouncements.CreatePrimaryTextLookup(ESSENCE_STRING_IDS)
+    miscLookup = ChatAnnouncements.CreatePrimaryTextLookup(MISC_STRING_IDS)
 end
 
 --- @param primaryText string|nil
