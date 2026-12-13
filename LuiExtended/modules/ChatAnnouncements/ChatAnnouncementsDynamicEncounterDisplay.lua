@@ -9,14 +9,6 @@ local LUIE = LUIE
 --- @class (partial) LUIE.ChatAnnouncements
 local ChatAnnouncements = LUIE.ChatAnnouncements
 
-local function BuildPrimaryTextLookup(stringIds)
-    local lookup = {}
-    for i = 1, #stringIds do
-        lookup[GetString(stringIds[i])] = true
-    end
-    return lookup
-end
-
 local VAMPIRE_HUNT_STRING_IDS =
 {
     LUIE_STRING_CA_DISPLAY_DE_VAMPIRE_HUNT_UNDERWAY,
@@ -154,11 +146,11 @@ local function CreatePrimaryTextLookups()
         return
     end
     primaryTextLookupsBuilt = true
-    vampireHuntLookup = BuildPrimaryTextLookup(VAMPIRE_HUNT_STRING_IDS)
-    flowervineFarmLookup = BuildPrimaryTextLookup(FLOWERVINE_FARM_STRING_IDS)
-    bilsaDeliveryLookup = BuildPrimaryTextLookup(BILSA_DELIVERY_STRING_IDS)
-    nowhereVaultLookup = BuildPrimaryTextLookup(NOWHERE_VAULT_STRING_IDS)
-    miscLookup = BuildPrimaryTextLookup(MISC_STRING_IDS)
+    vampireHuntLookup = ChatAnnouncements.CreatePrimaryTextLookup(VAMPIRE_HUNT_STRING_IDS)
+    flowervineFarmLookup = ChatAnnouncements.CreatePrimaryTextLookup(FLOWERVINE_FARM_STRING_IDS)
+    bilsaDeliveryLookup = ChatAnnouncements.CreatePrimaryTextLookup(BILSA_DELIVERY_STRING_IDS)
+    nowhereVaultLookup = ChatAnnouncements.CreatePrimaryTextLookup(NOWHERE_VAULT_STRING_IDS)
+    miscLookup = ChatAnnouncements.CreatePrimaryTextLookup(MISC_STRING_IDS)
 end
 
 --- @param primaryText string|nil

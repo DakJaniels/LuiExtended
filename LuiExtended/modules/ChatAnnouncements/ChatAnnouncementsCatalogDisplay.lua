@@ -9,12 +9,6 @@ local LUIE = LUIE
 --- @class (partial) LUIE.ChatAnnouncements
 local ChatAnnouncements = LUIE.ChatAnnouncements
 
-local function AddPrimaryTextLookup(lookup, stringIds, settingsKey)
-    for stringIndex = 1, #stringIds do
-        lookup[GetString(stringIds[stringIndex])] = settingsKey
-    end
-end
-
 local CHARACTER_SYSTEM_STRING_IDS =
 {
     LUIE_STRING_CA_DISPLAY_ATTRIBUTES_RESET,
@@ -105,12 +99,12 @@ local function CreateCatalogPrimaryTextLookup()
         return
     end
     catalogLookupBuilt = true
-    AddPrimaryTextLookup(catalogLookup, CHARACTER_SYSTEM_STRING_IDS, "CharacterSystems")
-    AddPrimaryTextLookup(catalogLookup, TRIBUTE_TUTORIAL_STRING_IDS, "TributeTutorial")
-    AddPrimaryTextLookup(catalogLookup, INSTRUMENT_STRING_IDS, "InstrumentDisplayed")
-    AddPrimaryTextLookup(catalogLookup, INDRIK_STRING_IDS, "IndrikEvent")
-    AddPrimaryTextLookup(catalogLookup, ANTIQUITY_STRING_IDS, "AntiquityDiscovery")
-    AddPrimaryTextLookup(catalogLookup, STYLE_PAGE_STRING_IDS, "General")
+    ChatAnnouncements.AddPrimaryTextLookup(catalogLookup, CHARACTER_SYSTEM_STRING_IDS, "CharacterSystems")
+    ChatAnnouncements.AddPrimaryTextLookup(catalogLookup, TRIBUTE_TUTORIAL_STRING_IDS, "TributeTutorial")
+    ChatAnnouncements.AddPrimaryTextLookup(catalogLookup, INSTRUMENT_STRING_IDS, "InstrumentDisplayed")
+    ChatAnnouncements.AddPrimaryTextLookup(catalogLookup, INDRIK_STRING_IDS, "IndrikEvent")
+    ChatAnnouncements.AddPrimaryTextLookup(catalogLookup, ANTIQUITY_STRING_IDS, "AntiquityDiscovery")
+    ChatAnnouncements.AddPrimaryTextLookup(catalogLookup, STYLE_PAGE_STRING_IDS, "General")
     stylePageLearnFromInventoryText = GetString(LUIE_STRING_CA_DISPLAY_STYLE_PAGE_LEARN_FROM_INVENTORY)
 end
 

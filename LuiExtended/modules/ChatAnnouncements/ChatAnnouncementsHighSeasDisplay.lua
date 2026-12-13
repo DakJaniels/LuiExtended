@@ -10,14 +10,6 @@ local LUIE = LUIE
 --- @class (partial) LUIE.ChatAnnouncements
 local ChatAnnouncements = LUIE.ChatAnnouncements
 
-local function BuildPrimaryTextLookup(stringIds)
-    local lookup = {}
-    for index = 1, #stringIds do
-        lookup[GetString(stringIds[index])] = true
-    end
-    return lookup
-end
-
 local HIGH_SEAS_STRING_IDS =
 {
     LUIE_STRING_CA_DISPLAY_HS_HIGH_SEAS,
@@ -60,7 +52,7 @@ local function CreateHighSeasPrimaryTextLookup()
     if highSeasLookup then
         return
     end
-    highSeasLookup = BuildPrimaryTextLookup(HIGH_SEAS_STRING_IDS)
+    highSeasLookup = ChatAnnouncements.CreatePrimaryTextLookup(HIGH_SEAS_STRING_IDS)
 end
 
 --- @param primaryText string|nil
