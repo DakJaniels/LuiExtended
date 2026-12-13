@@ -7863,6 +7863,53 @@ function ChatAnnouncements.CreateConsoleSettings()
         end
     end)
 
+    -- Build Vengeance Announcements Section
+    buildSectionSettings("Vengeance", function (settings)
+        settings[#settings + 1] =
+        {
+            type = LHAS.ST_LABEL,
+            label = GetString(LUIE_STRING_LAM_CA_VENGEANCE_HEADER),
+        }
+
+        settings[#settings + 1] =
+        {
+            type = LHAS.ST_LABEL,
+            label = GetString(LUIE_STRING_CONSOLE_SECTION_CA_VENGEANCE),
+        }
+
+        local vengeanceCheckboxRows =
+        {
+            { settingKey = "LoadoutEquippedCA",    label = LUIE_STRING_LAM_CA_VENGEANCE_LOADOUT_EQUIPPED, tooltip = LUIE_STRING_LAM_CA_VENGEANCE_LOADOUT_EQUIPPED_TP, channel = "CA"    },
+            { settingKey = "LoadoutEquippedCSA",   label = LUIE_STRING_LAM_CA_VENGEANCE_LOADOUT_EQUIPPED, tooltip = LUIE_STRING_LAM_CA_VENGEANCE_LOADOUT_EQUIPPED_TP, channel = "CSA"   },
+            { settingKey = "LoadoutEquippedAlert", label = LUIE_STRING_LAM_CA_VENGEANCE_LOADOUT_EQUIPPED, tooltip = LUIE_STRING_LAM_CA_VENGEANCE_LOADOUT_EQUIPPED_TP, channel = "Alert" },
+        }
+        for _, vengeanceCheckboxRow in ipairs(vengeanceCheckboxRows) do
+            local channelShort = vengeanceCheckboxRow.channel == "CA" and LUIE_STRING_LAM_CA_SHARED_CA_SHORT
+                or vengeanceCheckboxRow.channel == "CSA" and LUIE_STRING_LAM_CA_SHARED_CSA_SHORT
+                or LUIE_STRING_LAM_CA_SHARED_ALERT_SHORT
+            local channelFull = vengeanceCheckboxRow.channel == "CA" and LUIE_STRING_LAM_CA_SHARED_CA
+                or vengeanceCheckboxRow.channel == "CSA" and LUIE_STRING_LAM_CA_SHARED_CSA
+                or LUIE_STRING_LAM_CA_SHARED_ALERT
+            local settingKey = vengeanceCheckboxRow.settingKey
+            settings[#settings + 1] =
+            {
+                type = LHAS.ST_CHECKBOX,
+                label = zo_strformat(GetString(vengeanceCheckboxRow.label), GetString(channelShort)),
+                tooltip = zo_strformat(GetString(vengeanceCheckboxRow.tooltip), GetString(channelFull)),
+                getFunction = function ()
+                    return Settings.Vengeance[settingKey]
+                end,
+                setFunction = function (value)
+                    Settings.Vengeance[settingKey] = value
+                end,
+                default = Defaults.Vengeance[settingKey],
+                disable = function ()
+                    return not LUIE.SV.ChatAnnouncements_Enable
+                end
+            }
+        end
+    end)
+
     -- Build Social Announcements Section
     buildSectionSettings("Social", function (settings)
         settings[#settings + 1] =
@@ -10674,6 +10721,7 @@ function ChatAnnouncements.CreateConsoleSettings()
     SettingsAPI:AppendSection(allSettings, GetString(LUIE_STRING_LAM_CA_QUEST_HEADER), sectionGroups["Quest"])
     SettingsAPI:AppendSection(allSettings, GetString(LUIE_STRING_LAM_CA_QUEST_COUNTER_FILTER_HEADER), sectionGroups["QuestCounterFilters"])
     SettingsAPI:AppendSection(allSettings, GetString(LUIE_STRING_LAM_CA_RUMOR_HEADER), sectionGroups["Rumors"])
+    SettingsAPI:AppendSection(allSettings, GetString(LUIE_STRING_LAM_CA_VENGEANCE_HEADER), sectionGroups["Vengeance"])
     SettingsAPI:AppendSection(allSettings, GetString(LUIE_STRING_LAM_CA_SOCIAL_HEADER), sectionGroups["Social"])
     SettingsAPI:AppendSection(allSettings, GetString(LUIE_STRING_LAM_CA_GROUP_HEADER), sectionGroups["Group"])
     SettingsAPI:AppendSection(allSettings, GetString(LUIE_STRING_LAM_CA_DISPLAY_HEADER), sectionGroups["Display"])

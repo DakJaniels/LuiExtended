@@ -1154,6 +1154,9 @@ local strings =
     LUIE_STRING_LAM_CA_RUMOR_COMPLETE_TP = "Display <<1>> when a rumor is investigated.",
     LUIE_STRING_LAM_CA_RUMOR_START_FAILED = "Display Rumor Start Failed - <<1>>",
     LUIE_STRING_LAM_CA_RUMOR_START_FAILED_TP = "Display <<1>> when a rumor cannot be started.",
+    LUIE_STRING_LAM_CA_VENGEANCE_HEADER = "Vengeance Announcements",
+    LUIE_STRING_LAM_CA_VENGEANCE_LOADOUT_EQUIPPED = "Display Vengeance Loadout Equipped - <<1>>",
+    LUIE_STRING_LAM_CA_VENGEANCE_LOADOUT_EQUIPPED_TP = "Display <<1>> when a Vengeance loadout is equipped.",
 
     LUIE_STRING_LAM_CA_DISPLAY_MISC_GENERAL = "Display General Announcements - <<1>>",
     LUIE_STRING_LAM_CA_DISPLAY_MISC_GENERAL_TP = "Display <<1>> when an uncategorized Display Announcement is shown.",
