@@ -4,6 +4,9 @@
 -- Shown only in zones 1533 and 1583 (The Nowhere Vault). Matches outside those zones are swallowed.
 -- -----------------------------------------------------------------------------
 
+--- @class (partial) LuiExtended
+local LUIE = LUIE
+
 --- @class (partial) LUIE.ChatAnnouncements
 local ChatAnnouncements = LUIE.ChatAnnouncements
 
@@ -83,7 +86,16 @@ local NOWHERE_VAULT_SUPPRESSED_SETTINGS =
     Alert = false,
 }
 
-local nowhereVaultLookup = BuildPrimaryTextLookup(NOWHERE_VAULT_STRING_IDS)
+local nowhereVaultLookup
+local primaryTextLookupsBuilt = false
+
+local function CreatePrimaryTextLookups()
+    if primaryTextLookupsBuilt then
+        return
+    end
+    primaryTextLookupsBuilt = true
+    nowhereVaultLookup = BuildPrimaryTextLookup(NOWHERE_VAULT_STRING_IDS)
+end
 
 local function ResolveNowhereVaultSettings()
     local zoneId = GetZoneId(GetCurrentMapZoneIndex())
@@ -97,6 +109,8 @@ end
 --- @param secondaryText string|nil
 --- @return CADisplayAnnouncementSection|nil settings
 function ChatAnnouncements.ResolveNowhereVaultDisplayAnnouncement(primaryText, secondaryText)
+    CreatePrimaryTextLookups()
+
     if primaryText and nowhereVaultLookup[primaryText] then
         return ResolveNowhereVaultSettings()
     end
