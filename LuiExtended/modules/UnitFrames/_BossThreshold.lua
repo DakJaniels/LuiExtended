@@ -588,10 +588,11 @@ local function ApplyBossThresholdMarkers(thresholdInfo)
         originX = firstBossThresholdContainer:GetLeft() - container:GetLeft()
     end
 
-    local columnSignature = ""
+    local columnSignatureParts = {}
     for _, thresholdColumn in ipairs(thresholdInfo.columns) do
-        columnSignature = columnSignature .. thresholdColumn.scope .. ":" .. tostring(thresholdColumn.bossIndex or 0) .. ":" .. thresholdColumn.percent .. ";"
+        columnSignatureParts[#columnSignatureParts + 1] = thresholdColumn.scope .. ":" .. tostring(thresholdColumn.bossIndex or 0) .. ":" .. thresholdColumn.percent .. ";"
     end
+    local columnSignature = table.concat(columnSignatureParts)
     if UnitFrames.lastBossThresholdColumnSig ~= columnSignature then
         UnitFrames.bossThresholdStageState = {}
         UnitFrames.lastBossThresholdColumnSig = columnSignature

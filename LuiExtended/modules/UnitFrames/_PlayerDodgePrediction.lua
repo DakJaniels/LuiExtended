@@ -64,7 +64,6 @@ function PlayerDodgePrediction:Initialize()
         local combatName = moduleName .. "DodgePredictionCombat"
         eventManager:RegisterForEvent(combatName, EVENT_COMBAT_EVENT, OnEventCombatEventCallback)
         eventManager:AddFilterForEvent(combatName, EVENT_COMBAT_EVENT, REGISTER_FILTER_ABILITY_ID, ROLL_DODGE_ABILITY_ID)
-        eventManager:AddFilterForEvent(combatName, EVENT_COMBAT_EVENT, REGISTER_FILTER_UNIT_TAG, "player")
     end
 
     eventManager:RegisterForEvent(moduleName .. "DodgePredictionActivated", EVENT_PLAYER_ACTIVATED, OnRefresh)
