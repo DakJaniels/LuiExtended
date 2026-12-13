@@ -630,7 +630,6 @@ function Block.OnPlayerActivated()
     eventManager:RegisterForEvent(moduleName .. "CombatState", EVENT_PLAYER_COMBAT_STATE, Block.OnCombatStateChanged)
     eventManager:RegisterForEvent(moduleName .. "InventorySlot", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, Block.OnInventorySlotUpdate)
     eventManager:RegisterForEvent(moduleName .. "HotbarUpdated", EVENT_ACTION_SLOTS_ACTIVE_HOTBAR_UPDATED, Block.OnActiveHotbarUpdated)
-    eventManager:AddFilterForEvent(moduleName .. "HotbarUpdated", EVENT_ACTION_SLOTS_ACTIVE_HOTBAR_UPDATED, REGISTER_FILTER_UNIT_TAG, "player")
 
     Block.RegisterUpdateLoop()
 end
