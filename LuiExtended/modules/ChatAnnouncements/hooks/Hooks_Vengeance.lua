@@ -45,9 +45,7 @@ function ChatAnnouncements.Hooks.RegisterVengeance(ctx)
         if ChatAnnouncements.SV.XP.ExperienceLevelUpCSA then
             local messageParams = CENTER_SCREEN_ANNOUNCE:CreateMessageParams(CSA_CATEGORY_LARGE_TEXT, SOUNDS.VENGEANCE_LOADOUT_EQUIPPED_ANNOUNCEMENT)
             messageParams:SetText(primaryText, secondaryText)
-            if CENTER_SCREEN_ANNOUNCE_TYPE_VENGEANCE_LOADOUT_EQUIPPED then
-                messageParams:SetCSAType(CENTER_SCREEN_ANNOUNCE_TYPE_VENGEANCE_LOADOUT_EQUIPPED)
-            end
+            messageParams:SetCSAType(CENTER_SCREEN_ANNOUNCE_TYPE_VENGEANCE_LOADOUT_EQUIPPED)
             CENTER_SCREEN_ANNOUNCE:AddMessageWithParams(messageParams)
         else
             PlaySound(SOUNDS.VENGEANCE_LOADOUT_EQUIPPED_ANNOUNCEMENT)
