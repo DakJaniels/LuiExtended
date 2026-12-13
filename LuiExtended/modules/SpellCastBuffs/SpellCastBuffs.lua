@@ -1878,21 +1878,6 @@ local function ShouldSkipRepeatBuffTooltipBuild(control)
     return true
 end
 
-local buffTypes =
-{
-    [LUIE_BUFF_TYPE_BUFF] = GetString(LUIE_STRING_BUFF_TYPE_BUFF),
-    [LUIE_BUFF_TYPE_DEBUFF] = GetString(LUIE_STRING_BUFF_TYPE_DEBUFF),
-    [LUIE_BUFF_TYPE_UB_BUFF] = GetString(LUIE_STRING_BUFF_TYPE_UB_BUFF),
-    [LUIE_BUFF_TYPE_UB_DEBUFF] = GetString(LUIE_STRING_BUFF_TYPE_UB_DEBUFF),
-    [LUIE_BUFF_TYPE_GROUND_BUFF_TRACKER] = GetString(LUIE_STRING_BUFF_TYPE_GROUND_BUFF_TRACKER),
-    [LUIE_BUFF_TYPE_GROUND_DEBUFF_TRACKER] = GetString(LUIE_STRING_BUFF_TYPE_GROUND_DEBUFF_TRACKER),
-    [LUIE_BUFF_TYPE_GROUND_AOE_BUFF] = GetString(LUIE_STRING_BUFF_TYPE_GROUND_AOE_BUFF),
-    [LUIE_BUFF_TYPE_GROUND_AOE_DEBUFF] = GetString(LUIE_STRING_BUFF_TYPE_GROUND_AOE_DEBUFF),
-    [LUIE_BUFF_TYPE_ENVIRONMENT_BUFF] = GetString(LUIE_STRING_BUFF_TYPE_ENVIRONMENT_BUFF),
-    [LUIE_BUFF_TYPE_ENVIRONMENT_DEBUFF] = GetString(LUIE_STRING_BUFF_TYPE_ENVIRONMENT_DEBUFF),
-    [LUIE_BUFF_TYPE_NONE] = GetString(LUIE_STRING_BUFF_TYPE_NONE),
-}
-
 --- Routed buff container key --> unit tag for stealth/tooltip APIs.
 --- @param container string|nil
 --- @return string
@@ -1913,45 +1898,21 @@ function SpellCastBuffs.TooltipBottomLine(control, detailsLine, artificial, unit
         InformationTooltip:AddLine("", LUIE.Font.GetTooltipBodyFont(), ZO_NORMAL_TEXT:UnpackRGB())
         -- Add Ability ID Line
         if SpellCastBuffs.SV.TooltipAbilityId then
-            local labelAbilityId = control.effectId or "None"
+            local labelAbilityId = control.effectId or GetString(LUIE_STRING_BUFF_TOOLTIP_NONE)
             local isArtificial = labelAbilityId == "Fake" and true or artificial
             if isArtificial then
-                labelAbilityId = "Artificial"
+                labelAbilityId = GetString(LUIE_STRING_BUFF_TOOLTIP_ARTIFICIAL)
             end
-            InformationTooltip:AddHeaderLine("Ability ID", LUIE.Font.GetTooltipDetailFont(), detailsLine, TOOLTIP_HEADER_SIDE_LEFT, ZO_NORMAL_TEXT:UnpackRGB())
+            InformationTooltip:AddHeaderLine(GetString(LUIE_STRING_BUFF_TOOLTIP_ABILITY_ID), LUIE.Font.GetTooltipDetailFont(), detailsLine, TOOLTIP_HEADER_SIDE_LEFT, ZO_NORMAL_TEXT:UnpackRGB())
             InformationTooltip:AddHeaderLine(labelAbilityId, LUIE.Font.GetTooltipDetailFont(), detailsLine, TOOLTIP_HEADER_SIDE_RIGHT, 1, 1, 1)
             detailsLine = detailsLine + 1
         end
 
         -- Add Buff Type Line
         if SpellCastBuffs.SV.TooltipBuffType then
-            local buffType = control.buffType or LUIE_BUFF_TYPE_NONE
-            local effectId = control.effectId
-            if effectId and Effects.EffectOverride[effectId] and Effects.EffectOverride[effectId].unbreakable then
-                buffType = buffType + 2
-            end
-
-            -- Setup tooltips for player aoe trackers
-            if effectId and Effects.EffectGroundDisplay[effectId] then
-                buffType = buffType + 4
-            end
-
-            -- Setup tooltips for ground buff/debuff effects
-            if effectId and (Effects.AddGroundDamageAura[effectId] or (Effects.EffectOverride[effectId] and Effects.EffectOverride[effectId].groundLabel)) then
-                buffType = buffType + 6
-            end
-
-            -- Setup tooltips for Fake Player Offline Auras
-            if effectId and Effects.FakePlayerOfflineAura[effectId] then
-                if Effects.FakePlayerOfflineAura[effectId].ground then
-                    buffType = 6
-                else
-                    buffType = 5
-                end
-            end
-
-            InformationTooltip:AddHeaderLine("Type", LUIE.Font.GetTooltipDetailFont(), detailsLine, TOOLTIP_HEADER_SIDE_LEFT, ZO_NORMAL_TEXT:UnpackRGB())
-            InformationTooltip:AddHeaderLine(buffTypes[buffType], LUIE.Font.GetTooltipDetailFont(), detailsLine, TOOLTIP_HEADER_SIDE_RIGHT, 1, 1, 1)
+            local buffType = LUIE.GetStatsActiveEffectTooltipBuffType(control.effectId, control.buffType)
+            InformationTooltip:AddHeaderLine(GetString(LUIE_STRING_BUFF_TOOLTIP_TYPE), LUIE.Font.GetTooltipDetailFont(), detailsLine, TOOLTIP_HEADER_SIDE_LEFT, ZO_NORMAL_TEXT:UnpackRGB())
+            InformationTooltip:AddHeaderLine(LUIE.GetBuffTypeLabel(buffType), LUIE.Font.GetTooltipDetailFont(), detailsLine, TOOLTIP_HEADER_SIDE_RIGHT, 1, 1, 1)
             detailsLine = detailsLine + 1
         end
     end

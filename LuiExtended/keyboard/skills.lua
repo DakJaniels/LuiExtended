@@ -122,7 +122,7 @@ function LUIE.HookKeyboardStats()
             if LUIE.SpellCastBuffs.SV.TooltipAbilityId then
                 local labelAbilityId = control.effectId
                 if labelAbilityId == nil or false then
-                    labelAbilityId = "None"
+                    labelAbilityId = GetString(LUIE_STRING_BUFF_TOOLTIP_NONE)
                 end
                 if labelAbilityId == "Fake" then
                     control.artificial = true
@@ -132,7 +132,7 @@ function LUIE.HookKeyboardStats()
                     -- 4 Battleground Deserter, 5 Underdog Damage, 6 Underdog Healing, 7 Solo Queue XP, 8 Solo Queue AP.
                     labelAbilityId = LUIE.FormatStatsActiveEffectAbilityIdLabel(control.effectId, true)
                 end
-                GameTooltip:AddHeaderLine("Ability ID", "ZoFontWinT1", detailsLine, TOOLTIP_HEADER_SIDE_LEFT, ZO_NORMAL_TEXT:UnpackRGB())
+                GameTooltip:AddHeaderLine(GetString(LUIE_STRING_BUFF_TOOLTIP_ABILITY_ID), "ZoFontWinT1", detailsLine, TOOLTIP_HEADER_SIDE_LEFT, ZO_NORMAL_TEXT:UnpackRGB())
                 GameTooltip:AddHeaderLine(labelAbilityId, "ZoFontWinT1", detailsLine, TOOLTIP_HEADER_SIDE_RIGHT, 1, 1, 1)
                 detailsLine = detailsLine + 1
             end
@@ -141,8 +141,8 @@ function LUIE.HookKeyboardStats()
             if LUIE.SpellCastBuffs.SV.TooltipBuffType then
                 local buffTypeLookupId = control.isArtificial and nil or control.effectId
                 local buffType = LUIE.GetStatsActiveEffectTooltipBuffType(buffTypeLookupId, control.effectType)
-                GameTooltip:AddHeaderLine("Type", "ZoFontWinT1", detailsLine, TOOLTIP_HEADER_SIDE_LEFT, ZO_NORMAL_TEXT:UnpackRGB())
-                GameTooltip:AddHeaderLine(LUIE.buffTypes[buffType], "ZoFontWinT1", detailsLine, TOOLTIP_HEADER_SIDE_RIGHT, 1, 1, 1)
+                GameTooltip:AddHeaderLine(GetString(LUIE_STRING_BUFF_TOOLTIP_TYPE), "ZoFontWinT1", detailsLine, TOOLTIP_HEADER_SIDE_LEFT, ZO_NORMAL_TEXT:UnpackRGB())
+                GameTooltip:AddHeaderLine(LUIE.GetBuffTypeLabel(buffType), "ZoFontWinT1", detailsLine, TOOLTIP_HEADER_SIDE_RIGHT, 1, 1, 1)
                 detailsLine = detailsLine + 1
             end
         end
