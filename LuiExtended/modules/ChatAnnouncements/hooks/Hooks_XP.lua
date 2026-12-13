@@ -397,6 +397,7 @@ function ChatAnnouncements.Hooks.RegisterXP(ctx)
 
         local secondLine = ""
         if ChatAnnouncements.SV.XP.ExperienceLevelUpCA or ChatAnnouncements.SV.XP.ExperienceLevelUpCSA then
+            local secondLineParts = {}
             for pointType, amount in pairs(championPointsByType) do
                 if amount > 0 then
                     local disciplineData = CHAMPION_DATA_MANAGER:FindChampionDisciplineDataByType(pointType)
@@ -419,10 +420,12 @@ function ChatAnnouncements.Hooks.RegisterXP(ctx)
                         eventManager:RegisterForUpdate(moduleName .. "Printer", 25, ChatAnnouncements.PrintQueuedMessages, true)
                     end
                     if ChatAnnouncements.SV.XP.ExperienceLevelUpCSA then
-                        secondLine = secondLine .. zo_strformat(championPointTypeFormat2, amount, icon, disciplineName) .. "\n"
+                        secondLineParts[#secondLineParts + 1] = zo_strformat(championPointTypeFormat2, amount, icon, disciplineName)
+                        secondLineParts[#secondLineParts + 1] = "\n"
                     end
                 end
             end
+            secondLine = table.concat(secondLineParts)
         end
 
         if ChatAnnouncements.SV.XP.ExperienceLevelUpCSA then
