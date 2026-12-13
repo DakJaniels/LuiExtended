@@ -8,10 +8,11 @@ local LUIE = LUIE
 --- @class (partial) LUIE.MiniMap
 local MiniMap = LUIE.MiniMap
 
---- Centre character arrow (`LUIE_MiniMap_Player`, GetMapPlayerPosition heading) and camera pip
---- (`LUIE_MiniMap_PlayerCam`, GetPlayerCameraHeading). Both sit on the root control, anchored to the scroll
---- centre, and only show while the map follows the player. The camera-heading pip itself is the
---- world-map player pin in MiniMap_PinLayer, which stays visible in both modes (see IsPlayerPinEntryHidden).
+--- Centre character arrow (`LUIE_MiniMap_Player`, GetMapPlayerPosition heading) and camera arrow
+--- (`LUIE_MiniMap_PlayerCam`, GetPlayerCameraHeading). Both use the world-map player pip art at
+--- GetPlayerPinDrawSize and sit on the root control, anchored to the scroll centre. They only show
+--- while the map follows the player. The world-map player pin in MiniMap_PinLayer stays visible in
+--- both modes (see IsPlayerPinEntryHidden).
 --- @class LUIE.MiniMap.PlayerPip : ZO_InitializingObject
 --- @field panAndZoom LUIE.MiniMap.PanAndZoom
 --- @field player TextureControl
@@ -49,11 +50,10 @@ end
 
 function PlayerPip:ApplyDimensions()
     local drawSize = MiniMap.GetPlayerPinDrawSize()
-    local cameraSize = zo_round(drawSize * MiniMap.PLAYER_CAMERA_PIP_SIZE_RATIO)
     self.player:SetResizeToFitFile(false)
     self.player:SetDimensions(drawSize, drawSize)
     self.playerCam:SetResizeToFitFile(false)
-    self.playerCam:SetDimensions(cameraSize, cameraSize)
+    self.playerCam:SetDimensions(drawSize, drawSize)
 end
 
 function PlayerPip:ApplyColors()

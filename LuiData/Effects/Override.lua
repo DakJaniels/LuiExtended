@@ -4319,10 +4319,10 @@ local effectOverride =
     [267785] = { icon = "/esoui/art/icons/ability_werewolf_002_rend_a.dds", hide = true },                                   -- Rip and Tear self-heal
     [137321] = { tooltip = Tooltips.Skill_Major_Breach },                                                                    -- Major Breach (generic Sundered-status id)
 
-    [137287] = { icon = "/esoui/art/icons/ability_werewolf_007_a.dds", hide = true },                                        -- Feeding Frenzy stage 1 player buff 10s
-    [58813] = { icon = "/esoui/art/icons/ability_werewolf_007_a.dds", hide = true },                                         -- Feeding Frenzy stage 2 player buff 20s
+    [137287] = { icon = "/esoui/art/icons/ability_werewolf_007.dds", hide = true },                                        -- Feeding Frenzy stage 1 player buff 10s
+    [58813] = { icon = "/esoui/art/icons/ability_werewolf_007.dds", hide = true },                                         -- Feeding Frenzy stage 2 player buff 20s
     [131353] = { icon = "/esoui/art/icons/ability_werewolf_005_b.dds", hide = false },                                        -- Feeding Frenzy stage 3 player buff 30s
-    [58775] = { icon = "/esoui/art/icons/ability_werewolf_007_a.dds", hide = true },                                         -- Feeding Frenzy synergy registration
+    [58775] = { icon = "/esoui/art/icons/ability_werewolf_007.dds", hide = true },                                         -- Feeding Frenzy synergy registration
 
     [150999] = { hide = true },                                                                                              -- Call of the Hunt passive (Pack Leader)
 
