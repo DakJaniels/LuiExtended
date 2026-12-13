@@ -15,7 +15,7 @@ local linkCallbacksRegistered = false
 --- @param displayMessage string
 --- @param rawMessageText string
 function LUIE_ChatOutput:AddDeliveredLineToGamepadChatLog(displayMessage, rawMessageText)
-    if ZO_ChatSystem_ShouldUseKeyboardChatSystem() or not CHAT_MENU_GAMEPAD then
+    if ZO_ChatSystem_ShouldUseKeyboardChatSystem() then
         return
     end
     CHAT_MENU_GAMEPAD:AddMessage(displayMessage, CHAT_CATEGORY_SYSTEM, nil, nil, rawMessageText, nil, nil)

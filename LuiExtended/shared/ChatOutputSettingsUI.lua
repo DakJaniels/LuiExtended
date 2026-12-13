@@ -423,8 +423,8 @@ end
 
 --- LAM editbox calls getFunc at control creation; must always return a string (never nil).
 local function GetLibChatMessageTimePrefixFormatForSettingsDisplayLAM()
-    local ok, result = pcall(GetLibChatMessageTimePrefixFormatForSettingsDisplay)
-    if ok and type(result) == "string" and result ~= "" then
+    local result = GetLibChatMessageTimePrefixFormatForSettingsDisplay()
+    if type(result) == "string" and result ~= "" then
         return result
     end
     return LCM_TIME_FORMAT_FALLBACK

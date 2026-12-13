@@ -59,7 +59,7 @@ function LUIE.HookKeyboardIcons()
 
         -- slot
         local id = skillProgressionData:GetAbilityId()
-        local customIcon = GetAbilityIcon and GetAbilityIcon(id)
+        local customIcon = GetAbilityIcon(id)
         if customIcon then
             control.slotIcon:SetTexture(customIcon)
         else

@@ -543,7 +543,7 @@ end
 function PinLayer:RefreshLinks()
     self.linkPool:ReleaseAllObjects()
     local worldMapLinkContainer = ZO_WorldMapContainerKeepLinks
-    if not worldMapLinkContainer or not self.panAndZoom:HasMap() then
+    if not self.panAndZoom:HasMap() then
         return
     end
     local contentWidth = self.panAndZoom:GetContentWidth()
