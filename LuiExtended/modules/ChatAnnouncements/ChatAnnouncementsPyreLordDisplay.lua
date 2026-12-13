@@ -9,14 +9,6 @@ local LUIE = LUIE
 --- @class (partial) LUIE.ChatAnnouncements
 local ChatAnnouncements = LUIE.ChatAnnouncements
 
-local function BuildPrimaryTextLookup(stringIds)
-    local lookup = {}
-    for index = 1, #stringIds do
-        lookup[GetString(stringIds[index])] = true
-    end
-    return lookup
-end
-
 local PYRE_LORD_STRING_IDS =
 {
     LUIE_STRING_CA_DISPLAY_PL_ALIGNS_COVENANT,
@@ -38,7 +30,7 @@ local function CreatePrimaryTextLookups()
         return
     end
     primaryTextLookupsBuilt = true
-    pyreLordLookup = BuildPrimaryTextLookup(PYRE_LORD_STRING_IDS)
+    pyreLordLookup = ChatAnnouncements.CreatePrimaryTextLookup(PYRE_LORD_STRING_IDS)
 end
 
 --- @param primaryText string|nil

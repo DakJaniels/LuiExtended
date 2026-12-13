@@ -10,14 +10,6 @@ local LUIE = LUIE
 --- @class (partial) LUIE.ChatAnnouncements
 local ChatAnnouncements = LUIE.ChatAnnouncements
 
-local function BuildPrimaryTextLookup(stringIds)
-    local lookup = {}
-    for index = 1, #stringIds do
-        lookup[GetString(stringIds[index])] = true
-    end
-    return lookup
-end
-
 -- Room lines from client table 39248996, plus activity name id 115337253 index 306.
 local NOWHERE_VAULT_STRING_IDS =
 {
@@ -94,7 +86,7 @@ local function CreatePrimaryTextLookups()
         return
     end
     primaryTextLookupsBuilt = true
-    nowhereVaultLookup = BuildPrimaryTextLookup(NOWHERE_VAULT_STRING_IDS)
+    nowhereVaultLookup = ChatAnnouncements.CreatePrimaryTextLookup(NOWHERE_VAULT_STRING_IDS)
 end
 
 local function ResolveNowhereVaultSettings()

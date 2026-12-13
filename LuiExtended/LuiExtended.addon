@@ -120,6 +120,7 @@ modules/ChatAnnouncements/ChatAnnouncementsPlayerToPlayerHooks.lua
 modules/ChatAnnouncements/ChatAnnouncementsExperience.lua
 modules/ChatAnnouncements/ChatAnnouncementsCSA.lua
 modules/ChatAnnouncements/QuestCounterFilters.lua
+modules/ChatAnnouncements/_DisplayTextLookup.lua
 modules/ChatAnnouncements/ChatAnnouncementsNightMarketDisplay.lua
 modules/ChatAnnouncements/ChatAnnouncementsHighSeasDisplay.lua
 modules/ChatAnnouncements/ChatAnnouncementsPyreLordDisplay.lua
