@@ -121,7 +121,7 @@ function ChatAnnouncements.Hooks.RegisterCsaCallbacks(ctx)
         if hasCapstoneReward then
             return true
         end
-        if PROMOTIONAL_EVENT_MANAGER:IsShowingCapstoneDialog() or (PROMOTIONAL_EVENTS_CLAIM_CHOICE_DIALOG_GAMEPAD and PROMOTIONAL_EVENTS_CLAIM_CHOICE_DIALOG_GAMEPAD:ShouldShowCapstoneDialogOnClose()) then
+        if PROMOTIONAL_EVENT_MANAGER:IsShowingCapstoneDialog() or PROMOTIONAL_EVENTS_CLAIM_CHOICE_DIALOG_GAMEPAD:ShouldShowCapstoneDialogOnClose() then
             return true
         end
 

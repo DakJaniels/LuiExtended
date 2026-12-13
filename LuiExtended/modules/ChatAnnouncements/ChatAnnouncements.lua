@@ -2671,11 +2671,7 @@ function I.IsGemExtractionShowing()
     if keyboard and not keyboard:IsHidden() then
         return true
     end
-    local gamepad = ZO_CrownGemification_GamepadTopLevel
-    if gamepad and not gamepad:IsHidden() then
-        return true
-    end
-    return false
+    return not ZO_CrownGemification_GamepadTopLevel:IsHidden()
 end
 
 function I.IsGemExtractionActive()

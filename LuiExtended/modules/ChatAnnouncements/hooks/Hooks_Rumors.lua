@@ -11,9 +11,6 @@ local ChatAnnouncements = LUIE.ChatAnnouncements
 local ChatOutput = LUIE.ChatOutput
 
 local function GetRumorAnnouncementData(rumorId)
-    if not RUMOR_MANAGER then
-        return nil
-    end
     local rumorData = RUMOR_MANAGER:GetRumorData(rumorId)
     if not rumorData then
         rumorData = RUMOR_MANAGER:GetOrCreateRumorData(rumorId)

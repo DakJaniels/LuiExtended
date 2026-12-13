@@ -140,7 +140,7 @@ end
 ---
 function UnitFrames.BeginGroupElection()
     local electionType, _, descriptor = GetGroupElectionInfo()
-    if ZO_IsGroupElectionTypeCustom and ZO_IsGroupElectionTypeCustom(electionType) and descriptor == ZO_GROUP_ELECTION_DESCRIPTORS.READY_CHECK then
+    if ZO_IsGroupElectionTypeCustom(electionType) and descriptor == ZO_GROUP_ELECTION_DESCRIPTORS.READY_CHECK then
         UnitFrames.activeElection = true
         if UnitFrames.endElectionCallback then
             zo_removeCallLater(UnitFrames.endElectionCallback)
@@ -157,11 +157,11 @@ end
 function UnitFrames.UpdateElectionInfo(resultType)
     local electionType, timeRemainingSeconds, descriptor = GetGroupElectionInfo()
     UnitFrames.activeElection = timeRemainingSeconds and timeRemainingSeconds > 0
-    if UnitFrames.activeElection and ZO_IsGroupElectionTypeCustom and ZO_IsGroupElectionTypeCustom(electionType) then
+    if UnitFrames.activeElection and ZO_IsGroupElectionTypeCustom(electionType) then
         if descriptor == ZO_GROUP_ELECTION_DESCRIPTORS.READY_CHECK then
             UnitFrames.UpdateElectionIcons()
         end
-    elseif ZO_IsGroupElectionTypeCustom and ZO_IsGroupElectionTypeCustom(electionType) then
+    elseif ZO_IsGroupElectionTypeCustom(electionType) then
         -- Time remaining <= 0
         resultType = resultType or GROUP_ELECTION_RESULT_NOT_APPLICABLE
         UnitFrames.EndGroupElection(resultType)

@@ -87,7 +87,7 @@ function ChatAnnouncements.OnErrorSocialChat(_, error)
 end
 
 local function RegisterChatRouterPreHookOnce()
-    if chatRouterPreHookRegistered or not CHAT_ROUTER or not IsChatSystemAvailableForCurrentPlatform() then
+    if chatRouterPreHookRegistered or not IsChatSystemAvailableForCurrentPlatform() then
         return
     end
     chatRouterPreHookRegistered = true
@@ -109,7 +109,7 @@ local function RegisterChatRouterPreHookOnce()
 end
 
 local function RegisterFormatterPostHookOnce()
-    if formatterPostHookRegistered or not CHAT_ROUTER or not IsChatSystemAvailableForCurrentPlatform() then
+    if formatterPostHookRegistered or not IsChatSystemAvailableForCurrentPlatform() then
         return
     end
     formatterPostHookRegistered = true

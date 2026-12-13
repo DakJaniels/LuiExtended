@@ -16,10 +16,6 @@ local Internal = ChatAnnouncements.Internal
 
 --- @param ctx CAHookContext
 function ChatAnnouncements.Hooks.RegisterVengeance(ctx)
-    if not ZO_VENGEANCE_MANAGER then
-        return
-    end
-
     local eventManager = ctx.eventManager
     local moduleName = ctx.moduleName
 
