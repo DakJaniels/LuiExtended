@@ -34,6 +34,17 @@ LUIE.buffTypes =
     [LUIE_BUFF_TYPE_NONE] = GetString(LUIE_STRING_BUFF_TYPE_NONE),
 }
 
+--- Label for a LUIE_BUFF_TYPE_* value. A combined offset with no row uses the None label.
+--- @param buffType integer|nil
+--- @return string
+function LUIE.GetBuffTypeLabel(buffType)
+    local buffTypeLabel = LUIE.buffTypes[buffType]
+    if not buffTypeLabel then
+        return LUIE.buffTypes[LUIE_BUFF_TYPE_NONE]
+    end
+    return buffTypeLabel
+end
+
 local function ResolveAbilityTexture(stockTexture, customTexture)
     if LUIE.SV.CustomIcons and customTexture then
         return customTexture
