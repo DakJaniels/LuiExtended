@@ -44,7 +44,8 @@ end
 
 --- @return boolean
 function Internal.AnyVengeanceLoadoutAnnouncementEnabled()
-    return Internal.AnyExperienceLevelUpAnnouncementEnabled()
+    local vengeance = ChatAnnouncements.SV.Vengeance
+    return vengeance.LoadoutEquippedCA or vengeance.LoadoutEquippedCSA or vengeance.LoadoutEquippedAlert
 end
 
 --- @return boolean

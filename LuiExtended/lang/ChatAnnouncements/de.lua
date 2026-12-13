@@ -1519,6 +1519,9 @@ local strings =
     LUIE_STRING_LAM_CA_RUMOR_COMPLETE_TP = "Zeigt <<1>>, wenn ein Gerücht untersucht wurde.",
     LUIE_STRING_LAM_CA_RUMOR_START_FAILED = "Gerücht konnte nicht begonnen werden anzeigen - <<1>>",
     LUIE_STRING_LAM_CA_RUMOR_START_FAILED_TP = "Zeigt <<1>>, wenn ein Gerücht nicht begonnen werden kann.",
+    LUIE_STRING_LAM_CA_VENGEANCE_HEADER = "Vergeltung-Bekanntgaben",
+    LUIE_STRING_LAM_CA_VENGEANCE_LOADOUT_EQUIPPED = "Vergeltung-Ausstattung ausgerüstet anzeigen - <<1>>",
+    LUIE_STRING_LAM_CA_VENGEANCE_LOADOUT_EQUIPPED_TP = "Zeigt <<1>>, wenn eine Vergeltung-Ausstattung ausgerüstet wird.",
 
     LUIE_STRING_LAM_CA_DISPLAY_NIGHT_MARKET_REWARDS = "Nachtmarkt-Belohnung-erhalten-Nachrichten anzeigen - <<1>>",
     LUIE_STRING_LAM_CA_DISPLAY_NIGHT_MARKET_REWARDS_TP = "Zeigt <<1>> für erhaltene Nachtmarkt-Belohnungen (jede Belohnungszeile wird explizit abgeglichen, z. B. Aracs Opfer erhalten).",

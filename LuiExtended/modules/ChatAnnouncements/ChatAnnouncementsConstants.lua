@@ -344,6 +344,14 @@ ChatAnnouncements.Defaults =
         RumorStartFailedAlert = false,
     },
 
+    -- Vengeance (Cyrodiil Vengeance loadout equipped)
+    Vengeance =
+    {
+        LoadoutEquippedCA = true,
+        LoadoutEquippedCSA = true,
+        LoadoutEquippedAlert = false,
+    },
+
     -- Quest
     Quests =
     {
