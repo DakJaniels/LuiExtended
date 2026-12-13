@@ -422,7 +422,7 @@
         <Texture name="$(parent)_PlayerCam"
                  resizeToFitFile="true"
                  layer="1"
-                 textureFile="EsoUI/Art/MapPins/UI-WorldMapPlayerCameraPip.dds"
+                 textureFile="EsoUI/Art/MapPins/UI-WorldMapPlayerPip_white.dds"
                  alpha="1">
           <Anchor point="CENTER"
                   relativeTo="$(parent)_Scroll"

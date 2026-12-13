@@ -12,15 +12,12 @@
                         <Dimensions y="32" />
                         <Controls>
                                 <Backdrop name="$(parent)PreviewBG"
-                                          inherits="ZO_DefaultBackdrop"
+                                          inherits="ZO_ThinBackdrop"
                                           tier="LOW">
                                         <Dimensions x="110"
                                                     y="18" />
                                         <Anchor point="LEFT"
                                                 offsetX="ZO_COMBO_BOX_ENTRY_TEMPLATE_LABEL_PADDING" />
-                                        <Edge file="EsoUI/Art/ChatWindow/chatBorder.dds"
-                                              edgeFileWidth="128"
-                                              edgeFileHeight="16" />
                                 </Backdrop>
                                 <StatusBar name="$(parent)PreviewBar"
                                            inherits="ZO_DefaultStatusBar">
