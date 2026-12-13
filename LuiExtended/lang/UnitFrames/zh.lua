@@ -183,6 +183,8 @@ local strings =
     LUIE_STRING_LAM_UF_CFRAMESPT_XPCPBAR_TP = "显示玩家经验条。",
     LUIE_STRING_LAM_UF_CFRAMESPT_XPCPBARCOLOR = "根据冠军点数类型着色冠军经验条",
     LUIE_STRING_LAM_UF_CFRAMESPT_XPCPBARCOLOR_TP = "根据获得的冠军点的类型设置冠军经验条的颜色。",
+    LUIE_STRING_LAM_UF_CFRAMESPT_VETERANCYBAR = "玩家 - 显示老兵等级点数条",
+    LUIE_STRING_LAM_UF_CFRAMESPT_VETERANCYBAR_TP = "当老兵赛季进行中且你处于老兵进度区域时，在替代条上显示等级点数，而不是经验/冠军经验。坐骑、攻城器械与狼人仍优先显示。",
     LUIE_STRING_LAM_UF_LOWRESOURCE_HEALTH = "玩家 - 低血量% 阈值",
     LUIE_STRING_LAM_UF_LOWRESOURCE_HEALTH_TP = "确定将玩家血量标签文本着色为红色的血量阈值。",
     LUIE_STRING_LAM_UF_LOWRESOURCE_MAGICKA = "玩家 - 低耐力% 阈值",
@@ -265,11 +267,13 @@ local strings =
     LUIE_STRING_LAM_UF_CFRAMESR_LAYOUT = "团队框架布局",
     LUIE_STRING_LAM_UF_CFRAMESR_LAYOUT_TP = "选择团队框架的布局格式为'列数*行数'。",
     LUIE_STRING_LAM_UF_CFRAMESR_LAYOUT_BG = "战场团队框架布局（大型团队战）",
-    LUIE_STRING_LAM_UF_CFRAMESR_LAYOUT_BG_TP = "在队伍规模大于小队的大型团队战（6v6v6 和 9v9）中自动使用的布局形状。槽位数量跟随比赛的队伍规模：同一选项在 9v9 中为 1×9 / 3×3 / 9×1，在 6v6v6 中为 1×6 / 3×2 / 6×1。若启用间隔，则每3名成员添加一个间隔。竞技 4v4 队列使用小队框架。在比赛外可用 /luiufraid 6 或 /luiufraid 9 预览。",
+    LUIE_STRING_LAM_UF_CFRAMESR_LAYOUT_BG_TP = "在队伍规模大于小队的大型团队战（6v6v6 和 9v9）中自动使用的布局形状。槽位数量跟随比赛的队伍规模：同一选项在 9v9 中为 1×9 / 3×3 / 9×1，在 6v6v6 中为 1×6 / 3×2 / 6×1。两列每列保留 6 个框架，与团队布局 2×6 占用相同区域：9 人队伍在第一列排 6 人、第二列排 3 人，6 人队伍只排满一列。若启用间隔，则每3名成员添加一个间隔。竞技 4v4 队列使用小队框架。在比赛外可用 /luiufraid 6 或 /luiufraid 9 预览。",
     LUIE_STRING_LAM_UF_CFRAMESR_TEMPLATE = "团队框架模板",
     LUIE_STRING_LAM_UF_CFRAMESR_TEMPLATE_TP = "紧凑：单行生命条，名称显示在其上。扩展：更高的框架，顶部为名称 / 职责 / 职业行，中间为生命条，底部一行显示终极技能和药水图标、魔法 / 耐力条以及 DPS / HPS。底部一行仅显示在 LibGroupBroadcast 集成设置中启用的内容。",
     LUIE_STRING_LAM_UF_CFRAMESR_TEMPLATE_COMPACT = "紧凑",
     LUIE_STRING_LAM_UF_CFRAMESR_TEMPLATE_EXPANDED = "扩展",
+    LUIE_STRING_LAM_UF_CFRAMESR_HIDE_BACKGROUND = "隐藏扩展框架背景",
+    LUIE_STRING_LAM_UF_CFRAMESR_HIDE_BACKGROUND_TP = "隐藏扩展团队框架后面的黑色背景和边框。名称、生命条和底部一行仍然显示，包括终极技能和药水图标。生命条保留自己的背景。仅适用于扩展模板。",
     LUIE_STRING_LAM_UF_CFRAMESR_SPACER = "每4名成员添加间隔",
     LUIE_STRING_LAM_UF_CFRAMESR_SPACER_TP = "在团队成员框架之间添加小间隔，以可视化默认分组。",
     LUIE_STRING_LAM_UF_CFRAMESR_NAMECLIP = "团队名称裁剪位置",
@@ -458,6 +462,7 @@ local strings =
     LUIE_STRING_LAM_UF_RAID_LAYOUT_3X4 = "3×4",
     LUIE_STRING_LAM_UF_RAID_LAYOUT_6X2 = "6×2",
     LUIE_STRING_LAM_UF_RAID_LAYOUT_BG_COLUMN = "单列（1×9 / 1×6）",
+    LUIE_STRING_LAM_UF_RAID_LAYOUT_BG_TWO_COLUMN = "两列（2×6）",
     LUIE_STRING_LAM_UF_RAID_LAYOUT_BG_GRID = "每行3个（3×3 / 3×2）",
     LUIE_STRING_LAM_UF_RAID_LAYOUT_BG_ROW = "单行（9×1 / 6×1）",
     LUIE_STRING_LAM_UF_RAIDICON_CLASS_ONLY = "仅类图标",
@@ -669,4 +674,4 @@ local strings =
 
 }
 
-LUIE_RegisterStrings(strings, true)
+LUIE.RegisterStrings(strings, true)

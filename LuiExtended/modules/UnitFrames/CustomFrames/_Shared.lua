@@ -16,13 +16,14 @@ local LUIE = LUIE
 --- @field MOVER_ANCHOR_REGISTRY_KEYS string[]
 --- @field SMALL_GROUP_SIZE integer
 --- @field RAID_GROUP_SIZE integer
---- @field ForEachMovableAnchorFrame fun(callback: fun(registryKey: string, frame: LUIE_CustomFrameObject, tlw: LUIE_PositionableTopLevelWindow))
+--- @field ForEachMovableAnchorFrame fun(callback: fun(registryKey: string, frame: UnitFrames.CustomFrameObject, tlw: UnitFrames.PositionableTopLevelWindow))
 --- @field CreateLUIETopLevel fun(globalName: string, templateName: string): TopLevelWindow
 --- @field ApplyStackedMemberAnchors fun(parent: Control, unitTagPrefix: string, count: number, startIndex: number|nil)
 --- @field CreateMemberRangeFromVirtual fun(parent: Control, baseName: string, templateName: string, rangeMin: number, rangeMax: number)
---- @field RegisterCustomFrameHudFragment fun(tlw: LUIE_PositionableTopLevelWindow): ZO_HUDFadeSceneFragment
+--- @field RegisterCustomFrameHudFragment fun(tlw: UnitFrames.PositionableTopLevelWindow): ZO_HUDFadeSceneFragment
 --- @field IsCustomFrameHudScene fun(scene: ZO_Scene|nil): boolean
 --- @field CreateRegenAnimation fun(parent: Control, anchors: table|nil, dims: table|nil, alpha: number|nil, number: string): UnitFrames.RegenStripControl|nil
+--- @field CreateRegenTimeline fun(control: UnitFrames.RegenStripControl|nil): boolean
 --- @field ResizeRegenAnimation fun(control: UnitFrames.RegenStripControl|nil, dims: table)
 --- @field FitDecreasedArmorOverlay fun(control: Control|nil, usableWidth: number, usableHeight: number)
 --- @field SetHealthBarAbovePowerHalo fun(backdrop: Control, bar: StatusBarControl)
@@ -103,7 +104,7 @@ function Shared.CreateMemberRangeFromVirtual(parent, baseName, templateName, ran
     CreateControlRangeFromVirtual(baseName, parent, templateName, rangeMin, rangeMax)
 end
 
---- @param callback fun(registryKey: string, frame: LUIE_CustomFrameObject, tlw: LUIE_PositionableTopLevelWindow)
+--- @param callback fun(registryKey: string, frame: UnitFrames.CustomFrameObject, tlw: UnitFrames.PositionableTopLevelWindow)
 function Shared.ForEachMovableAnchorFrame(callback)
     --- @type UnitFrames
     local UnitFrames = LUIE.UnitFrames
@@ -123,7 +124,7 @@ function Shared.IsCustomFrameHudScene(scene)
 end
 
 --- Register one HUD fade fragment on all custom-frame gameplay scenes (ZOS UNIT_FRAMES parity).
---- @param tlw LUIE_PositionableTopLevelWindow
+--- @param tlw UnitFrames.PositionableTopLevelWindow
 --- @return ZO_HUDFadeSceneFragment
 function Shared.RegisterCustomFrameHudFragment(tlw)
     return LUIE.HudScene.RegisterHudFadeFragmentOnGameplayScenes(tlw)
@@ -161,13 +162,12 @@ function Shared.CreateRegenAnimation(parent, anchors, dims, alpha, number)
     control:SetAlpha(alpha or 0)
     control.regenDistanceMult = config.distanceMult
     control.regenOffsetXMult = config.offsetXMult
+    control.regenDims = dims
 
     for i = 0, MAX_ANCHORS - 1 do
         local isValid, _, _, _, _, offsetY = control:GetAnchor(i)
         if isValid then
             control.regenOffsetY = offsetY
-            control.timeline = ANIMATION_MANAGER:CreateTimelineFromVirtual("LUIE_RegenAnimationTemplate", control)
-            control.animation = control.timeline:GetAnimation(1) --- @type AnimationObjectTranslate
             Shared.ResizeRegenAnimation(control, dims)
             return control
         end
@@ -179,6 +179,28 @@ function Shared.CreateRegenAnimation(parent, anchors, dims, alpha, number)
     return nil
 end
 
+--- @param control UnitFrames.RegenStripControl|nil
+--- @return boolean
+function Shared.CreateRegenTimeline(control)
+    if not control then
+        return false
+    end
+    if control.timeline and control.animation then
+        return true
+    end
+
+    control.timeline = ANIMATION_MANAGER:CreateTimelineFromVirtual("LUIE_RegenAnimationTemplate", control)
+    control.animation = control.timeline:GetAnimation(1) --- @type AnimationObjectTranslate
+    local dims = control.regenDims
+    if dims == nil or #dims ~= 2 then
+        local parent = control:GetParent()
+        dims = parent and { parent:GetDimensions() } or nil
+        control.regenDims = dims
+    end
+    Shared.ResizeRegenAnimation(control, dims)
+    return control.animation ~= nil
+end
+
 --- Size one regen/degen strip for a bar of the given dimensions and recompute its translate offsets.
 --- dims[1] is the usable bar width, dims[2] the usable bar height; the strip (regenleft/right.dds, 64x32) is drawn
 --- 1.9 x / 0.85 x the usable height so its aspect stays close to the file's 2:1 and never exceeds the bar.
@@ -187,11 +209,15 @@ end
 --- @param control UnitFrames.RegenStripControl|nil
 --- @param dims table { usableWidth, usableHeight }
 function Shared.ResizeRegenAnimation(control, dims)
-    if not control or not control.animation or dims == nil or #dims ~= 2 then
+    if not control or dims == nil or #dims ~= 2 then
         return
     end
 
+    control.regenDims = dims
     control:SetDimensions(dims[2] * 1.9, dims[2] * 0.85)
+    if not control.animation then
+        return
+    end
     local distance = dims[1] * control.regenDistanceMult
     local offsetX = dims[1] * control.regenOffsetXMult
     local offsetY = control.regenOffsetY or 0

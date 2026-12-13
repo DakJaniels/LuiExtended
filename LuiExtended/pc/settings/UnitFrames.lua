@@ -110,12 +110,14 @@ local raidLayoutValues = { "1 x 12", "2 x 6", "3 x 4", "6 x 2" }
 local raidLayoutBattlegroundChoices =
 {
     GetString(LUIE_STRING_LAM_UF_RAID_LAYOUT_BG_COLUMN),
+    GetString(LUIE_STRING_LAM_UF_RAID_LAYOUT_BG_TWO_COLUMN),
     GetString(LUIE_STRING_LAM_UF_RAID_LAYOUT_BG_GRID),
     GetString(LUIE_STRING_LAM_UF_RAID_LAYOUT_BG_ROW),
 }
 local raidLayoutBattlegroundValues =
 {
     UnitFrames.RAID_LAYOUT_BATTLEGROUND_COLUMN,
+    UnitFrames.RAID_LAYOUT_BATTLEGROUND_TWO_COLUMN,
     UnitFrames.RAID_LAYOUT_BATTLEGROUND_GRID,
     UnitFrames.RAID_LAYOUT_BATTLEGROUND_ROW,
 }
@@ -153,7 +155,7 @@ local customIconPositionValues =
     UnitFrames.CUSTOM_ICON_POSITION_REPLACE_CLASS,
 }
 
-local formatOptionChoices, formatOptionValues = UnitFrames.GetFormatOptionMenus()
+local formatOptionChoices, formatOptionValues
 
 local Whitelist, WhitelistValues = {}, {}
 
@@ -224,7 +226,8 @@ function UnitFrames.CreateSettings()
             UnitFrames.CustomFramesSetMovingState(false)
         end,
     }
-
+    SettingsAPI.RegisterDeferredLamOptions(LUIE.name .. "UnitFramesOptions", panelDataUnitFrames, function ()
+    formatOptionChoices, formatOptionValues = UnitFrames.GetFormatOptionMenus()
     local optionsDataUnitFrames = {}
 
     -- Unit Frames module description
@@ -1718,6 +1721,25 @@ function UnitFrames.CreateSettings()
                 default = Defaults.PlayerChampionColour,
                 disabled = function ()
                     return not (LUIE.SV.UnitFrames_Enabled and Settings.CustomFramesPlayer and Settings.PlayerEnableAltbarXP)
+                end,
+            },
+            {
+                -- Display Veterancy Rank Points Bar
+                type = "checkbox",
+                name = GetString(LUIE_STRING_LAM_UF_CFRAMESPT_VETERANCYBAR),
+                tooltip = GetString(LUIE_STRING_LAM_UF_CFRAMESPT_VETERANCYBAR_TP),
+                getFunc = function ()
+                    return Settings.PlayerEnableAltbarVeterancy
+                end,
+                setFunc = function (value)
+                    Settings.PlayerEnableAltbarVeterancy = value
+                    UnitFrames.CustomFramesSetupAlternative()
+                    UnitFrames.CustomFramesApplyLayoutPlayerFrame(false)
+                end,
+                width = "full",
+                default = Defaults.PlayerEnableAltbarVeterancy,
+                disabled = function ()
+                    return not (LUIE.SV.UnitFrames_Enabled and Settings.CustomFramesPlayer)
                 end,
             },
             {
@@ -3390,6 +3412,24 @@ function UnitFrames.CreateSettings()
                 end,
             },
             {
+                -- Expanded template: hide the outer black frame fill. Health bar and bottom row stay.
+                type = "checkbox",
+                name = GetString(LUIE_STRING_LAM_UF_CFRAMESR_HIDE_BACKGROUND),
+                tooltip = GetString(LUIE_STRING_LAM_UF_CFRAMESR_HIDE_BACKGROUND_TP),
+                getFunc = function ()
+                    return Settings.RaidExpandedHideBackground
+                end,
+                setFunc = function (value)
+                    Settings.RaidExpandedHideBackground = value
+                    UnitFrames.CustomFramesApplyLayoutRaid(false)
+                end,
+                width = "full",
+                default = Defaults.RaidExpandedHideBackground,
+                disabled = function ()
+                    return not (LUIE.SV.UnitFrames_Enabled and Settings.CustomFramesRaid and Settings.RaidFrameTemplate == UnitFrames.RAID_FRAME_TEMPLATE_EXPANDED)
+                end,
+            },
+            {
                 -- Player Name Display Method (Group/Raid)
                 type = "dropdown",
                 name = GetString(LUIE_STRING_LAM_UF_COMMON_NAMEDISPLAY_GROUPRAID),
@@ -5006,9 +5046,13 @@ function UnitFrames.CreateSettings()
                 end,
                 setFunc = function (value)
                     Settings.CompanionAbilityTrack.enabled = value
+                    if value and not UnitFrames.CompanionAbilityTrack.companionAbilityTrackData then
+                        UnitFrames.CompanionAbilityTrack.CreateCompanionAbilityTrackData()
+                        UnitFrames.CompanionAbilityTrack.companionAbilityTrackData:Initialize()
+                    end
                     UnitFrames.CustomFramesApplyLayoutCompanion(false)
-                    if UnitFrames.companionAbilityTrack then
-                        UnitFrames.companionAbilityTrack:RefreshAll()
+                    if UnitFrames.CompanionAbilityTrack.companionAbilityTrackData then
+                        UnitFrames.CompanionAbilityTrack.companionAbilityTrackData:RefreshAll()
                     end
                 end,
                 width = "full",
@@ -5046,9 +5090,7 @@ function UnitFrames.CreateSettings()
                 end,
                 setFunc = function (value)
                     Settings.CompanionAbilityTrack.showEffectTimer = value
-                    if UnitFrames.companionAbilityTrack then
-                        UnitFrames.companionAbilityTrack:RefreshAll()
-                    end
+                    UnitFrames.CompanionAbilityTrack.companionAbilityTrackData:RefreshAll()
                 end,
                 width = "full",
                 default = Defaults.CompanionAbilityTrack.showEffectTimer,
@@ -5065,9 +5107,7 @@ function UnitFrames.CreateSettings()
                 end,
                 setFunc = function (value)
                     Settings.CompanionAbilityTrack.showStacks = value
-                    if UnitFrames.companionAbilityTrack then
-                        UnitFrames.companionAbilityTrack:RefreshAll()
-                    end
+                    UnitFrames.CompanionAbilityTrack.companionAbilityTrackData:RefreshAll()
                 end,
                 width = "full",
                 default = Defaults.CompanionAbilityTrack.showStacks,
@@ -6065,7 +6105,6 @@ function UnitFrames.CreateSettings()
         },
     }
 
-    -- Register the settings panel
-    LAM:RegisterAddonPanel(LUIE.name .. "UnitFramesOptions", panelDataUnitFrames)
-    LAM:RegisterOptionControls(LUIE.name .. "UnitFramesOptions", optionsDataUnitFrames)
+    return optionsDataUnitFrames
+    end)
 end

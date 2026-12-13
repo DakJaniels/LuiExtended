@@ -987,7 +987,11 @@ function CastBar.CreateCastBar()
     else
         fontString = "ZoFontGameMedium"
     end
-    topLevelWindows.castBar = windowManager:GetControlByName("LUIE_ACTIONBAR_CASTBAR_TLC")
+    local castBarControl = windowManager:GetControlByName("LUIE_ACTIONBAR_CASTBAR_TLC")
+    if not castBarControl then
+        castBarControl = CreateControlFromVirtual("LUIE_ACTIONBAR_CASTBAR_TLC", GuiRoot, "LUIE_ACTIONBAR_CASTBAR_TLC_Template")
+    end
+    topLevelWindows.castBar = castBarControl
     topLevelWindows.castBar:SetDimensions(ActionBar.SV.CastBarSizeW + ActionBar.SV.CastBarIconSize + 4, ActionBar.SV.CastBarSizeH)
 
     topLevelWindows.castBar.preview = topLevelWindows.castBar:GetNamedChild("_Preview")

@@ -255,6 +255,8 @@ local strings =
     LUIE_STRING_LAM_UF_CFRAMESPT_XPCPBAR_TP = "Zeigt eine Leiste an, die den Erfahrungsgewinn des Spielers verfolgt.",
     LUIE_STRING_LAM_UF_CFRAMESPT_XPCPBARCOLOR = "Champion-EP-Leiste nach Punkttyp einfärben",
     LUIE_STRING_LAM_UF_CFRAMESPT_XPCPBARCOLOR_TP = "Legt die Farbe der Champion-EP-Leiste abhängig vom Typ des verdienten Champion-Punkts fest.",
+    LUIE_STRING_LAM_UF_CFRAMESPT_VETERANCYBAR = "Spieler - Veterancy-Rangpunkte-Leiste anzeigen",
+    LUIE_STRING_LAM_UF_CFRAMESPT_VETERANCYBAR_TP = "Wenn eine Veterancy-Saison aktiv ist und Ihr euch in einer Veterancy-Fortschrittszone befindet, zeigt die alternative Leiste Rangpunkte statt EP/Champion-EP. Reittier, Belagerungswaffe und Werwolf haben weiterhin Vorrang.",
     LUIE_STRING_LAM_UF_CFRAMESPVP_HEADER = "Benutzerdefinierte Einheitenfenster (PvP-Zielfenster)",
     LUIE_STRING_LAM_UF_CFRAMESPVP_TARGETFRAME = "PvP-Zielfenster aktivieren",
     LUIE_STRING_LAM_UF_CFRAMESPVP_TARGETFRAME_HEIGHT = "PvP-Ziel-Leistenhöhe",
@@ -265,11 +267,13 @@ local strings =
     LUIE_STRING_LAM_UF_CFRAMESR_LAYOUT = "Schlachtzugfenster-Layout",
     LUIE_STRING_LAM_UF_CFRAMESR_LAYOUT_TP = "Wähle das Layout des Schlachtzugfensters im Format 'Spalten*Zeilen'.",
     LUIE_STRING_LAM_UF_CFRAMESR_LAYOUT_BG = "Schlachtfeld-Schlachtzuglayout (Große Teamkämpfe)",
-    LUIE_STRING_LAM_UF_CFRAMESR_LAYOUT_BG_TP = "Layoutform, die automatisch in Großen Teamkämpfen (6v6v6 und 9v9) verwendet wird, in denen das Team größer als eine kleine Gruppe ist. Die Anzahl der Plätze folgt der Teamgröße des Matches, dieselbe Auswahl ergibt also 1 x 9 / 3 x 3 / 9 x 1 im 9v9 und 1 x 6 / 3 x 2 / 6 x 1 im 6v6v6. Abstände (falls aktiviert) werden nach jeweils 3 Mitgliedern eingefügt. Die kompetitive 4v4-Warteschlange verwendet die Gruppenrahmen. Vorschau außerhalb eines Matches mit /luiufraid 6 oder /luiufraid 9.",
+    LUIE_STRING_LAM_UF_CFRAMESR_LAYOUT_BG_TP = "Layoutform, die automatisch in Großen Teamkämpfen (6v6v6 und 9v9) verwendet wird, in denen das Team größer als eine kleine Gruppe ist. Die Anzahl der Plätze folgt der Teamgröße des Matches, dieselbe Auswahl ergibt also 1 x 9 / 3 x 3 / 9 x 1 im 9v9 und 1 x 6 / 3 x 2 / 6 x 1 im 6v6v6. Zwei Spalten behält 6 Rahmen pro Spalte, dieselbe Fläche wie das Schlachtzuglayout 2 x 6: ein Team von 9 füllt 6 in der ersten Spalte und 3 in der zweiten, ein Team von 6 füllt eine Spalte. Abstände (falls aktiviert) werden nach jeweils 3 Mitgliedern eingefügt. Die kompetitive 4v4-Warteschlange verwendet die Gruppenrahmen. Vorschau außerhalb eines Matches mit /luiufraid 6 oder /luiufraid 9.",
     LUIE_STRING_LAM_UF_CFRAMESR_TEMPLATE = "Schlachtzugfenster-Vorlage",
     LUIE_STRING_LAM_UF_CFRAMESR_TEMPLATE_TP = "Kompakt: einzeilige Lebensleiste mit dem Namen darauf. Erweitert: höheres Fenster mit einer Zeile für Name / Rolle / Klasse oben, der Lebensleiste in der Mitte und einer unteren Zeile für Ultimate- und Tranksymbole, Magicka- / Ausdauerleisten und DPS / HPS. Die untere Zeile zeigt nur, was in den LibGroupBroadcast-Integrationseinstellungen aktiviert ist.",
     LUIE_STRING_LAM_UF_CFRAMESR_TEMPLATE_COMPACT = "Kompakt",
     LUIE_STRING_LAM_UF_CFRAMESR_TEMPLATE_EXPANDED = "Erweitert",
+    LUIE_STRING_LAM_UF_CFRAMESR_HIDE_BACKGROUND = "Erweiterten Rahmenhintergrund ausblenden",
+    LUIE_STRING_LAM_UF_CFRAMESR_HIDE_BACKGROUND_TP = "Blendet den schwarzen Hintergrund und den Rand hinter dem erweiterten Schlachtzugfenster aus. Name, Lebensleiste und die untere Zeile bleiben, einschließlich Ultimate- und Tranksymbole. Die Lebensleiste behält ihren eigenen Hintergrund. Gilt für die Vorlage Erweitert.",
     LUIE_STRING_LAM_UF_CFRAMESR_LUIEFRAMESENABLE = "Benutzerdefinierte SCHLACHTZUG-Fenster aktivieren",
     LUIE_STRING_LAM_UF_CFRAMESR_LUIEFRAMESENABLE_TP = "Erstellt benutzerdefinierte Schlachtzug-Einheitenfenster. Wenn keine benutzerdefinierten Gruppenfenster verwendet werden, wird dieses Schlachtzugfenster auch für kleine Gruppen verwendet.",
     LUIE_STRING_LAM_UF_CFRAMESR_NAMECLIP = "Schlachtzugname-Beschneidungsposition",
@@ -538,6 +542,7 @@ local strings =
     LUIE_STRING_LAM_UF_RAID_LAYOUT_3X4 = "3 x 4",
     LUIE_STRING_LAM_UF_RAID_LAYOUT_6X2 = "6 x 2",
     LUIE_STRING_LAM_UF_RAID_LAYOUT_BG_COLUMN = "Eine Spalte (1 x 9 / 1 x 6)",
+    LUIE_STRING_LAM_UF_RAID_LAYOUT_BG_TWO_COLUMN = "Zwei Spalten (2 x 6)",
     LUIE_STRING_LAM_UF_RAID_LAYOUT_BG_GRID = "Dreierreihen (3 x 3 / 3 x 2)",
     LUIE_STRING_LAM_UF_RAID_LAYOUT_BG_ROW = "Eine Zeile (9 x 1 / 6 x 1)",
     LUIE_STRING_UF_RAID_LAYOUT = "1 x 12",
@@ -671,4 +676,4 @@ local strings =
 
 }
 
-LUIE_RegisterStrings(strings, true)
+LUIE.RegisterStrings(strings, true)

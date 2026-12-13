@@ -14,15 +14,16 @@ local MiniMap = LUIE.MiniMap
 
 -- Zoom controls ----------------------------------------------------------------
 
-LUIE_MINIMAP_FADE_TRIGGER_COMMANDS =
+local FADE_TRIGGER_COMMANDS =
 {
     REVEAL = "REVEAL",
     FADE_COMPLETE = "FADE_COMPLETE",
 }
+MiniMap.FADE_TRIGGER_COMMANDS = FADE_TRIGGER_COMMANDS
 
 --- Zoom controls (zoom buttons, zoom label): revealed on mouse or zoom, faded back out after a hold.
 --- The hold and the fade are one ZO_AlphaAnimation per control, so there is no timer and no OnUpdate.
---- @class LUIE_MiniMap_FadeStateMachine : ZO_StateMachine_Base
+--- @class LUIE.MiniMap.FadeStateMachine : ZO_StateMachine_Base
 --- @field animatedControls Control[]
 --- @field alphaAnimations ZO_AlphaAnimation[]
 --- @field maxAlpha number
@@ -32,7 +33,8 @@ LUIE_MINIMAP_FADE_TRIGGER_COMMANDS =
 --- @field idleState ZO_StateMachine_State
 --- @field applyRevealed fun()
 --- @field applyIdle fun()
-LUIE_MiniMap_FadeStateMachine = ZO_StateMachine_Base:Subclass()
+local FadeStateMachine = ZO_StateMachine_Base:Subclass()
+MiniMap.FadeStateMachine = FadeStateMachine
 
 --- @param stateMachineName string
 --- @param animatedControls Control[]
@@ -40,10 +42,10 @@ LUIE_MiniMap_FadeStateMachine = ZO_StateMachine_Base:Subclass()
 --- @param fadeMilliseconds number
 --- @param applyRevealed fun()
 --- @param applyIdle fun()
---- @return LUIE_MiniMap_FadeStateMachine
-function LUIE_MiniMap_FadeStateMachine:New(stateMachineName, animatedControls, maxAlpha, fadeMilliseconds, applyRevealed, applyIdle)
+--- @return LUIE.MiniMap.FadeStateMachine
+function FadeStateMachine:New(stateMachineName, animatedControls, maxAlpha, fadeMilliseconds, applyRevealed, applyIdle)
     local object = ZO_StateMachine_Base.New(self, stateMachineName, animatedControls, maxAlpha, fadeMilliseconds, applyRevealed, applyIdle)
-    --- @cast object LUIE_MiniMap_FadeStateMachine
+    --- @cast object LUIE.MiniMap.FadeStateMachine
     return object
 end
 
@@ -53,7 +55,7 @@ end
 --- @param fadeMilliseconds number
 --- @param applyRevealed fun()
 --- @param applyIdle fun()
-function LUIE_MiniMap_FadeStateMachine:Initialize(stateMachineName, animatedControls, maxAlpha, fadeMilliseconds, applyRevealed, applyIdle)
+function FadeStateMachine:Initialize(stateMachineName, animatedControls, maxAlpha, fadeMilliseconds, applyRevealed, applyIdle)
     ZO_StateMachine_Base.Initialize(self, stateMachineName)
 
     self.animatedControls = animatedControls
@@ -70,7 +72,7 @@ function LUIE_MiniMap_FadeStateMachine:Initialize(stateMachineName, animatedCont
         self.alphaAnimations[controlIndex] = alphaAnimation
     end
 
-    local commands = LUIE_MINIMAP_FADE_TRIGGER_COMMANDS
+    local commands = FADE_TRIGGER_COMMANDS
 
     self.idleState = self:AddState("Idle")
     self.revealedState = self:AddState("Revealed")
@@ -95,13 +97,13 @@ function LUIE_MiniMap_FadeStateMachine:Initialize(stateMachineName, animatedCont
 end
 
 --- @return boolean
-function LUIE_MiniMap_FadeStateMachine:IsRevealed()
+function FadeStateMachine:IsRevealed()
     return self:GetCurrentState() == self.revealedState
 end
 
 --- Stops a running hold or fade. ZO_AlphaAnimation fires its OnStop callback even when stopped early, so the
 --- generation count is what tells a cancelled fade from a finished one.
-function LUIE_MiniMap_FadeStateMachine:CancelFade()
+function FadeStateMachine:CancelFade()
     self.fadeGeneration = self.fadeGeneration + 1
     for animationIndex = 1, #self.alphaAnimations do
         self.alphaAnimations[animationIndex]:Stop()
@@ -109,17 +111,17 @@ function LUIE_MiniMap_FadeStateMachine:CancelFade()
 end
 
 --- Full alpha now, no fade queued. Used while the mouse is over the controls.
-function LUIE_MiniMap_FadeStateMachine:Reveal()
+function FadeStateMachine:Reveal()
     self:CancelFade()
     if self:IsRevealed() then
         self.applyRevealed()
         return
     end
-    self:FireCallbacks(LUIE_MINIMAP_FADE_TRIGGER_COMMANDS.REVEAL)
+    self:FireCallbacks(FADE_TRIGGER_COMMANDS.REVEAL)
 end
 
 --- @param holdMilliseconds number Time at full alpha before the fade starts.
-function LUIE_MiniMap_FadeStateMachine:ScheduleFade(holdMilliseconds)
+function FadeStateMachine:ScheduleFade(holdMilliseconds)
     if not self:IsRevealed() then
         return
     end
@@ -129,7 +131,7 @@ function LUIE_MiniMap_FadeStateMachine:ScheduleFade(holdMilliseconds)
         if self.fadeGeneration ~= fadeGeneration then
             return
         end
-        self:FireCallbacks(LUIE_MINIMAP_FADE_TRIGGER_COMMANDS.FADE_COMPLETE)
+        self:FireCallbacks(FADE_TRIGGER_COMMANDS.FADE_COMPLETE)
     end
     -- ZO_AlphaAnimation:FadeOut scales the duration by the control's current alpha, so a 0.4 alpha label
     -- would otherwise fade in 0.4 of the configured time (EsoUI/Libraries/ZO_Animation/ZO_AlphaAnimation.lua).
@@ -150,16 +152,16 @@ function LUIE_MiniMap_FadeStateMachine:ScheduleFade(holdMilliseconds)
 end
 
 --- @param holdMilliseconds number
-function LUIE_MiniMap_FadeStateMachine:RevealThenFade(holdMilliseconds)
+function FadeStateMachine:RevealThenFade(holdMilliseconds)
     self:Reveal()
     self:ScheduleFade(holdMilliseconds)
 end
 
 --- Back to the idle state with no animation pending.
-function LUIE_MiniMap_FadeStateMachine:Shutdown()
+function FadeStateMachine:Shutdown()
     self:CancelFade()
     if self:IsRevealed() then
-        self:FireCallbacks(LUIE_MINIMAP_FADE_TRIGGER_COMMANDS.FADE_COMPLETE)
+        self:FireCallbacks(FADE_TRIGGER_COMMANDS.FADE_COMPLETE)
     else
         self.applyIdle()
     end
@@ -167,7 +169,7 @@ end
 
 -- Drag bar ---------------------------------------------------------------
 
-LUIE_MINIMAP_DRAG_BAR_TRIGGER_COMMANDS =
+local DRAG_BAR_TRIGGER_COMMANDS =
 {
     PADLOCK_LOCK = "PADLOCK_LOCK",
     SETTINGS_LOCK = "SETTINGS_LOCK",
@@ -175,28 +177,30 @@ LUIE_MINIMAP_DRAG_BAR_TRIGGER_COMMANDS =
     MOUSE_ENTER = "MOUSE_ENTER",
     MOUSE_EXIT = "MOUSE_EXIT",
 }
+MiniMap.DRAG_BAR_TRIGGER_COMMANDS = DRAG_BAR_TRIGGER_COMMANDS
 
 --- Padlock + drag-handle bar. Unlocked: always shown. Locked: invisible (alpha 0, still mouse enabled) until the
 --- mouse enters the bar; it stays shown until the MouseIsOver update (MiniMap_Input) reports the mouse has left.
 --- LockedAwaitingMouseExit keeps the bar visible right after a padlock click so the closed lock is seen.
---- @class LUIE_MiniMap_DragBarStateMachine : ZO_StateMachine_Base
---- @field frame LUIE_MiniMap_Frame
-LUIE_MiniMap_DragBarStateMachine = ZO_StateMachine_Base:Subclass()
+--- @class LUIE.MiniMap.DragBarStateMachine : ZO_StateMachine_Base
+--- @field frame LUIE.MiniMap.Frame
+local DragBarStateMachine = ZO_StateMachine_Base:Subclass()
+MiniMap.DragBarStateMachine = DragBarStateMachine
 
---- @param frame LUIE_MiniMap_Frame
---- @return LUIE_MiniMap_DragBarStateMachine
-function LUIE_MiniMap_DragBarStateMachine:New(frame)
+--- @param frame LUIE.MiniMap.Frame
+--- @return LUIE.MiniMap.DragBarStateMachine
+function DragBarStateMachine:New(frame)
     local object = ZO_StateMachine_Base.New(self, frame)
-    --- @cast object LUIE_MiniMap_DragBarStateMachine
+    --- @cast object LUIE.MiniMap.DragBarStateMachine
     return object
 end
 
---- @param frame LUIE_MiniMap_Frame
-function LUIE_MiniMap_DragBarStateMachine:Initialize(frame)
+--- @param frame LUIE.MiniMap.Frame
+function DragBarStateMachine:Initialize(frame)
     ZO_StateMachine_Base.Initialize(self, "LUIE_MINIMAP_DRAG_BAR_STATE_MACHINE")
     self.frame = frame
 
-    local commands = LUIE_MINIMAP_DRAG_BAR_TRIGGER_COMMANDS
+    local commands = DRAG_BAR_TRIGGER_COMMANDS
 
     self:AddState("Unlocked")
     self:AddState("LockedAwaitingMouseExit")
@@ -242,7 +246,7 @@ function LUIE_MiniMap_DragBarStateMachine:Initialize(frame)
     end
 end
 
-function LUIE_MiniMap_DragBarStateMachine:Start()
+function DragBarStateMachine:Start()
     if MiniMap.SV.lockPosition == true then
         self:SetCurrentState("LockedHidden")
     else
@@ -251,10 +255,10 @@ function LUIE_MiniMap_DragBarStateMachine:Start()
 end
 
 --- Settings toggle for lockPosition (padlock clicks fire PADLOCK_LOCK / UNLOCK directly from input).
-function LUIE_MiniMap_DragBarStateMachine:NotifySettingsLockChanged()
+function DragBarStateMachine:NotifySettingsLockChanged()
     if MiniMap.SV.lockPosition == true then
-        self:FireCallbacks(LUIE_MINIMAP_DRAG_BAR_TRIGGER_COMMANDS.SETTINGS_LOCK)
+        self:FireCallbacks(DRAG_BAR_TRIGGER_COMMANDS.SETTINGS_LOCK)
     else
-        self:FireCallbacks(LUIE_MINIMAP_DRAG_BAR_TRIGGER_COMMANDS.UNLOCK)
+        self:FireCallbacks(DRAG_BAR_TRIGGER_COMMANDS.UNLOCK)
     end
 end

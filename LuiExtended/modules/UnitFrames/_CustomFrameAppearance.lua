@@ -267,7 +267,7 @@ local function ApplyCustomFrameHealthTextures(healthFrame, texture, isRoundTextu
     end
     healthFrame.shield:SetTexture(texture)
     if healthFrame.shieldLayers then
-        LUIE.PlayerDamageShieldLayers.RefreshFromSavedHealth()
+        UnitFrames.PlayerDamageShieldLayers.RefreshFromSavedHealth()
     end
     healthFrame.trauma:SetTexture(texture)
     if healthFrame.invulnerable then

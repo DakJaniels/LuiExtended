@@ -14,7 +14,7 @@ local strings =
     LUIE_STRING_SCB_WINDOWTITLE_TARGETDEBUFFS = "Malus de la cible",
     LUIE_STRING_SCB_WINDOWTITLE_PROMINENTBUFFS = "Bonus Importants",
     LUIE_STRING_SCB_WINDOWTITLE_PROMINENTDEBUFFS = "Malus Importants",
-    LUIE_STRING_BUFF_TYPE_BUFF = "Chamois",
+    LUIE_STRING_BUFF_TYPE_BUFF = "Buff",
     LUIE_STRING_BUFF_TYPE_DEBUFF = "Débuff",
     LUIE_STRING_BUFF_TYPE_UB_BUFF = "Buff cosmétique",
     LUIE_STRING_BUFF_TYPE_UB_DEBUFF = "Débuff incassable",
@@ -25,6 +25,10 @@ local strings =
     LUIE_STRING_BUFF_TYPE_ENVIRONMENT_BUFF = "Amélioration de zone",
     LUIE_STRING_BUFF_TYPE_ENVIRONMENT_DEBUFF = "Danger",
     LUIE_STRING_BUFF_TYPE_NONE = "Aucun",
+    LUIE_STRING_BUFF_TOOLTIP_TYPE = "Type",
+    LUIE_STRING_BUFF_TOOLTIP_ABILITY_ID = "ID de capacité",
+    LUIE_STRING_BUFF_TOOLTIP_ARTIFICIAL = "Artificiel",
+    LUIE_STRING_BUFF_TOOLTIP_NONE = "Aucun",
     LUIE_STRING_LAM_BUFF_ENABLEEFFECTSTRACK = "Module des Bonus & Malus",
     LUIE_STRING_LAM_BUFF_HEADER_POSITION = "Options d'affichage",
     LUIE_STRING_LAM_BUFF_HARDLOCK = "Attacher la position aux cadres des unités",
@@ -99,6 +103,11 @@ local strings =
     LUIE_STRING_LAM_BUFF_SORTING_UNANCHORED_DESCRIPTION = 'Options de personnalisation pour les cadres de buff et de débuff du joueur/cible lorsque l\'option permettant d\'ancrer les cadres de buff et de débuff aux cadres de joueur personnalisés est désactivée.\nRemarque : Vous pouvez définir le champ "Largeur" ​​sur la valeur la plus basse pour que les icônes s\'empilent verticalement.',
     LUIE_STRING_LAM_BUFF_SORTING_LONGTERM_HEADER = "Bonus du joueur à effet long",
     LUIE_STRING_LAM_BUFF_SORTING_PROMINET_HEADER = "Bonus & Malus importants",
+    LUIE_STRING_LAM_BUFF_SORTING_PROM_TIME = "Tri temporel des bonus et malus importants",
+    LUIE_STRING_LAM_BUFF_SORTING_PROM_TIME_TP = "Choisissez récemment lancé, durée restante la plus courte ou durée restante la plus longue pour les bonus et malus importants. L'icône placée en premier se trouve au début de la direction de tri horizontale ou verticale actuelle. Les icônes sans durée sont à la fin pour la plus courte, et au début pour la plus longue.",
+    LUIE_STRING_LAM_BUFF_SORTING_PROM_TIME_CAST = "Récemment lancé",
+    LUIE_STRING_LAM_BUFF_SORTING_PROM_TIME_SHORTEST = "Durée restante la plus courte",
+    LUIE_STRING_LAM_BUFF_SORTING_PROM_TIME_LONGEST = "Durée restante la plus longue",
     LUIE_STRING_LAM_BUFF_TOOLTIP_HEADER = "Info-bulles",
     LUIE_STRING_LAM_BUFF_TOOLTIP_ENABLE = "Afficher la description de l'info-bulle au passage de la souris",
     LUIE_STRING_LAM_BUFF_TOOLTIP_ENABLE_TP = "Afficher des infobulles détaillées lorsque vous passez la souris sur une icône de Bonus ou de Malus.",
@@ -393,4 +402,4 @@ local strings =
 
 }
 
-LUIE_RegisterStrings(strings, true)
+LUIE.RegisterStrings(strings, true)

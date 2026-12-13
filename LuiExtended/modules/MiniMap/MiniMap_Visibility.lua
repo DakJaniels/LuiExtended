@@ -19,33 +19,34 @@ local CONSOLE_PREVIEW_CLEARED_REASONS = { "MiniMapSession", "MiniMapCombat", "Mi
 
 --- ZO_HUDFadeSceneFragment (EsoUI/Libraries/ZO_Scene/ZO_SceneFragmentTemplates.lua:589-697) with
 --- ZO_HideableSceneFragmentMixin:SetHiddenForReason (560) for the conditional hide reasons.
---- @class LUIE_MiniMap_HudSceneFragment : ZO_HUDFadeSceneFragment
---- @field visibility LUIE_MiniMap_Visibility
---- @field SetHiddenForReason fun(self: LUIE_MiniMap_HudSceneFragment, reason: string, hidden: boolean, customShowDuration?: number, customHideDuration?: number)
-LUIE_MiniMap_HudSceneFragment = ZO_HUDFadeSceneFragment:Subclass()
+--- @class LUIE.MiniMap.HudSceneFragment : ZO_HUDFadeSceneFragment
+--- @field visibility LUIE.MiniMap.Visibility
+--- @field SetHiddenForReason fun(self: LUIE.MiniMap.HudSceneFragment, reason: string, hidden: boolean, customShowDuration?: number, customHideDuration?: number)
+local HudSceneFragment = ZO_HUDFadeSceneFragment:Subclass()
+MiniMap.HudSceneFragment = HudSceneFragment
 
 --- @param control Control
---- @param visibility LUIE_MiniMap_Visibility
---- @return LUIE_MiniMap_HudSceneFragment
-function LUIE_MiniMap_HudSceneFragment:New(control, visibility)
+--- @param visibility LUIE.MiniMap.Visibility
+--- @return LUIE.MiniMap.HudSceneFragment
+function HudSceneFragment:New(control, visibility)
     local fragment = ZO_HUDFadeSceneFragment.New(self, control, visibility)
-    --- @cast fragment LUIE_MiniMap_HudSceneFragment
+    --- @cast fragment LUIE.MiniMap.HudSceneFragment
     return fragment
 end
 
 --- @param control Control
---- @param visibility LUIE_MiniMap_Visibility
-function LUIE_MiniMap_HudSceneFragment:Initialize(control, visibility)
+--- @param visibility LUIE.MiniMap.Visibility
+function HudSceneFragment:Initialize(control, visibility)
     ZO_HUDFadeSceneFragment.Initialize(self, control, 0, 0)
     self.visibility = visibility
 end
 
-function LUIE_MiniMap_HudSceneFragment:OnShown()
+function HudSceneFragment:OnShown()
     ZO_HUDFadeSceneFragment.OnShown(self)
     self.visibility:OnFragmentShown()
 end
 
-function LUIE_MiniMap_HudSceneFragment:OnHidden()
+function HudSceneFragment:OnHidden()
     ZO_HUDFadeSceneFragment.OnHidden(self)
     self.visibility:OnFragmentHidden()
 end
@@ -54,10 +55,10 @@ end
 
 --- HUD scene attachment, hide reasons (session toggle, combat, mounted, housing, death recap), loot scene
 --- attachment, world-map scene gates and the console layout preview.
---- @class LUIE_MiniMap_Visibility : ZO_InitializingObject
---- @field manager LUIE_MiniMap_Manager
+--- @class LUIE.MiniMap.Visibility : ZO_InitializingObject
+--- @field manager LUIE.MiniMap.Manager
 --- @field root TopLevelWindow
---- @field fragment LUIE_MiniMap_HudSceneFragment|nil
+--- @field fragment LUIE.MiniMap.HudSceneFragment|nil
 --- @field hiddenReasonCache table<string, boolean>
 --- @field sessionMapVisible boolean
 --- @field consoleLayoutPreviewActive boolean
@@ -67,11 +68,12 @@ end
 --- @field deathRecapFragmentHandler fun()|nil
 --- @field deathRecapAvailableHandler fun()|nil
 --- @field consoleSettingsSceneHandler fun(oldState: string, newState: string)|nil
-LUIE_MiniMap_Visibility = ZO_InitializingObject:Subclass()
+local Visibility = ZO_InitializingObject:Subclass()
+MiniMap.Visibility = Visibility
 
---- @param manager LUIE_MiniMap_Manager
+--- @param manager LUIE.MiniMap.Manager
 --- @param rootControl TopLevelWindow
-function LUIE_MiniMap_Visibility:Initialize(manager, rootControl)
+function Visibility:Initialize(manager, rootControl)
     self.manager = manager
     self.root = rootControl
     self.fragment = nil
@@ -82,13 +84,13 @@ function LUIE_MiniMap_Visibility:Initialize(manager, rootControl)
 end
 
 --- @return boolean
-function LUIE_MiniMap_Visibility:IsFragmentShowing()
+function Visibility:IsFragmentShowing()
     return self.fragment ~= nil and self.fragment:IsShowing()
 end
 
 --- @param scene ZO_Scene|nil
 --- @return boolean
-function LUIE_MiniMap_Visibility:IsMiniMapHudScene(scene)
+function Visibility:IsMiniMapHudScene(scene)
     if not HudScene.IsHudGameplayScene(scene) then
         return false
     end
@@ -99,24 +101,24 @@ function LUIE_MiniMap_Visibility:IsMiniMapHudScene(scene)
 end
 
 --- @return boolean
-function LUIE_MiniMap_Visibility.IsPlayerInHouse()
+function Visibility.IsPlayerInHouse()
     return GetCurrentZoneHouseId() ~= 0
 end
 
 --- @return boolean
-function LUIE_MiniMap_Visibility.IsDeathRecapVisible()
+function Visibility.IsDeathRecapVisible()
     return not DEATH_RECAP_FRAGMENT:IsHidden()
 end
 
 -- Registration ---------------------------------------------------------------
 
-function LUIE_MiniMap_Visibility:Register()
+function Visibility:Register()
     if self.registered then
         return
     end
     self.registered = true
 
-    self.fragment = LUIE_MiniMap_HudSceneFragment:New(self.root, self)
+    self.fragment = HudSceneFragment:New(self.root, self)
     HudScene.AddFragmentToScenes(self.fragment, HudScene.GetGameplayScenesExcludingLoot())
     self:SyncLootSceneAttachment()
 
@@ -170,7 +172,7 @@ function LUIE_MiniMap_Visibility:Register()
     self:ApplyHiddenReasons()
 end
 
-function LUIE_MiniMap_Visibility:Unregister()
+function Visibility:Unregister()
     if not self.registered then
         return
     end
@@ -206,11 +208,11 @@ end
 
 -- Fragment callbacks ---------------------------------------------------------
 
-function LUIE_MiniMap_Visibility:OnFragmentShown()
+function Visibility:OnFragmentShown()
     self.manager:OnFragmentShown()
 end
 
-function LUIE_MiniMap_Visibility:OnFragmentHidden()
+function Visibility:OnFragmentHidden()
     self.manager:OnFragmentHidden()
 end
 
@@ -218,7 +220,7 @@ end
 
 --- @param reason string
 --- @param hidden boolean
-function LUIE_MiniMap_Visibility:SetHiddenReasonIfChanged(reason, hidden)
+function Visibility:SetHiddenReasonIfChanged(reason, hidden)
     if self.hiddenReasonCache[reason] == hidden then
         return
     end
@@ -226,7 +228,7 @@ function LUIE_MiniMap_Visibility:SetHiddenReasonIfChanged(reason, hidden)
     self.fragment:SetHiddenForReason(reason, hidden)
 end
 
-function LUIE_MiniMap_Visibility:ApplyHiddenReasons()
+function Visibility:ApplyHiddenReasons()
     if not self.fragment then
         return
     end
@@ -240,11 +242,11 @@ function LUIE_MiniMap_Visibility:ApplyHiddenReasons()
     self:SetHiddenReasonIfChanged("MiniMapSession", self.sessionMapVisible == false or settings.allowOnGameplayHud == false)
     self:SetHiddenReasonIfChanged("MiniMapCombat", IsUnitInCombat("player") and settings.allowDuringCombat ~= true)
     self:SetHiddenReasonIfChanged("MiniMapMounted", IsMounted() and settings.allowWhileMounted ~= true)
-    self:SetHiddenReasonIfChanged("MiniMapHousing", LUIE_MiniMap_Visibility.IsPlayerInHouse() and settings.allowInPlayerHousing ~= true)
-    self:SetHiddenReasonIfChanged("MiniMapDeathRecap", LUIE_MiniMap_Visibility.IsDeathRecapVisible() and settings.allowOnDeathRecap == false)
+    self:SetHiddenReasonIfChanged("MiniMapHousing", Visibility.IsPlayerInHouse() and settings.allowInPlayerHousing ~= true)
+    self:SetHiddenReasonIfChanged("MiniMapDeathRecap", Visibility.IsDeathRecapVisible() and settings.allowOnDeathRecap == false)
 end
 
-function LUIE_MiniMap_Visibility:UpdateConditionalVisibility()
+function Visibility:UpdateConditionalVisibility()
     if not self:IsMiniMapHudScene(SCENE_MANAGER:GetCurrentScene()) then
         return
     end
@@ -252,7 +254,7 @@ function LUIE_MiniMap_Visibility:UpdateConditionalVisibility()
 end
 
 --- Keybind: hide/show for this session with a small CSA.
-function LUIE_MiniMap_Visibility:ToggleShowMap()
+function Visibility:ToggleShowMap()
     self.sessionMapVisible = not self.sessionMapVisible
     self:UpdateConditionalVisibility()
     local message = GetString(LUIE_STRING_MINIMAP_TOGGLE_SHOW_OFF)
@@ -266,12 +268,12 @@ function LUIE_MiniMap_Visibility:ToggleShowMap()
     CENTER_SCREEN_ANNOUNCE:AddMessageWithParams(messageParams)
 end
 
-function LUIE_MiniMap_Visibility:ToggleShowInCombatSetting()
+function Visibility:ToggleShowInCombatSetting()
     MiniMap.SV.allowDuringCombat = not MiniMap.SV.allowDuringCombat
     self:UpdateConditionalVisibility()
 end
 
-function LUIE_MiniMap_Visibility:SyncLootSceneAttachment()
+function Visibility:SyncLootSceneAttachment()
     if not self.fragment then
         return
     end
@@ -286,14 +288,14 @@ end
 
 --- @param sceneName string
 --- @param newState string
-function LUIE_MiniMap_Visibility:OnWorldMapSceneStateChange(sceneName, newState)
+function Visibility:OnWorldMapSceneStateChange(sceneName, newState)
     if newState == SCENE_SHOWING then
         self:OnWorldMapOpening(sceneName)
     end
 end
 
 --- @param sceneName string
-function LUIE_MiniMap_Visibility:OnWorldMapOpening(sceneName)
+function Visibility:OnWorldMapOpening(sceneName)
     self.manager:OnWorldMapOpening()
     SCENE_MANAGER:CallWhen(sceneName, SCENE_HIDDEN, function ()
         if self.registered then
@@ -306,7 +308,7 @@ end
 
 --- Console: keep the minimap on screen while the LibHarvens settings scene is open (layout sliders).
 --- @param active boolean
-function LUIE_MiniMap_Visibility:SetConsoleLayoutPreviewActive(active)
+function Visibility:SetConsoleLayoutPreviewActive(active)
     local wantActive = active == true
     if self.consoleLayoutPreviewActive == wantActive then
         return
@@ -325,7 +327,7 @@ function LUIE_MiniMap_Visibility:SetConsoleLayoutPreviewActive(active)
     self:ApplyHiddenReasons()
 end
 
-function LUIE_MiniMap_Visibility:ShowMapNowForConsoleLayout()
+function Visibility:ShowMapNowForConsoleLayout()
     if not ZO_IsConsoleOrGameCoreUI() then
         return
     end
@@ -333,7 +335,7 @@ function LUIE_MiniMap_Visibility:ShowMapNowForConsoleLayout()
     self.manager.frame:ApplyLayoutFromSavedSettings()
 end
 
-function LUIE_MiniMap_Visibility:ToggleConsoleLayoutPreview()
+function Visibility:ToggleConsoleLayoutPreview()
     if not ZO_IsConsoleOrGameCoreUI() then
         return
     end
@@ -344,7 +346,7 @@ function LUIE_MiniMap_Visibility:ToggleConsoleLayoutPreview()
     end
 end
 
-function LUIE_MiniMap_Visibility:RegisterConsoleLayoutPreviewSettingsSceneHook()
+function Visibility:RegisterConsoleLayoutPreviewSettingsSceneHook()
     if self.consoleSettingsSceneHandler or not ZO_IsConsoleOrGameCoreUI() then
         return
     end

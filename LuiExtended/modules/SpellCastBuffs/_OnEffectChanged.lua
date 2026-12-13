@@ -72,12 +72,19 @@ local function PushStacksToDisplayedBuff(unitTag, displayAbilityId, stackCount)
     if stacks == nil or stacks <= 0 then
         stacks = nil
     end
+    local stackChanged = false
     for _, effectsList in pairs(SpellCastBuffs.EffectsList) do
-        for _, v in pairs(effectsList) do
-            if v.id == displayAbilityId then
-                v.stack = stacks
+        for _, effectRow in pairs(effectsList) do
+            if effectRow.id == displayAbilityId then
+                if effectRow.stack ~= stacks then
+                    effectRow.stack = stacks
+                    stackChanged = true
+                end
             end
         end
+    end
+    if stackChanged then
+        SpellCastBuffs.MarkLightDirty()
     end
 end
 
@@ -453,6 +460,10 @@ function SpellCastBuffs.OnEffectChanged(changeType, effectSlot, effectName, unit
             SpellCastBuffs.ApplyEffectRowRefresh(existingRow, effectRow)
         else
             SpellCastBuffs.EffectsList[context][nativeUid] = effectRow
+            if effectRow.dur and effectRow.dur > 0 then
+                SpellCastBuffs.NoteEffectExpiry(effectRow.ends)
+            end
+            SpellCastBuffs.MarkLightDirty()
         end
         SpellCastBuffs.RemoveSyntheticEffectsForAbilityId(context, abilityId, nativeUid)
         if unitTag == "reticleover" or unitTag == "player" then

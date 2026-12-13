@@ -24,7 +24,11 @@ local strings =
     LUIE_STRING_BUFF_TYPE_GROUND_AOE_DEBUFF = "Дебафф по площади",
     LUIE_STRING_BUFF_TYPE_ENVIRONMENT_BUFF = "Зональный бафф",
     LUIE_STRING_BUFF_TYPE_ENVIRONMENT_DEBUFF = "Опасность",
-    LUIE_STRING_BUFF_TYPE_NONE = "Никто",
+    LUIE_STRING_BUFF_TYPE_NONE = "Нет",
+    LUIE_STRING_BUFF_TOOLTIP_TYPE = "Тип",
+    LUIE_STRING_BUFF_TOOLTIP_ABILITY_ID = "ID способности",
+    LUIE_STRING_BUFF_TOOLTIP_ARTIFICIAL = "Искусственный",
+    LUIE_STRING_BUFF_TOOLTIP_NONE = "Нет",
     LUIE_STRING_LAM_BUFF_ENABLEEFFECTSTRACK = "Баффы и Дебаффы",
     LUIE_STRING_LAM_BUFF_HEADER_POSITION = "Параметры отображения",
     LUIE_STRING_LAM_BUFF_HARDLOCK = "Привязать положение к Фреймам",
@@ -99,6 +103,11 @@ local strings =
     LUIE_STRING_LAM_BUFF_SORTING_UNANCHORED_DESCRIPTION = "Параметры настройки рамок усиления и ослабления игрока/цели, когда опция привязки рамок усиления и ослабления к пользовательским кадрам игрока отключена.\nПримечание. Вы можете установить в поле «Ширина» минимальное значение, чтобы значки располагались вертикально.",
     LUIE_STRING_LAM_BUFF_SORTING_LONGTERM_HEADER = "Долгосрочные усиления игроков",
     LUIE_STRING_LAM_BUFF_SORTING_PROMINET_HEADER = "Выдающиеся усиления и ослабления",
+    LUIE_STRING_LAM_BUFF_SORTING_PROM_TIME = "Сортировка выдающихся эффектов по времени",
+    LUIE_STRING_LAM_BUFF_SORTING_PROM_TIME_TP = "Выберите недавнее применение, кратчайшее оставшееся время или наибольшее оставшееся время для выдающихся усилений и ослаблений. Значок, идущий первым, помещается в начало текущего горизонтального или вертикального направления сортировки. Значки без длительности стоят в конце при кратчайшем времени и в начале при наибольшем.",
+    LUIE_STRING_LAM_BUFF_SORTING_PROM_TIME_CAST = "Недавно применено",
+    LUIE_STRING_LAM_BUFF_SORTING_PROM_TIME_SHORTEST = "Кратчайшее оставшееся",
+    LUIE_STRING_LAM_BUFF_SORTING_PROM_TIME_LONGEST = "Наибольшее оставшееся",
     LUIE_STRING_LAM_BUFF_TOOLTIP_HEADER = "Подсказки",
     LUIE_STRING_LAM_BUFF_TOOLTIP_ENABLE = "Отображение Всплывающей Подсказки",
     LUIE_STRING_LAM_BUFF_TOOLTIP_ENABLE_TP = "Отображать подробные всплывающие подсказки при наведении курсора на значок баффа или дебаффа.",
@@ -393,4 +402,4 @@ local strings =
 
 }
 
-LUIE_RegisterStrings(strings, true)
+LUIE.RegisterStrings(strings, true)

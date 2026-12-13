@@ -2,8 +2,13 @@
 --  LuiExtended - Target / AvA target custom frame static controls
 -- -----------------------------------------------------------------------------
 
---- @class LUIE_CustomFrameObject
-local FrameObject = LUIE_CustomFrameObject
+--- @class (partial) LuiExtended
+local LUIE = LUIE
+
+local UnitFrames = LUIE.UnitFrames
+
+--- @class UnitFrames.CustomFrameObject
+local FrameObject = UnitFrames.CustomFrameObject
 
 function FrameObject:UpdateDefaultReticleoverStaticControls()
     FrameObject.UpdateStaticControlClassIcon(self)

@@ -14,9 +14,9 @@ local LUIE = LUIE
 --- @class (partial) UnitFrames
 --- @field VisualizerModules UnitFrames.VisualizerModules
 --- @field VisualizerModuleClasses UnitFrames.VisualizerModuleClasses
---- @field defaultVisualizers table<string, LUIE_UnitAttributeVisualizer>
---- @field CustomFramesManager LUIE_CustomFrames_Manager
---- @field Visualizers table<string, LUIE_UnitAttributeVisualizer>
+--- @field defaultVisualizers table<string, UnitFrames.UnitAttributeVisualizer>
+--- @field CustomFramesManager UnitFrames.CustomFrames_Manager
+--- @field Visualizers table<string, UnitFrames.UnitAttributeVisualizer>
 local UnitFrames = ZO_Object:Subclass()
 --- @class (partial) UnitFrames
 LUIE.UnitFrames = UnitFrames
@@ -25,12 +25,12 @@ UnitFrames.moduleName = LUIE.name .. "UnitFrames"
 
 --- Module classes (use :New() per frame visualizer).
 --- @class UnitFrames.VisualizerModuleClasses
---- @field PossessionModule LUIE_PossessionModule
---- @field PowerShieldModule LUIE_PowerShieldModule
---- @field RegenerationModule LUIE_RegenerationModule
---- @field StatChangeModule LUIE_StatChangeModule
---- @field ForceArmorShredModule LUIE_ForceArmorShredModule
---- @field UnwaveringModule LUIE_UnwaveringModule
+--- @field PossessionModule UnitFrames.PossessionModule
+--- @field PowerShieldModule UnitFrames.PowerShieldModule
+--- @field RegenerationModule UnitFrames.RegenerationModule
+--- @field StatChangeModule UnitFrames.StatChangeModule
+--- @field ForceArmorShredModule UnitFrames.ForceArmorShredModule
+--- @field UnwaveringModule UnitFrames.UnwaveringModule
 UnitFrames.VisualizerModuleClasses =
 {
     PossessionModule = nil,
@@ -46,22 +46,23 @@ UnitFrames.VisualizerModuleClasses =
 UnitFrames.VisualizerModules = UnitFrames.VisualizerModuleClasses
 
 --- Default-frame visualizers keyed by game unitTag.
---- @type table<string, LUIE_UnitAttributeVisualizer>
+--- @type table<string, UnitFrames.UnitAttributeVisualizer>
 UnitFrames.defaultVisualizers = {}
 
 --- Per game unitTag attribute visualizer (custom frame or default).
---- @type table<string, LUIE_UnitAttributeVisualizer>
+--- @type table<string, UnitFrames.UnitAttributeVisualizer>
 UnitFrames.Visualizers = {}
 --- @type UnitFrames.CustomFramesTable
 UnitFrames.AvaCustFrames = {}
 
 --- Regen/degen strip control created by CreateRegenAnimation (texture + looping translate timeline).
 --- @class UnitFrames.RegenStripControl : TextureControl
---- @field animation AnimationObjectTranslate
---- @field timeline AnimationTimeline
+--- @field animation AnimationObjectTranslate|nil
+--- @field timeline AnimationTimeline|nil
 --- @field regenDistanceMult number translate distance as a fraction of the bar width (Shared.ResizeRegenAnimation)
 --- @field regenOffsetXMult number translate start X as a fraction of the bar width (Shared.ResizeRegenAnimation)
 --- @field regenOffsetY number anchor Y offset reused when the translate offsets are recomputed
+--- @field regenDims table|nil { usableWidth, usableHeight }
 
 --- Default frame power entry (label + color, optional threshold for target).
 --- @class UnitFrames.DefaultFramePowerEntry
@@ -123,9 +124,11 @@ UnitFrames.RAID_FRAME_TEMPLATE_COMPACT = "Compact"
 UnitFrames.RAID_FRAME_TEMPLATE_EXPANDED = "Expanded"
 -- RaidLayoutBattleground shapes (Big Team Battles 6v6v6 / 9v9): the slot count N follows GetBattlegroundTeamSize,
 -- so one setting gives 1x9 / 3x3 / 9x1 in a 9v9 and 1x6 / 3x2 / 6x1 in a 6v6v6 (UnitFrames.GetActiveRaidLayout).
-UnitFrames.RAID_LAYOUT_BATTLEGROUND_COLUMN = "column" -- 1 x N
-UnitFrames.RAID_LAYOUT_BATTLEGROUND_GRID = "grid"     -- 3 x ceil(N / 3)
-UnitFrames.RAID_LAYOUT_BATTLEGROUND_ROW = "row"       -- N x 1
+-- Two columns keeps 6 frames per column, the same footprint as the 2 x 6 raid layout: a team of 9 fills 6 then 3.
+UnitFrames.RAID_LAYOUT_BATTLEGROUND_COLUMN = "column"       -- 1 x N
+UnitFrames.RAID_LAYOUT_BATTLEGROUND_TWO_COLUMN = "twoColumn" -- 6 per column
+UnitFrames.RAID_LAYOUT_BATTLEGROUND_GRID = "grid"           -- 3 x ceil(N / 3)
+UnitFrames.RAID_LAYOUT_BATTLEGROUND_ROW = "row"             -- N x 1
 
 --- True when the raid frames use the expanded (two-row) member template.
 --- @return boolean
@@ -291,6 +294,7 @@ UnitFrames.Defaults =
     PlayerEnableYourname = true,
     PlayerEnableAltbarMSW = true,
     PlayerEnableAltbarXP = true,
+    PlayerEnableAltbarVeterancy = false,
     PlayerChampionColour = true,
     PlayerEnableArmor = true,
     PlayerEnablePower = false,
@@ -354,6 +358,8 @@ UnitFrames.Defaults =
     -- shape. Pre-U51 "1 x 9" / "3 x 3" / "9 x 1" values are migrated by UnitFrames.GetBattlegroundRaidLayoutShape.
     RaidLayoutBattleground = UnitFrames.RAID_LAYOUT_BATTLEGROUND_GRID,
     RaidFrameTemplate = UnitFrames.RAID_FRAME_TEMPLATE_COMPACT,
+    -- Expanded template only: hide the outer _Frame black fill and edge. The health band keeps its backdrop.
+    RaidExpandedHideBackground = false,
     RoleIconSmallGroup = true,
     ColorRoleGroup = true,
     ColorRoleRaid = true,
@@ -536,23 +542,23 @@ UnitFrames.Defaults =
 UnitFrames.SV = {}
 
 --- Forward declarations for visualizer module classes (defined in UnitAttributeVisuals/*.lua).
---- @class LUIE_RegenerationModule : LUIE_UnitAttributeVisualizerModuleBase
---- @field New fun(self, ...): LUIE_RegenerationModule
---- @class LUIE_StatChangeModule : LUIE_UnitAttributeVisualizerModuleBase
---- @field New fun(self, ...): LUIE_StatChangeModule
---- @class LUIE_ForceArmorShredModule : LUIE_UnitAttributeVisualizerModuleBase
---- @field New fun(self, ...): LUIE_ForceArmorShredModule
---- @class LUIE_PowerShieldModule : LUIE_UnitAttributeVisualizerModuleBase
---- @field New fun(self, ...): LUIE_PowerShieldModule
---- @class LUIE_UnwaveringModule : LUIE_UnitAttributeVisualizerModuleBase
---- @field New fun(self, ...): LUIE_UnwaveringModule
---- @class LUIE_PossessionModule : LUIE_UnitAttributeVisualizerModuleBase
---- @field New fun(self, ...): LUIE_PossessionModule
+--- @class UnitFrames.RegenerationModule : UnitFrames.UnitAttributeVisualizerModuleBase
+--- @field New fun(self, ...): UnitFrames.RegenerationModule
+--- @class UnitFrames.StatChangeModule : UnitFrames.UnitAttributeVisualizerModuleBase
+--- @field New fun(self, ...): UnitFrames.StatChangeModule
+--- @class UnitFrames.ForceArmorShredModule : UnitFrames.UnitAttributeVisualizerModuleBase
+--- @field New fun(self, ...): UnitFrames.ForceArmorShredModule
+--- @class UnitFrames.PowerShieldModule : UnitFrames.UnitAttributeVisualizerModuleBase
+--- @field New fun(self, ...): UnitFrames.PowerShieldModule
+--- @class UnitFrames.UnwaveringModule : UnitFrames.UnitAttributeVisualizerModuleBase
+--- @field New fun(self, ...): UnitFrames.UnwaveringModule
+--- @class UnitFrames.PossessionModule : UnitFrames.UnitAttributeVisualizerModuleBase
+--- @field New fun(self, ...): UnitFrames.PossessionModule
 
---- @class LUIE_CustomFrames_Manager : ZO_InitializingObject
---- @class LUIE_CustomFrameObject : LUIE_CustomFrameData_Base
---- @class LUIE_CustomFrameData_Base : LUIE_PooledCustomFrameDataObject
---- @class LUIE_PooledCustomFrameDataObject : ZO_InitializingObject
+--- @class UnitFrames.CustomFrames_Manager : ZO_InitializingObject
+--- @class UnitFrames.CustomFrameObject : UnitFrames.CustomFrameData_Base
+--- @class UnitFrames.CustomFrameData_Base : UnitFrames.PooledCustomFrameDataObject
+--- @class UnitFrames.PooledCustomFrameDataObject : ZO_InitializingObject
 
 --- Power row on a custom frame (health/magicka/stamina bar aggregate); includes regen strips when enabled.
 --- @class UnitFrames.CustomFramePowerEntry
@@ -586,15 +592,15 @@ UnitFrames.SV = {}
 --- @field format string|nil
 
 --- @class UnitFrames.CustomFrameResourceRow : UnitFrames.CustomFramePowerEntry
---- @alias LUIE_PositionableTopLevelWindow LUIE_UF_PlayerFrame_Template
+--- @alias UnitFrames.PositionableTopLevelWindow LUIE_UF_PlayerFrame_Template
 
 --- Per-unit custom frame root (TLW, buff anchors, and numeric COMBAT_MECHANIC_FLAGS_* power rows).
---- @class UnitFrames.CustomFrameUnitEntry : LUIE_CustomFrameObject
+--- @class UnitFrames.CustomFrameUnitEntry : UnitFrames.CustomFrameObject
 --- @field __index table|nil
 --- @field __parentClasses table[]|nil
 --- @field __isAbstractClass boolean|nil
 --- @field unitTag string|nil
---- @field attributeVisualizer LUIE_UnitAttributeVisualizer|nil
+--- @field attributeVisualizer UnitFrames.UnitAttributeVisualizer|nil
 --- @field hudSceneFragment ZO_HUDFadeSceneFragment|nil
 --- @field frameRegistryKey string|nil Registry key in UnitFrames.CustomFrames (e.g. SmallGroup1).
 --- @field visualizerUnitTag string|nil Game unitTag for UnitFrames.GetVisualizerForUnit when registry key differs (group alias).
@@ -605,13 +611,13 @@ UnitFrames.SV = {}
 --- @field resourceStamina UnitFrames.CustomFrameResourceRow|nil
 --- @field buffs Control|nil
 --- @field debuffs Control|nil
---- @field tlw LUIE_PositionableTopLevelWindow|nil
+--- @field tlw UnitFrames.PositionableTopLevelWindow|nil
 --- @field [number] UnitFrames.CustomFramePowerEntry
 --- @field [string] UnitFrames.CustomFramePowerEntry|Control|TopLevelWindow|nil
 
 --- Frame data objects are built by modules/UnitFrames/CustomFrames/* (XML virtual templates; runtime CreateControlFromVirtual).
 --- @class UnitFrames.CustomFramesTable
---- @field [string] UnitFrames.CustomFrameUnitEntry|LUIE_CustomFrameObject
+--- @field [string] UnitFrames.CustomFrameUnitEntry|UnitFrames.CustomFrameObject
 
 --- @type UnitFrames.CustomFramesTable
 UnitFrames.CustomFrames =

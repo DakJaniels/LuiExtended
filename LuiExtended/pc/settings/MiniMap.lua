@@ -5,6 +5,8 @@
 
 --- @class (partial) LuiExtended
 local LUIE = LUIE
+
+local SettingsAPI = LUIE.SettingsAPI
 --- @class (partial) LUIE.MiniMap
 local MiniMap = LUIE.MiniMap
 
@@ -156,7 +158,7 @@ function MiniMap.CreateSettings()
         registerForRefresh = true,
         registerForDefaults = true,
     }
-
+    SettingsAPI.RegisterDeferredLamOptions(LUIE.name .. "MiniMapOptions", panelDataMiniMap, function ()
     local optionsDataMiniMap = {}
 
     optionsDataMiniMap[#optionsDataMiniMap + 1] =
@@ -422,7 +424,7 @@ function MiniMap.CreateSettings()
             width = "half",
             default = 100,
             disabled = disabled,
-            tooltip = category.tooltip and GetString(category.tooltip) or nil,
+            tooltip = category.tooltip and GetString(category.tooltip),
         }
     end
     pinControls[#pinControls + 1] =
@@ -704,6 +706,6 @@ function MiniMap.CreateSettings()
         }
     end
 
-    LAM:RegisterAddonPanel(LUIE.name .. "MiniMapOptions", panelDataMiniMap)
-    LAM:RegisterOptionControls(LUIE.name .. "MiniMapOptions", optionsDataMiniMap)
+    return optionsDataMiniMap
+    end)
 end

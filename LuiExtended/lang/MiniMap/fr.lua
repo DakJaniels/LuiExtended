@@ -84,4 +84,4 @@ local strings =
     LUIE_STRING_LAM_MINIMAP_CAMERA_WEDGE_COLOR_TP = "Couleur du cône de direction de la caméra. Uniquement si Suivre le joueur est activé.",
 }
 
-LUIE_RegisterStrings(strings, true)
+LUIE.RegisterStrings(strings, true)

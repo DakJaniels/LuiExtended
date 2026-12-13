@@ -12,8 +12,8 @@ local UnitFrames = LUIE.UnitFrames
 -- -----------------------------------------------------------------------------
 
 --- Module for handling Unwavering Power (invulnerability) visuals
---- @class LUIE_UnwaveringModule : LUIE_UnitAttributeVisualizerModuleBase
-local UnwaveringModule = LUIE_UnitAttributeVisualizerModuleBase:Subclass()
+--- @class UnitFrames.UnwaveringModule : UnitFrames.UnitAttributeVisualizerModuleBase
+local UnwaveringModule = UnitFrames.UnitAttributeVisualizerModuleBase:Subclass()
 
 function UnwaveringModule:IsRelevant(unitAttributeVisual, statType, attributeType, powerType)
     return unitAttributeVisual == ATTRIBUTE_VISUAL_UNWAVERING_POWER
@@ -65,7 +65,7 @@ function UnwaveringModule:OnVisualizationUpdated(unitTag, unitAttributeVisual, s
     self:UpdateInvulnerable(unitTag)
 end
 
-LUIE_UnwaveringModule = UnwaveringModule
+UnitFrames.UnwaveringModule = UnwaveringModule
 UnitFrames.VisualizerModuleClasses.UnwaveringModule = UnwaveringModule
 UnitFrames.VisualizerModules.UnwaveringModule = UnwaveringModule
 

@@ -343,6 +343,8 @@ local g_buffsSorted = {}
 local g_sortedCounts = {}
 local g_displayUidCounter = {}
 local g_seenAbilityIdPerContainer = {}
+local g_seenAbilityIdGenerationPerContainer = {}
+local g_seenAbilityIdGeneration = 0
 local g_cachedDisplaySortedLists = {}
 local g_isProminentContainer = {}
 local g_previousUidSequence = {}
@@ -618,6 +620,81 @@ local function buffSort(x, y)
     return nil
 end
 
+--- True when the effect has a countdown. Matches the no-duration test in buffSort.
+--- @param effect { dur: number|nil, ends: number|nil, groundLabel: string|nil, toggle: boolean|nil }
+--- @return boolean
+local function effectHasFiniteDuration(effect)
+    return not (effect.ends == nil or effect.dur == 0 or effect.groundLabel or effect.toggle)
+end
+
+--- @param x { name: string, displayUid?: number }
+--- @param y { name: string, displayUid?: number }
+--- @return boolean
+local function compareEffectNameAndDisplayUid(x, y)
+    if x.name ~= y.name then
+        return x.name < y.name
+    end
+    local xDisplayUid = x.displayUid or 0
+    local yDisplayUid = y.displayUid or 0
+    return xDisplayUid < yDisplayUid
+end
+
+--- Shortest puts the soonest expiry first and no-duration icons last.
+--- Longest is the reverse: no-duration icons first, then the latest expiry.
+--- Name and displayUid keep the same direction for both, so ties stay stable.
+--- @param x { dur: number|nil, ends: number|nil, groundLabel: string|nil, name: string, toggle: boolean|nil, displayUid?: number }
+--- @param y { dur: number|nil, ends: number|nil, groundLabel: string|nil, name: string, toggle: boolean|nil, displayUid?: number }
+--- @param shortestFirst boolean
+--- @return boolean
+local function compareByTimeRemaining(x, y, shortestFirst)
+    local xHasFiniteDuration = effectHasFiniteDuration(x)
+    local yHasFiniteDuration = effectHasFiniteDuration(y)
+    if xHasFiniteDuration and yHasFiniteDuration then
+        if x.ends ~= y.ends then
+            if shortestFirst then
+                return x.ends < y.ends
+            end
+            return x.ends > y.ends
+        end
+    elseif xHasFiniteDuration ~= yHasFiniteDuration then
+        if shortestFirst then
+            return xHasFiniteDuration
+        end
+        return not xHasFiniteDuration
+    end
+    return compareEffectNameAndDisplayUid(x, y)
+end
+
+--- @param x { dur: number|nil, ends: number|nil, groundLabel: string|nil, name: string, toggle: boolean|nil, displayUid?: number }
+--- @param y { dur: number|nil, ends: number|nil, groundLabel: string|nil, name: string, toggle: boolean|nil, displayUid?: number }
+--- @return boolean
+local function buffSortShortestRemaining(x, y)
+    return compareByTimeRemaining(x, y, true)
+end
+
+--- @param x { dur: number|nil, ends: number|nil, groundLabel: string|nil, name: string, toggle: boolean|nil, displayUid?: number }
+--- @param y { dur: number|nil, ends: number|nil, groundLabel: string|nil, name: string, toggle: boolean|nil, displayUid?: number }
+--- @return boolean
+local function buffSortLongestRemaining(x, y)
+    return compareByTimeRemaining(x, y, false)
+end
+
+--- Recently Cast, and any other saved value, keeps buffSort.
+--- @param container string
+--- @return function
+local function getContainerSortFunction(container)
+    if container == "prominentbuffs" or container == "prominentdebuffs" then
+        local prominentTimeSort = SpellCastBuffs.SV.ProminentTimeSort
+        if prominentTimeSort == "Shortest Remaining" then
+            return buffSortShortestRemaining
+        end
+        if prominentTimeSort == "Longest Remaining" then
+            return buffSortLongestRemaining
+        end
+    end
+    return buffSort
+end
+
 --- Appends an effect into the sorted display list for a container.
 --- Reuses effect.displayUid when present so sort order stays stable across dirty rebuilds.
 --- @param container string
@@ -625,12 +702,15 @@ end
 local function appendSortedEffect(container, effect)
     if effect.id then
         local seen = g_seenAbilityIdPerContainer[container]
+        local seenGeneration = g_seenAbilityIdGenerationPerContainer[container]
         if not seen then
             seen = {}
+            seenGeneration = {}
             g_seenAbilityIdPerContainer[container] = seen
+            g_seenAbilityIdGenerationPerContainer[container] = seenGeneration
         end
-        local existingIndex = seen[effect.id]
-        if existingIndex then
+        if seenGeneration[effect.id] == g_seenAbilityIdGeneration then
+            local existingIndex = seen[effect.id]
             local existing = g_buffsSorted[container][existingIndex]
             if effect.buffSlot and existing and not existing.buffSlot then
                 g_buffsSorted[container][existingIndex] = effect
@@ -647,8 +727,10 @@ local function appendSortedEffect(container, effect)
     g_buffsSorted[container][index] = effect
     if effect.id then
         local seen = g_seenAbilityIdPerContainer[container]
-        if seen then
+        local seenGeneration = g_seenAbilityIdGenerationPerContainer[container]
+        if seen and seenGeneration then
             seen[effect.id] = index
+            seenGeneration[effect.id] = g_seenAbilityIdGeneration
         end
     end
 end
@@ -712,6 +794,7 @@ end
 --- @param currentTimeMs number
 local function rebuildDisplaySortedLists(currentTimeMs)
     local uniqueContainers = SpellCastBuffs.GetUniqueDisplayContainers()
+    g_seenAbilityIdGeneration = g_seenAbilityIdGeneration + 1
 
     for i = 1, #uniqueContainers do
         local container = uniqueContainers[i]
@@ -722,8 +805,7 @@ local function rebuildDisplaySortedLists(currentTimeMs)
         end
         if not g_seenAbilityIdPerContainer[container] then
             g_seenAbilityIdPerContainer[container] = {}
-        else
-            ZO_ClearTable(g_seenAbilityIdPerContainer[container])
+            g_seenAbilityIdGenerationPerContainer[container] = {}
         end
         g_sortedCounts[container] = 0
         g_isProminentContainer[container] = (container == "prominentbuffs" or container == "prominentdebuffs")
@@ -758,7 +840,7 @@ local function rebuildDisplaySortedLists(currentTimeMs)
         local container = uniqueContainers[i]
         local sortedList = g_buffsSorted[container]
         if sortedList then
-            table_sort(sortedList, buffSort)
+            table_sort(sortedList, getContainerSortFunction(container))
             g_cachedDisplaySortedLists[container] = sortedList
             local skipStructure = containerUidSequenceUnchanged(container, sortedList)
                 and not containerNeedsLayoutPass(container, sortedList)
@@ -776,6 +858,56 @@ local function rebuildDisplaySortedLists(currentTimeMs)
     if SpellCastBuffs.SV.ShowDebugAbilityId then
         SpellCastBuffs.ScheduleAbilityIdDebugLabelRefresh()
     end
+
+    SpellCastBuffs.RecomputeNextExpiryMs()
+    SpellCastBuffs.MarkLightDirty()
+end
+
+--- @param currentTimeMs number
+local function ScheduleNextLightUpdateMs(currentTimeMs)
+    local nextLightUpdateMs = nil
+    local useMillisLabels = SpellCastBuffs.SV.RemainingTextMillis == true
+    local fadeOutIcons = SpellCastBuffs.SV.FadeOutIcons == true
+    local uniqueContainers = SpellCastBuffs.GetUniqueDisplayContainers()
+
+    for containerIndex = 1, #uniqueContainers do
+        local container = uniqueContainers[containerIndex]
+        local sortedList = g_cachedDisplaySortedLists[container]
+        if sortedList then
+            local isProminent = g_isProminentContainer[container] == true
+            for effectIndex = 1, #sortedList do
+                local effectRow = sortedList[effectIndex]
+                if effectRow.restart then
+                    SpellCastBuffs.nextLightUpdateMs = currentTimeMs
+                    return
+                end
+
+                local endsMs = effectRow.ends
+                local remainMs = (endsMs ~= nil) and (endsMs - currentTimeMs) or nil
+                if remainMs and remainMs > 0 and not effectRow.fakeDuration and not effectRow.toggle and not effectRow.groundLabel then
+                    local candidateMs
+                    if useMillisLabels or (fadeOutIcons and remainMs < BUFF_ICON_FADEOUT_MS) or isProminent then
+                        candidateMs = currentTimeMs + 100
+                    else
+                        candidateMs = currentTimeMs + (1000 - (currentTimeMs % 1000))
+                        if candidateMs <= currentTimeMs then
+                            candidateMs = currentTimeMs + 1000
+                        end
+                    end
+                    if nextLightUpdateMs == nil or candidateMs < nextLightUpdateMs then
+                        nextLightUpdateMs = candidateMs
+                    end
+                elseif isProminent and effectRow.werewolf then
+                    local candidateMs = currentTimeMs + 100
+                    if nextLightUpdateMs == nil or candidateMs < nextLightUpdateMs then
+                        nextLightUpdateMs = candidateMs
+                    end
+                end
+            end
+        end
+    end
+
+    SpellCastBuffs.nextLightUpdateMs = nextLightUpdateMs or (currentTimeMs + 600000)
 end
 
 -- Runs OnUpdate - 100 ms buffer
@@ -793,6 +925,7 @@ function SpellCastBuffs.OnUpdate(currentTimeMs)
             local existing = effectsList and effectsList[abilityId]
             if not existing then
                 SpellCastBuffs.MarkDisplayDirty()
+                SpellCastBuffs.MarkLightDirty()
                 existing =
                 {
                     uid = abilityId,
@@ -813,28 +946,33 @@ function SpellCastBuffs.OnUpdate(currentTimeMs)
             end
             if not SpellCastBuffs.blockPlayerEffectActive then
                 SpellCastBuffs.MarkDisplayDirty()
+                SpellCastBuffs.MarkLightDirty()
             end
             SpellCastBuffs.blockPlayerEffectActive = true
         else
             if SpellCastBuffs.blockPlayerEffectActive then
                 SpellCastBuffs.ClearPlayerBuff(974)
+                SpellCastBuffs.MarkLightDirty()
             end
             SpellCastBuffs.blockPlayerEffectActive = false
         end
     end
 
-    local expiredAny = false
-
-    for _, effectsList in pairs(SpellCastBuffs.EffectsList) do
-        for k, v in pairs(effectsList) do
-            if v.ends ~= nil and v.dur > 0 and v.ends < currentTimeMs then
-                effectsList[k] = nil
-                expiredAny = true
+    local nextExpiryMs = SpellCastBuffs.nextExpiryMs
+    if nextExpiryMs ~= nil and currentTimeMs >= nextExpiryMs then
+        local expiredAny = false
+        for _, effectsList in pairs(SpellCastBuffs.EffectsList) do
+            for effectKey, effectRow in pairs(effectsList) do
+                if effectRow.ends ~= nil and effectRow.dur ~= nil and effectRow.dur > 0 and effectRow.ends < currentTimeMs then
+                    effectsList[effectKey] = nil
+                    expiredAny = true
+                end
             end
         end
-    end
-    if expiredAny then
-        SpellCastBuffs.MarkDisplayDirty()
+        if expiredAny then
+            SpellCastBuffs.MarkDisplayDirty()
+        end
+        SpellCastBuffs.RecomputeNextExpiryMs()
     end
 
     -- Sweep expired ground-effect removal-protection timestamps. These are
@@ -842,10 +980,11 @@ function SpellCastBuffs.OnUpdate(currentTimeMs)
     -- and only cleared on the next gain of the same ground ability. Without a
     -- sweep the table retains one entry for every distinct ground abilityId
     -- encountered during the session (bounded but real growth).
-    if SpellCastBuffs.protectAbilityRemoval then
-        for abilityId, expireAt in pairs(SpellCastBuffs.protectAbilityRemoval) do
+    local protectAbilityRemoval = SpellCastBuffs.protectAbilityRemoval
+    if protectAbilityRemoval and next(protectAbilityRemoval) ~= nil then
+        for abilityId, expireAt in pairs(protectAbilityRemoval) do
             if expireAt < currentTimeMs then
-                SpellCastBuffs.protectAbilityRemoval[abilityId] = nil
+                protectAbilityRemoval[abilityId] = nil
             end
         end
     end
@@ -855,10 +994,11 @@ function SpellCastBuffs.OnUpdate(currentTimeMs)
     -- counter reaches zero; on edge paths (fake entry cleared elsewhere first) the
     -- counter can stick. Nil any non-positive value so the map stays bounded to
     -- abilities with live fake stacks.
-    if SpellCastBuffs.InternalStackCounter then
-        for abilityId, stackCount in pairs(SpellCastBuffs.InternalStackCounter) do
+    local internalStackCounter = SpellCastBuffs.InternalStackCounter
+    if internalStackCounter and next(internalStackCounter) ~= nil then
+        for abilityId, stackCount in pairs(internalStackCounter) do
             if not stackCount or stackCount <= 0 then
-                SpellCastBuffs.InternalStackCounter[abilityId] = nil
+                internalStackCounter[abilityId] = nil
             end
         end
     end
@@ -868,23 +1008,29 @@ function SpellCastBuffs.OnUpdate(currentTimeMs)
         SpellCastBuffs.displayDirty = false
     end
 
-    local uniqueContainers = SpellCastBuffs.GetUniqueDisplayContainers()
-    for i = 1, #uniqueContainers do
-        local container = uniqueContainers[i]
-        local sortedList = g_cachedDisplaySortedLists[container]
-        if sortedList then
-            updateIconsLight(currentTimeMs, sortedList, container)
-        end
-    end
-
-    for i = 1, #uniqueContainers do
-        local container = uniqueContainers[i]
-        if g_isProminentContainer[container] then
+    local lightDue = SpellCastBuffs.lightDirty or currentTimeMs >= SpellCastBuffs.nextLightUpdateMs
+    if lightDue then
+        local uniqueContainers = SpellCastBuffs.GetUniqueDisplayContainers()
+        for containerIndex = 1, #uniqueContainers do
+            local container = uniqueContainers[containerIndex]
             local sortedList = g_cachedDisplaySortedLists[container]
             if sortedList then
-                updateBar(currentTimeMs, sortedList, container)
+                updateIconsLight(currentTimeMs, sortedList, container)
             end
         end
+
+        for containerIndex = 1, #uniqueContainers do
+            local container = uniqueContainers[containerIndex]
+            if g_isProminentContainer[container] then
+                local sortedList = g_cachedDisplaySortedLists[container]
+                if sortedList then
+                    updateBar(currentTimeMs, sortedList, container)
+                end
+            end
+        end
+
+        SpellCastBuffs.lightDirty = false
+        ScheduleNextLightUpdateMs(currentTimeMs)
     end
 
     if SpellCastBuffs.devDebugEnabled then

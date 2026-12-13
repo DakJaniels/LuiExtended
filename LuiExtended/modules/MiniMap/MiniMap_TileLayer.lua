@@ -12,18 +12,19 @@ local MiniMap = LUIE.MiniMap
 --- Only `LayoutTiles` is overridden: the ZOS version sizes tiles from `ZO_MAP_CONSTANTS` and releases every tile
 --- before re-acquiring; this version sizes from the minimap scroll area and keeps active tiles so their textures
 --- (RELEASE_TEXTURE_AT_ZERO_REFERENCES) are not dropped between layouts.
---- @class LUIE_MiniMap_TileLayer : ZO_WorldMapTiles_Manager
---- @field panAndZoom LUIE_MiniMap_PanAndZoom
+--- @class LUIE.MiniMap.TileLayer : ZO_WorldMapTiles_Manager
+--- @field panAndZoom LUIE.MiniMap.PanAndZoom
 --- @field horizontalTiles integer|nil
 --- @field verticalTiles integer|nil
 --- @field totalTiles integer|nil
 --- @field tilePixelWidth number
 --- @field tilePixelHeight number
-LUIE_MiniMap_TileLayer = ZO_WorldMapTiles_Manager:Subclass()
+local TileLayer = ZO_WorldMapTiles_Manager:Subclass()
+MiniMap.TileLayer = TileLayer
 
 --- @param parentControl Control
---- @param panAndZoom LUIE_MiniMap_PanAndZoom
-function LUIE_MiniMap_TileLayer:Initialize(parentControl, panAndZoom)
+--- @param panAndZoom LUIE.MiniMap.PanAndZoom
+function TileLayer:Initialize(parentControl, panAndZoom)
     -- ZO_ControlPool.Initialize(templateName, parent, overrideName): control names are parent:GetName() .. overrideName .. id
     ZO_ControlPool.Initialize(self, "LUIE_MiniMap_Tile", parentControl, "Tile")
     self.panAndZoom = panAndZoom
@@ -32,14 +33,14 @@ function LUIE_MiniMap_TileLayer:Initialize(parentControl, panAndZoom)
 end
 
 --- @return boolean
-function LUIE_MiniMap_TileLayer:HasTiles()
+function TileLayer:HasTiles()
     return self.totalTiles ~= nil and self.totalTiles > 0
 end
 
 --- Tile pixel size from the loaded texture file; falls back to the ZOS sheet size (ZO_WorldMap_GetMapDimensions,
 --- WorldMap.lua:2668) divided by the tile grid until the first tile texture is resident.
 --- @return boolean changed
-function LUIE_MiniMap_TileLayer:UpdateTilePixelSize()
+function TileLayer:UpdateTilePixelSize()
     if not self:HasTiles() then
         return false
     end
@@ -62,7 +63,7 @@ function LUIE_MiniMap_TileLayer:UpdateTilePixelSize()
 end
 
 --- @return number baseWidth, number baseHeight
-function LUIE_MiniMap_TileLayer:GetBasePixelSize()
+function TileLayer:GetBasePixelSize()
     if not self:HasTiles() then
         return 0, 0
     end
@@ -70,7 +71,7 @@ function LUIE_MiniMap_TileLayer:GetBasePixelSize()
 end
 
 --- Overrides ZO_WorldMapTiles_Manager:LayoutTiles (WorldMapTiles_Manager.lua:22-39).
-function LUIE_MiniMap_TileLayer:LayoutTiles()
+function TileLayer:LayoutTiles()
     if self.horizontalTiles == nil then
         self:UpdateMapData()
     end
@@ -107,7 +108,7 @@ function LUIE_MiniMap_TileLayer:LayoutTiles()
 end
 
 --- Re-applies the current map's tile textures to the active tiles (no layout).
-function LUIE_MiniMap_TileLayer:RefreshTextures()
+function TileLayer:RefreshTextures()
     if not self:HasTiles() then
         return
     end
@@ -120,7 +121,7 @@ function LUIE_MiniMap_TileLayer:RefreshTextures()
 end
 
 --- @return boolean
-function LUIE_MiniMap_TileLayer:AreTexturesLoaded()
+function TileLayer:AreTexturesLoaded()
     if not self:HasTiles() then
         return false
     end

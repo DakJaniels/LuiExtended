@@ -29,26 +29,26 @@ local PRIORITY_SHIELD_LAYER_DRAW_LEVEL = Shared.HEALTH_BAR_FILL_DRAW_LEVEL + 3
 local OVERLAY_ABOVE_SHIELD_DRAW_LEVEL = Shared.HEALTH_BAR_FILL_DRAW_LEVEL + 4
 local OVERLAY_BELOW_SHIELD_DRAW_LEVEL = Shared.HEALTH_BAR_FILL_DRAW_LEVEL + 1
 
---- @class LUIE_PlayerDamageShieldRecord
+--- @class UnitFrames.PlayerDamageShieldRecord
 --- @field effectSlot integer|nil
 --- @field abilityId integer|nil
 --- @field beginTime number
 --- @field value number
 --- @field awaitingIdentity boolean
 
---- @class LUIE_PlayerDamageShieldHeldGain
+--- @class UnitFrames.PlayerDamageShieldHeldGain
 --- @field effectSlot integer
 --- @field abilityId integer
 --- @field beginTime number
 --- @field reconcilesRemaining integer
 
---- @class LUIE_PlayerDamageShieldLayers
+--- @class UnitFrames.PlayerDamageShieldLayers
 local PlayerDamageShieldLayers = {}
-LUIE.PlayerDamageShieldLayers = PlayerDamageShieldLayers
+UnitFrames.PlayerDamageShieldLayers = PlayerDamageShieldLayers
 
---- @type LUIE_PlayerDamageShieldRecord[]
+--- @type UnitFrames.PlayerDamageShieldRecord[]
 local playerShieldRecords = {}
---- @type LUIE_PlayerDamageShieldHeldGain[]
+--- @type UnitFrames.PlayerDamageShieldHeldGain[]
 local heldEffectGains = {}
 --- @type integer[]
 local heldFadedEffectSlots = {}
@@ -408,7 +408,7 @@ local function DropShieldRecordsMissingFromBuffs()
     end
 end
 
---- @param heldGain LUIE_PlayerDamageShieldHeldGain
+--- @param heldGain UnitFrames.PlayerDamageShieldHeldGain
 --- @return boolean
 local function ClaimAwaitingShieldIdentity(heldGain)
     local awaitingIndex = nil
@@ -649,15 +649,18 @@ local function OnPlayerEffectChanged(eventId, changeType, effectSlot, effectName
 end
 
 local function OnDamageShieldVisibilitySettingChanged(eventId, settingType, settingId)
-    if settingType ~= SETTING_TYPE_COMBAT or settingId ~= COMBAT_SETTING_DAMAGE_SHIELD_VISIBILITY then
+    if settingId ~= COMBAT_SETTING_DAMAGE_SHIELD_VISIBILITY then
         return
     end
     PlayerDamageShieldLayers.RefreshFromSavedHealth()
 end
 
-eventManager:RegisterForEvent(EFFECT_EVENT_NAME, EVENT_EFFECT_CHANGED, OnPlayerEffectChanged)
-eventManager:AddFilterForEvent(EFFECT_EVENT_NAME, EVENT_EFFECT_CHANGED, REGISTER_FILTER_UNIT_TAG, PLAYER_UNIT_TAG)
-eventManager:RegisterForEvent(SETTING_EVENT_NAME, EVENT_INTERFACE_SETTING_CHANGED, OnDamageShieldVisibilitySettingChanged)
-eventManager:AddFilterForEvent(SETTING_EVENT_NAME, EVENT_INTERFACE_SETTING_CHANGED, REGISTER_FILTER_SETTING_SYSTEM_TYPE, SETTING_TYPE_COMBAT)
+--- Registers the shield-ledger event listeners. Called from UnitFrames.Initialize so they only run while the UnitFrames module is enabled.
+function PlayerDamageShieldLayers.RegisterEvents()
+    eventManager:RegisterForEvent(EFFECT_EVENT_NAME, EVENT_EFFECT_CHANGED, OnPlayerEffectChanged)
+    eventManager:AddFilterForEvent(EFFECT_EVENT_NAME, EVENT_EFFECT_CHANGED, REGISTER_FILTER_UNIT_TAG, PLAYER_UNIT_TAG)
+    eventManager:RegisterForEvent(SETTING_EVENT_NAME, EVENT_INTERFACE_SETTING_CHANGED, OnDamageShieldVisibilitySettingChanged)
+    eventManager:AddFilterForEvent(SETTING_EVENT_NAME, EVENT_INTERFACE_SETTING_CHANGED, REGISTER_FILTER_SETTING_SYSTEM_TYPE, SETTING_TYPE_COMBAT)
+end
 
 return PlayerDamageShieldLayers

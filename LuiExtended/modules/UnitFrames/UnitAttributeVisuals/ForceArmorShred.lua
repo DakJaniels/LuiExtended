@@ -13,8 +13,8 @@ local UnitFrames = LUIE.UnitFrames
 
 --- Dedicated overlay for ATTRIBUTE_VISUAL_FORCE_ARMOR_SHRED.
 --- The cracked decreased-armor control stays on ATTRIBUTE_VISUAL_DECREASED_STAT.
---- @class LUIE_ForceArmorShredModule : LUIE_UnitAttributeVisualizerModuleBase
-local ForceArmorShredModule = LUIE_UnitAttributeVisualizerModuleBase:Subclass()
+--- @class UnitFrames.ForceArmorShredModule : UnitFrames.UnitAttributeVisualizerModuleBase
+local ForceArmorShredModule = UnitFrames.UnitAttributeVisualizerModuleBase:Subclass()
 
 local ARMOR_STAT = STAT_ARMOR_RATING
 local ARMOR_ATTRIBUTE = ATTRIBUTE_HEALTH
@@ -74,7 +74,7 @@ function ForceArmorShredModule:OnVisualizationUpdated(unitTag, unitAttributeVisu
     self:UpdateForceArmorShred(unitTag, statType, attributeType, powerType)
 end
 
-LUIE_ForceArmorShredModule = ForceArmorShredModule
+UnitFrames.ForceArmorShredModule = ForceArmorShredModule
 UnitFrames.VisualizerModuleClasses.ForceArmorShredModule = ForceArmorShredModule
 UnitFrames.VisualizerModules.ForceArmorShredModule = ForceArmorShredModule
 

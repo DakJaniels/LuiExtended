@@ -38,6 +38,51 @@ local LUIE_CHANGELOG_SCENE_NAME = "LUIE_Changelog"
 -- -----------------------------------------------------------------------------
 local changelogMessages =
 {
+    -- Version Header 7.2.8.3
+    "|cFFA500LuiExtended Version 7.2.8.3|r",
+    "",
+    -- Fix
+    "|cFFFF00Fix:|r",
+    "|t12:12:EsoUI/Art/Miscellaneous/bullet.dds|t Action Bar: Picking up the Battleground Chaos Ball (Werewolf or Vampire) hides the back bar, the same as werewolf form. Dropping the ball shows it again. PC and console.",
+    "",
+    -- Version Header 7.2.8.2
+    "|cFFA500LuiExtended Version 7.2.8.2|r",
+    "",
+    -- New
+    "|cFFFF00New:|r",
+    "|t12:12:EsoUI/Art/Miscellaneous/bullet.dds|t Info Panel: |cFFFFFFUse Weapon Icons|r, under Info Panel elements. Off by default. The weapon charge icons show the art of the weapons you have equipped instead of the generic rune icon. PC and console.",
+    "|t12:12:EsoUI/Art/Miscellaneous/bullet.dds|t Info Panel: |cFFFFFFTint Weapons by Poison|r, under Info Panel elements. Off by default. While a poison is equipped on the bar you are on, the weapon charge icons are colored by how much poison is left instead of by charge: green, yellow below 25%, red below 10%. PC and console.",
+    "|t12:12:EsoUI/Art/Miscellaneous/bullet.dds|t Buffs & Debuffs: |cFFFFFFProminent Time Sorting|r, under Alignment & Sorting for Prominent Buffs & Debuffs. Choose Recently Cast, Shortest Remaining, or Longest Remaining. Recently Cast is the default and keeps the current order. Shortest Remaining puts the soonest expiry first, and icons with no duration last. Longest Remaining puts icons with no duration first, then the countdown that lasts longest. The existing horizontal and vertical sort direction still chooses which edge is first. PC and console.",
+    "|t12:12:EsoUI/Art/Miscellaneous/bullet.dds|t Unit Frames: |cFFFFFFBattleground Raid Layout (Big Team Battles)|r can use |cFFFFFFTwo Columns (2 x 6)|r. Six frames per column, the same footprint as the 2 x 6 raid layout. A team of 9 fills 6 in the first column and 3 in the second. A team of 6 fills one column. PC and console. Requested by HatchetHaro on Discord.",
+    "|t12:12:EsoUI/Art/Miscellaneous/bullet.dds|t Unit Frames: |cFFFFFFHide Expanded Frame Background|r, under Custom Unit Frames (Raid). Off by default. Hides the black background and border behind the expanded raid frame. The name, health bar, and bottom row stay, so ultimate and potion icons remain. The health bar keeps its own background. PC and console. Requested by Mizeov on Github.",
+    "",
+    -- Fix
+    "|cFFFF00Fix:|r",
+    "|t12:12:EsoUI/Art/Miscellaneous/bullet.dds|t Chat Announcements: Accepting a quest whose step text has a blank line keeps that description on one chat line, with its color and timestamp. A master writ objective such as \"Craft a Grape Preserves\" and \"• Progress: 4 / 12\" stays on one chat line as well. PC and console.",
+    "|t12:12:EsoUI/Art/Miscellaneous/bullet.dds|t Info Panel: Armour durability updates right away when your gear's condition changes, including when you or a group member uses a group repair kit such as the Impresario's Group Repair Kit, and when you die. It no longer waits up to a minute, or until the panel is shown again. PC and console.",
+    "|t12:12:EsoUI/Art/Miscellaneous/bullet.dds|t Info Panel: The two weapon charge icons now show the main hand and off hand of the bar you are on, and switch when you swap bars. Before, they showed the main hand of each bar, so an off-hand weapon was never checked. On a bar with a two-handed weapon, staff, or bow, the second icon is grey. Charges and poison update right away when they change. PC and console.",
+    "|t12:12:EsoUI/Art/Miscellaneous/bullet.dds|t Info Panel: Changing an Info Panel setting applies as soon as you close the settings menu. It no longer needs a Reload UI. PC and console.",
+    "|t12:12:EsoUI/Art/Miscellaneous/bullet.dds|t Chat Announcements: A guild invite that is already waiting when you log in now prints in chat and as an alert, using the existing guild invite options. It no longer prints only when the invite arrives while you are already playing. The same invite does not print twice. PC and console.",
+    "|t12:12:EsoUI/Art/Miscellaneous/bullet.dds|t MiniMap: The zone name under the map is centered and stays within the map width. A long name can use two lines and ends with an ellipsis.",
+    "",
+    -- Version Header 7.2.8.1
+    "|cFFA500LuiExtended Version 7.2.8.1|r",
+    "",
+    -- Fix
+    "|cFFFF00Fix:|r",
+    "|t12:12:EsoUI/Art/Miscellaneous/bullet.dds|t Chat Announcements: Improving an item at a crafting station no longer says you failed to upgrade the tempering materials when the upgrade succeeded. Materials you spend print as used. If the upgrade fails, chat says you failed to upgrade that item. Equipping gear while the improvement tab is still open no longer prints upgrade or failed upgrade lines for that gear. PC and console.",
+    "",
+    -- Version Header 7.2.8.0
+    "|cFFA500LuiExtended Version 7.2.8.0|r",
+    "",
+    -- Changes
+    "|cFFFF00Changes:|r",
+    "|t12:12:EsoUI/Art/Miscellaneous/bullet.dds|t Edit HUD: LuiExtended no longer adds Battleground Score, Objective and Resurrection Meter, Player Interaction Prompt, Experience/Champion Bar, Interact Text, Ram, and Tutorials. Those movers are in |cFFFFFFHUDitorTools|r. PC and console.",
+    "",
+    -- Fix
+    "|cFFFF00Fix:|r",
+    "|t12:12:EsoUI/Art/Miscellaneous/bullet.dds|t Combat Text: Gaining a champion point shows one line for the experience you just earned. It no longer also shows a second line that does not match that gain. PC and console.",
+    "",
     -- Version Header 7.2.7.9
     "|cFFA500LuiExtended Version 7.2.7.9|r",
     "",
@@ -1521,8 +1566,8 @@ local function ApplyChangelogScrollTheme()
 
     if scrollContainer then
         ZO_Scroll_SetUseFadeGradient(scrollContainer, false)
-        -- Keep the scrollbar lane when a short version is selected so wrap width stays the same.
-        ZO_Scroll_SetHideScrollbarOnDisable(scrollContainer, false)
+        -- Hide the bar when the selected note fits; body width still reserves the gutter so wrap stays stable.
+        ZO_Scroll_SetHideScrollbarOnDisable(scrollContainer, true)
     end
 
     scrollBar:SetThumbTexture(CHANGELOG_SCROLL_THUMB, CHANGELOG_SCROLL_THUMB_DISABLED, "", CHANGELOG_SCROLL_THUMB_WIDTH, CHANGELOG_SCROLL_THUMB_HEIGHT, 0, 0, 1, 1)
@@ -1567,6 +1612,10 @@ end
 local LUIE_Changelog_Manager = ZO_DeferredInitializingObject:Subclass()
 
 function LUIE_Changelog_Manager:Initialize()
+    -- Create-or-get virtual template instance (deferred: only when changelog manager is first built).
+    if not LUIE_Changelog then
+        CreateControlFromVirtual("LUIE_Changelog", GuiRoot, "LUIE_Changelog_Template")
+    end
     self.control = LUIE_Changelog
     self.fragment = ZO_SimpleSceneFragment:New(self.control)
     self.scene = ZO_Scene:New(LUIE_CHANGELOG_SCENE_NAME, SCENE_MANAGER)
@@ -1769,15 +1818,17 @@ function LUIE.ChangelogScreen()
     if not IsChangelogFeatureEnabled() then
         return
     end
+    -- Do not create the TLC / manager unless there is something new to show.
+    if LUIE.SV.WelcomeVersion == LUIE.version then
+        return
+    end
 
     local manager = GetLUIEChangelogManager()
     if not manager then
         return
     end
 
-    if LUIE.SV.WelcomeVersion ~= LUIE.version then
-        manager:Show()
-    end
+    manager:Show()
 end
 
 -- -----------------------------------------------------------------------------

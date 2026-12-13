@@ -191,6 +191,8 @@ S.g_itemCounterLoss = 0        -- Counter value for items removed via crafting
 S.g_itemCounterLossTracker = 0 -- Tracker for how many items have been counted, when we reach a certain threshold, it is too many items to display so we cut the string off.
 S.g_itemStringLoss = ""        -- Combined string variable for items removed via crafting
 S.g_oldItem = {}               -- Saved old item for crafting upgrades
+S.g_improvementAttempt = nil   -- Slotted item captured when an improvement craft starts
+S.g_improvementSucceeded = false -- Set when that slotted item's functional quality increases
 
 -- Mail
 S.g_mailCOD = 0            -- Tracks COD amount
@@ -750,8 +752,15 @@ end
 
 function ChatAnnouncements.RegisterAbilityProgressionXpEvents()
     eventManager:UnregisterForEvent(moduleName, EVENT_ABILITY_PROGRESSION_XP_UPDATE)
+    eventManager:UnregisterForEvent(moduleName .. "AbilityXpSkills", EVENT_SKILLS_FULL_UPDATE)
     if ChatAnnouncements.SV.Skills.SkillAbilityXpCA or ChatAnnouncements.SV.Skills.SkillAbilityXpAlert then
         eventManager:RegisterForEvent(moduleName, EVENT_ABILITY_PROGRESSION_XP_UPDATE, ChatAnnouncements.OnAbilityProgressionXpUpdate)
+        eventManager:RegisterForEvent(moduleName .. "AbilityXpSkills", EVENT_SKILLS_FULL_UPDATE, function ()
+            ChatAnnouncements.MarkAbilityProgressionXpCacheDirty()
+            ChatAnnouncements.RefreshAbilityProgressionXpCache()
+        end)
+        ChatAnnouncements.RefreshAbilityProgressionXpCache()
+    else
         ChatAnnouncements.RefreshAbilityProgressionXpCache()
     end
 end
@@ -862,6 +871,9 @@ function ChatAnnouncements.RegisterLootEvents()
     -- CRAFT
     eventManager:UnregisterForEvent(moduleName, EVENT_CRAFTING_STATION_INTERACT)
     eventManager:UnregisterForEvent(moduleName, EVENT_END_CRAFTING_STATION_INTERACT)
+    eventManager:UnregisterForEvent(moduleName, EVENT_CRAFT_STARTED)
+    eventManager:UnregisterForEvent(moduleName, EVENT_CRAFT_COMPLETED)
+    eventManager:UnregisterForUpdate(moduleName .. "ImprovementResult")
     -- TRADE
     eventManager:UnregisterForEvent(moduleName, EVENT_TRADE_ITEM_ADDED)
     eventManager:UnregisterForEvent(moduleName, EVENT_TRADE_ITEM_REMOVED)
@@ -967,12 +979,10 @@ function ChatAnnouncements.RegisterLootHistoryHooks()
     if ChatAnnouncements._lootHistoryHooksInstalled then
         return
     end
-    if ZO_LootHistory_Shared and ZO_LootHistory_Shared.AddAdventureZoneFactionReputation then
-        ZO_PostHook(ZO_LootHistory_Shared, "AddAdventureZoneFactionReputation", function (_, reputationAdded)
-            ChatAnnouncements.QueueAdventureZoneFactionReputationGain(reputationAdded)
-        end)
-        ChatAnnouncements._lootHistoryHooksInstalled = true
-    end
+    ZO_PostHook(ZO_LootHistory_Shared, "AddAdventureZoneFactionReputation", function (_, reputationAdded)
+        ChatAnnouncements.QueueAdventureZoneFactionReputationGain(reputationAdded)
+    end)
+    ChatAnnouncements._lootHistoryHooksInstalled = true
 end
 
 function ChatAnnouncements.RegisterDisguiseEvents()
@@ -980,7 +990,7 @@ function ChatAnnouncements.RegisterDisguiseEvents()
     if ChatAnnouncements.SV.Notify.DisguiseCA or ChatAnnouncements.SV.Notify.DisguiseCSA or ChatAnnouncements.SV.Notify.DisguiseAlert or ChatAnnouncements.SV.Notify.DisguiseWarnCA or ChatAnnouncements.SV.Notify.DisguiseWarnCSA or ChatAnnouncements.SV.Notify.DisguiseWarnAlert then
         eventManager:RegisterForEvent(moduleName .. "Player", EVENT_DISGUISE_STATE_CHANGED, ChatAnnouncements.DisguiseState)
         eventManager:AddFilterForEvent(moduleName .. "Player", EVENT_DISGUISE_STATE_CHANGED, REGISTER_FILTER_UNIT_TAG, "player")
-        S.g_currentDisguise = GetItemId(BAG_WORN, EQUIP_SLOT_COSTUME) or 0 -- Get the currently equipped disguise itemId if any
+        S.g_currentDisguise = GetItemId(BAG_WORN, EQUIP_SLOT_COSTUME) -- Get the currently equipped disguise itemId if any
         if S.g_activatedFirstLoad then
             S.g_disguiseState = 0
             S.g_activatedFirstLoad = false
@@ -4259,6 +4269,8 @@ function ChatAnnouncements.CraftingOpen(eventId, craftSkill, sameStation)
     eventManager:UnregisterForEvent(moduleName, EVENT_INVENTORY_SINGLE_SLOT_UPDATE)
     if ChatAnnouncements.SV.Inventory.LootCraft then
         eventManager:RegisterForEvent(moduleName, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, ChatAnnouncements.InventoryUpdateCraft)
+        eventManager:RegisterForEvent(moduleName, EVENT_CRAFT_STARTED, ChatAnnouncements.OnSmithingImprovementCraftStarted)
+        eventManager:RegisterForEvent(moduleName, EVENT_CRAFT_COMPLETED, ChatAnnouncements.OnSmithingImprovementCraftCompleted)
         S.g_inventoryStacks = {}
         S.g_bankStacks = {}
         S.g_banksubStacks = {}
@@ -4271,6 +4283,11 @@ end
 --- @param craftSkill TradeskillType
 function ChatAnnouncements.CraftingClose(eventId, craftSkill)
     eventManager:UnregisterForEvent(moduleName, EVENT_INVENTORY_SINGLE_SLOT_UPDATE)
+    eventManager:UnregisterForEvent(moduleName, EVENT_CRAFT_STARTED)
+    eventManager:UnregisterForEvent(moduleName, EVENT_CRAFT_COMPLETED)
+    eventManager:UnregisterForUpdate(moduleName .. "ImprovementResult")
+    S.g_improvementAttempt = nil
+    S.g_improvementSucceeded = false
     if ChatAnnouncements.SV.Inventory.Loot or ChatAnnouncements.SV.Inventory.LootShowDisguise then
         eventManager:RegisterForEvent(moduleName, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, ChatAnnouncements.InventoryUpdate)
     end
@@ -4322,11 +4339,9 @@ function ChatAnnouncements.GetActiveGuildBankId()
     if guildId and guildId ~= 0 then
         return guildId
     end
-    if ZO_GUILD_SELECTOR_MANAGER and ZO_GUILD_SELECTOR_MANAGER.GetSelectedGuildBankId then
-        guildId = ZO_GUILD_SELECTOR_MANAGER:GetSelectedGuildBankId()
-        if guildId and guildId ~= 0 then
-            return guildId
-        end
+    guildId = ZO_GUILD_SELECTOR_MANAGER:GetSelectedGuildBankId()
+    if guildId and guildId ~= 0 then
+        return guildId
     end
     return S.g_selectedGuildBankId
 end
@@ -5148,7 +5163,7 @@ function ChatAnnouncements.DisguiseState(eventId, unitTag, disguiseState)
     end
 
     if S.g_disguiseState == 0 and (disguiseState == DISGUISE_STATE_DISGUISED or disguiseState == DISGUISE_STATE_DANGER or disguiseState == DISGUISE_STATE_SUSPICIOUS or disguiseState == DISGUISE_STATE_DISCOVERED) then
-        S.g_currentDisguise = GetItemId(BAG_WORN, EQUIP_SLOT_COSTUME) or 0
+        S.g_currentDisguise = GetItemId(BAG_WORN, EQUIP_SLOT_COSTUME)
         local message = zo_strformat("<<1>> <<2>>", justiceDisguiseStateDisguisedText, Effects.GetDisguiseDisplayData(S.g_currentDisguise).description)
         if ChatAnnouncements.SV.Notify.DisguiseCA then
             ChatAnnouncements.QueuedMessages[ChatAnnouncements.QueuedMessagesCounter] = { message = message, type = "MESSAGE" }
@@ -5204,7 +5219,7 @@ function ChatAnnouncements.OnPlayerActivated(eventId)
                 return
             elseif S.g_disguiseState ~= 0 then
                 S.g_disguiseState = 1
-                S.g_currentDisguise = GetItemId(BAG_WORN, EQUIP_SLOT_COSTUME) or 0
+                S.g_currentDisguise = GetItemId(BAG_WORN, EQUIP_SLOT_COSTUME)
                 local message = zo_strformat("<<1>> <<2>>", justiceDisguiseStateDisguisedText, Effects.GetDisguiseDisplayData(S.g_currentDisguise).description)
                 if ChatAnnouncements.SV.Notify.DisguiseCA then
                     ChatAnnouncements.QueuedMessages[ChatAnnouncements.QueuedMessagesCounter] = { message = message, type = "MESSAGE" }
@@ -5243,7 +5258,7 @@ function ChatAnnouncements.OnPlayerActivated(eventId)
                 return
             elseif S.g_disguiseState ~= 0 then
                 S.g_disguiseState = 1
-                S.g_currentDisguise = GetItemId(BAG_WORN, EQUIP_SLOT_COSTUME) or 0
+                S.g_currentDisguise = GetItemId(BAG_WORN, EQUIP_SLOT_COSTUME)
                 return
             end
         end
@@ -5407,8 +5422,8 @@ function ChatAnnouncements.IndexGroupLoot()
     for i = 1, groupSize do
         local unitTag = "group" .. i
         local characterName = GetUnitName(unitTag)
-        local displayName = GetUnitDisplayName(unitTag) or ""
-        local platformDisplayName = GetUnitPlatformDisplayName(unitTag) or ""
+        local displayName = GetUnitDisplayName(unitTag)
+        local platformDisplayName = GetUnitPlatformDisplayName(unitTag)
         local entry = { characterName = characterName, displayName = displayName, platformDisplayName = platformDisplayName }
         S.g_groupLootIndex[characterName] = entry
         local formattedCharacterName = zo_strformat("<<C:1>>", characterName)
@@ -5434,7 +5449,7 @@ function ChatAnnouncements.GetGroupLootMemberEntry(receivedBy)
         local unitTag = "group" .. groupIndex
         local characterName = GetUnitName(unitTag)
         if characterName == receivedBy or characterName == formattedReceivedBy or zo_strformat("<<C:1>>", characterName) == formattedReceivedBy then
-            return { characterName = characterName, displayName = GetUnitDisplayName(unitTag) or "", platformDisplayName = GetUnitPlatformDisplayName(unitTag) or "" }
+            return { characterName = characterName, displayName = GetUnitDisplayName(unitTag), platformDisplayName = GetUnitPlatformDisplayName(unitTag) }
         end
     end
     return nil

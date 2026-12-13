@@ -25,7 +25,11 @@ local strings =
     LUIE_STRING_BUFF_TYPE_ENVIRONMENT_BUFF = "Zone Buff",
     LUIE_STRING_BUFF_TYPE_ENVIRONMENT_DEBUFF = "Hazard",
     LUIE_STRING_BUFF_TYPE_NONE = "None",
+    LUIE_STRING_BUFF_TOOLTIP_TYPE = "Type",
+    LUIE_STRING_BUFF_TOOLTIP_ABILITY_ID = "Ability ID",
+    LUIE_STRING_BUFF_TOOLTIP_ARTIFICIAL = "Artificial",
+    LUIE_STRING_BUFF_TOOLTIP_NONE = "None",
 
 }
 
-LUIE_RegisterStrings(strings, true)
+LUIE.RegisterStrings(strings, true)

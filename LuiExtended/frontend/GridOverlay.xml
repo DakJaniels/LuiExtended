@@ -5,7 +5,8 @@
 <GuiXml xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/DakJaniels/esoui_gui_xsd/main/esoui_gui_xml.xsd">
   <Controls>
-    <TopLevelControl name="LUIE_Grid_Overlay"
+    <TopLevelControl name="LUIE_Grid_Overlay_Template"
+                     virtual="true"
                      mouseEnabled="false"
                      movable="false"
                      clampedToScreen="false"

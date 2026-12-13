@@ -3,6 +3,9 @@
 -- Each primary line has its own LUIE string; lookups are built from GetString for localization.
 -- -----------------------------------------------------------------------------
 
+--- @class (partial) LuiExtended
+local LUIE = LUIE
+
 --- @class (partial) LUIE.ChatAnnouncements
 local ChatAnnouncements = LUIE.ChatAnnouncements
 
@@ -82,11 +85,24 @@ local RIMEGALE_STRING_IDS =
     LUIE_STRING_CA_DISPLAY_DE_RIMEGALE_COLLECT_WOOD,
 }
 
-local vampireHuntLookup = BuildPrimaryTextLookup(VAMPIRE_HUNT_STRING_IDS)
-local flowervineFarmLookup = BuildPrimaryTextLookup(FLOWERVINE_FARM_STRING_IDS)
-local bilsaDeliveryLookup = BuildPrimaryTextLookup(BILSA_DELIVERY_STRING_IDS)
-local miscLookup = BuildPrimaryTextLookup(MISC_STRING_IDS)
-local rimegaleLookup = BuildPrimaryTextLookup(RIMEGALE_STRING_IDS)
+local vampireHuntLookup
+local flowervineFarmLookup
+local bilsaDeliveryLookup
+local miscLookup
+local rimegaleLookup
+local primaryTextLookupsBuilt = false
+
+local function CreatePrimaryTextLookups()
+    if primaryTextLookupsBuilt then
+        return
+    end
+    primaryTextLookupsBuilt = true
+    vampireHuntLookup = BuildPrimaryTextLookup(VAMPIRE_HUNT_STRING_IDS)
+    flowervineFarmLookup = BuildPrimaryTextLookup(FLOWERVINE_FARM_STRING_IDS)
+    bilsaDeliveryLookup = BuildPrimaryTextLookup(BILSA_DELIVERY_STRING_IDS)
+    miscLookup = BuildPrimaryTextLookup(MISC_STRING_IDS)
+    rimegaleLookup = BuildPrimaryTextLookup(RIMEGALE_STRING_IDS)
+end
 
 --- @param primaryText string|nil
 --- @param secondaryText string|nil
@@ -96,6 +112,8 @@ function ChatAnnouncements.ResolveDynamicEncounterDisplayAnnouncement(primaryTex
     if not primaryText then
         return nil
     end
+
+    CreatePrimaryTextLookups()
 
     if vampireHuntLookup[primaryText] then
         return display.ZoneDynamicEncounterVampireHunt

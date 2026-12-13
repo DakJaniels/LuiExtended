@@ -84,4 +84,4 @@ local strings =
     LUIE_STRING_LAM_MINIMAP_CAMERA_WEDGE_COLOR_TP = "相机朝向楔形的颜色。仅在跟随玩家时生效。",
 }
 
-LUIE_RegisterStrings(strings, true)
+LUIE.RegisterStrings(strings, true)

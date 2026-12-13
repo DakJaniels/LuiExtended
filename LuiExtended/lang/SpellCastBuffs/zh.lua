@@ -25,6 +25,10 @@ local strings =
     LUIE_STRING_BUFF_TYPE_ENVIRONMENT_BUFF = "区域增益",
     LUIE_STRING_BUFF_TYPE_ENVIRONMENT_DEBUFF = "环境危害",
     LUIE_STRING_BUFF_TYPE_NONE = "无",
+    LUIE_STRING_BUFF_TOOLTIP_TYPE = "类型",
+    LUIE_STRING_BUFF_TOOLTIP_ABILITY_ID = "技能 ID",
+    LUIE_STRING_BUFF_TOOLTIP_ARTIFICIAL = "人工",
+    LUIE_STRING_BUFF_TOOLTIP_NONE = "无",
     LUIE_STRING_LAM_BUFF_ENABLEEFFECTSTRACK = "增益与减益模块",
     LUIE_STRING_LAM_BUFF_HEADER_POSITION = "显示选项",
     LUIE_STRING_LAM_BUFF_HARDLOCK = "锁定增益效果框架显示位置",
@@ -99,6 +103,11 @@ local strings =
     LUIE_STRING_LAM_BUFF_SORTING_UNANCHORED_DESCRIPTION = "未将增益/减益效果框架锁定到（玩家）血条单位框架的位置时，您可在此自定义玩家/目标增益/减益效果选项。\n注意：您可以将“宽度”字段设置为最小值，以使图标垂直堆叠。",
     LUIE_STRING_LAM_BUFF_SORTING_LONGTERM_HEADER = "长期玩家增益效果",
     LUIE_STRING_LAM_BUFF_SORTING_PROMINET_HEADER = "显著增益效果和减益效果",
+    LUIE_STRING_LAM_BUFF_SORTING_PROM_TIME = "显著效果时间排序",
+    LUIE_STRING_LAM_BUFF_SORTING_PROM_TIME_TP = "为显著增益和减益选择最近施放、剩余时间最短或剩余时间最长。排在第一的图标会放在当前水平或垂直排序方向的起点。无持续时间的图标在最短时排在末尾，在最长时排在开头。",
+    LUIE_STRING_LAM_BUFF_SORTING_PROM_TIME_CAST = "最近施放",
+    LUIE_STRING_LAM_BUFF_SORTING_PROM_TIME_SHORTEST = "剩余时间最短",
+    LUIE_STRING_LAM_BUFF_SORTING_PROM_TIME_LONGEST = "剩余时间最长",
     LUIE_STRING_LAM_BUFF_TOOLTIP_HEADER = "工具提示",
     LUIE_STRING_LAM_BUFF_TOOLTIP_ENABLE = "显示鼠标悬停提示描述",
     LUIE_STRING_LAM_BUFF_TOOLTIP_ENABLE_TP = "当鼠标悬停在增益或减益图标上时显示详细提示。",
@@ -393,4 +402,4 @@ local strings =
 
 }
 
-LUIE_RegisterStrings(strings, true)
+LUIE.RegisterStrings(strings, true)

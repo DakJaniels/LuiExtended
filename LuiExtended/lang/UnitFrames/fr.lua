@@ -189,6 +189,8 @@ local strings =
     LUIE_STRING_LAM_UF_CFRAMESPT_XPCPBAR_TP = "Affichez une barre pour suivre le gain d'expérience du joueur.",
     LUIE_STRING_LAM_UF_CFRAMESPT_XPCPBARCOLOR = "Barre Color Champion XP par type de point",
     LUIE_STRING_LAM_UF_CFRAMESPT_XPCPBARCOLOR_TP = "Définissez la couleur de la barre Champion XP en fonction du type de Champion Point gagné.",
+    LUIE_STRING_LAM_UF_CFRAMESPT_VETERANCYBAR = "Joueur - Afficher la barre de points de rang de vétéran",
+    LUIE_STRING_LAM_UF_CFRAMESPT_VETERANCYBAR_TP = "Lorsqu'une saison de vétéran est active et que vous êtes dans une zone de progression de vétéran, affiche les points de rang sur la barre alternative à la place de l'XP/Champion XP. Monture, siège et loup-garou ont toujours la priorité.",
     LUIE_STRING_LAM_UF_LOWRESOURCE_HEALTH = "Joueur - Seuil de % de santé faible",
     LUIE_STRING_LAM_UF_LOWRESOURCE_HEALTH_TP = "Détermine le seuil de santé pour colorer en rouge le texte de l'étiquette de santé du joueur.",
     LUIE_STRING_LAM_UF_LOWRESOURCE_MAGICKA = "Joueur - Seuil de % de Magie bas",
@@ -271,11 +273,13 @@ local strings =
     LUIE_STRING_LAM_UF_CFRAMESR_LAYOUT = "Disposition du cadre Raid",
     LUIE_STRING_LAM_UF_CFRAMESR_LAYOUT_TP = "Sélectionnez la disposition du cadre de raid au format « colonnes*lignes ».",
     LUIE_STRING_LAM_UF_CFRAMESR_LAYOUT_BG = "Disposition du raid en champ de bataille (Grandes batailles d'équipe)",
-    LUIE_STRING_LAM_UF_CFRAMESR_LAYOUT_BG_TP = "Forme de disposition utilisée automatiquement dans les Grandes batailles d'équipe (6v6v6 et 9v9), où l'équipe est plus grande qu'un petit groupe. Le nombre d'emplacements suit la taille d'équipe du match : le même choix donne 1 x 9 / 3 x 3 / 9 x 1 en 9v9 et 1 x 6 / 3 x 2 / 6 x 1 en 6v6v6. Les espaceurs (s'ils sont activés) sont placés tous les 3 membres. La file compétitive 4v4 utilise les cadres de groupe. Aperçu hors match avec /luiufraid 6 ou /luiufraid 9.",
+    LUIE_STRING_LAM_UF_CFRAMESR_LAYOUT_BG_TP = "Forme de disposition utilisée automatiquement dans les Grandes batailles d'équipe (6v6v6 et 9v9), où l'équipe est plus grande qu'un petit groupe. Le nombre d'emplacements suit la taille d'équipe du match : le même choix donne 1 x 9 / 3 x 3 / 9 x 1 en 9v9 et 1 x 6 / 3 x 2 / 6 x 1 en 6v6v6. Deux colonnes garde 6 cadres par colonne, la même empreinte que la disposition de raid 2x6 : une équipe de 9 remplit 6 dans la première colonne et 3 dans la seconde, une équipe de 6 remplit une colonne. Les espaceurs (s'ils sont activés) sont placés tous les 3 membres. La file compétitive 4v4 utilise les cadres de groupe. Aperçu hors match avec /luiufraid 6 ou /luiufraid 9.",
     LUIE_STRING_LAM_UF_CFRAMESR_TEMPLATE = "Modèle de cadre Raid",
     LUIE_STRING_LAM_UF_CFRAMESR_TEMPLATE_TP = "Compact : barre de vie sur une seule ligne avec le nom par-dessus. Étendu : cadre plus haut avec une ligne nom / rôle / classe en haut, la barre de vie au milieu et une ligne inférieure pour les icônes d'ultime et de potion, les barres de magie / vigueur et les DPS / HPS. La ligne inférieure n'affiche que ce qui est activé dans les paramètres d'intégration LibGroupBroadcast.",
     LUIE_STRING_LAM_UF_CFRAMESR_TEMPLATE_COMPACT = "Compact",
     LUIE_STRING_LAM_UF_CFRAMESR_TEMPLATE_EXPANDED = "Étendu",
+    LUIE_STRING_LAM_UF_CFRAMESR_HIDE_BACKGROUND = "Masquer le fond du cadre étendu",
+    LUIE_STRING_LAM_UF_CFRAMESR_HIDE_BACKGROUND_TP = "Masque le fond noir et la bordure derrière le cadre de raid étendu. Le nom, la barre de vie et la ligne inférieure restent, y compris les icônes d'ultime et de potion. La barre de vie garde son propre fond. S'applique au modèle Étendu.",
     LUIE_STRING_LAM_UF_CFRAMESR_SPACER = "Ajouter un espaceur tous les 4 membres",
     LUIE_STRING_LAM_UF_CFRAMESR_SPACER_TP = "Ajoutez un petit espace entre les cadres des membres du raid pour visualiser la répartition des groupes par défaut.",
     LUIE_STRING_LAM_UF_CFRAMESR_NAMECLIP = "Emplacement du clip du nom du raid",
@@ -464,6 +468,7 @@ local strings =
     LUIE_STRING_LAM_UF_RAID_LAYOUT_3X4 = "3x4",
     LUIE_STRING_LAM_UF_RAID_LAYOUT_6X2 = "6x2",
     LUIE_STRING_LAM_UF_RAID_LAYOUT_BG_COLUMN = "Une colonne (1x9 / 1x6)",
+    LUIE_STRING_LAM_UF_RAID_LAYOUT_BG_TWO_COLUMN = "Deux colonnes (2x6)",
     LUIE_STRING_LAM_UF_RAID_LAYOUT_BG_GRID = "Rangées de 3 (3x3 / 3x2)",
     LUIE_STRING_LAM_UF_RAID_LAYOUT_BG_ROW = "Une rangée (9x1 / 6x1)",
     LUIE_STRING_LAM_UF_RAIDICON_CLASS_ONLY = "Icônes de classe uniquement",
@@ -669,4 +674,4 @@ local strings =
 
 }
 
-LUIE_RegisterStrings(strings, true)
+LUIE.RegisterStrings(strings, true)

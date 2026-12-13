@@ -51,11 +51,11 @@ function LUIE.CustomFramesBuildPet()
             UnitFrames.CustomFrames[unitTag].name:SetWrapMode(TEXT_WRAP_MODE_TRUNCATE)
             UnitFrames.CustomFrames[unitTag].name:SetMaxLineCount(1)
             UnitFrames.CustomFrames[unitTag][COMBAT_MECHANIC_FLAGS_HEALTH].label.format = "Current (Percentage%)"
-            UnitFrames.CustomFramesManager:CreateFrame(unitTag, UnitFrames.CustomFrames[unitTag], "pet", LUIE_CustomFrameVisualizers.SetupPetFrame)
+            UnitFrames.CustomFramesManager:CreateFrame(unitTag, UnitFrames.CustomFrames[unitTag], "pet", UnitFrames.CustomFrameVisualizers.SetupPetFrame)
         end
     end
 end
 
-function LUIE_PetCustomFrameData:BuildStaticData()
+function UnitFrames.PetCustomFrameData:BuildStaticData()
     LUIE.CustomFramesBuildPet()
 end

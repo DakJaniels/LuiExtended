@@ -25,6 +25,10 @@ local strings =
     LUIE_STRING_BUFF_TYPE_ENVIRONMENT_BUFF = "Zonen-Stärkung",
     LUIE_STRING_BUFF_TYPE_ENVIRONMENT_DEBUFF = "Gefahr",
     LUIE_STRING_BUFF_TYPE_NONE = "Keine",
+    LUIE_STRING_BUFF_TOOLTIP_TYPE = "Typ",
+    LUIE_STRING_BUFF_TOOLTIP_ABILITY_ID = "Fähigkeits-ID",
+    LUIE_STRING_BUFF_TOOLTIP_ARTIFICIAL = "Künstlich",
+    LUIE_STRING_BUFF_TOOLTIP_NONE = "Keine",
     LUIE_STRING_LAM_BUFF_ENABLEEFFECTSTRACK = "Buffs & Debuffs Modul",
     LUIE_STRING_LAM_BUFF_HEADER_POSITION = "Anzeigeoptionen",
     LUIE_STRING_LAM_BUFF_HARDLOCK = "Position an Einheitenfenster fixieren",
@@ -99,6 +103,11 @@ local strings =
     LUIE_STRING_LAM_BUFF_SORTING_UNANCHORED_DESCRIPTION = 'Anpassungsoptionen für die Spieler/Ziel Buff- & Debuff-Fenster, wenn die Option zur Verankerung der Buff- & Debuff-Fenster an benutzerdefinierte Spielerfenster deaktiviert ist.\nHinweis: Du kannst das "Breite"-Feld auf den niedrigsten Wert setzen, damit die Symbole vertikal gestapelt werden.',
     LUIE_STRING_LAM_BUFF_SORTING_LONGTERM_HEADER = "Langzeit-Spieler-Buffs",
     LUIE_STRING_LAM_BUFF_SORTING_PROMINET_HEADER = "Wichtige Buffs & Debuffs",
+    LUIE_STRING_LAM_BUFF_SORTING_PROM_TIME = "Zeitsortierung wichtiger Buffs & Debuffs",
+    LUIE_STRING_LAM_BUFF_SORTING_PROM_TIME_TP = "Wähle für wichtige Buffs und Debuffs zwischen kürzlich gewirkt, kürzester Restzeit und längster Restzeit. Das Symbol, das zuerst kommt, wird am Anfang der aktuellen horizontalen oder vertikalen Sortierrichtung platziert. Symbole ohne Dauer stehen bei kürzester Restzeit am Ende und bei längster Restzeit am Anfang.",
+    LUIE_STRING_LAM_BUFF_SORTING_PROM_TIME_CAST = "Kürzlich gewirkt",
+    LUIE_STRING_LAM_BUFF_SORTING_PROM_TIME_SHORTEST = "Kürzeste Restzeit",
+    LUIE_STRING_LAM_BUFF_SORTING_PROM_TIME_LONGEST = "Längste Restzeit",
     LUIE_STRING_LAM_BUFF_TOOLTIP_HEADER = "Infotexte",
     LUIE_STRING_LAM_BUFF_TOOLTIP_ENABLE = "Tooltip-Beschreibung bei Mausberührung anzeigen",
     LUIE_STRING_LAM_BUFF_TOOLTIP_ENABLE_TP = "Zeigt detaillierte Tooltips an, wenn du mit der Maus über ein Buff- oder Debuff-Symbol fährst.",
@@ -387,4 +396,4 @@ local strings =
 
 }
 
-LUIE_RegisterStrings(strings, true)
+LUIE.RegisterStrings(strings, true)

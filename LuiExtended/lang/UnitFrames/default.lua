@@ -287,6 +287,8 @@ local strings =
     LUIE_STRING_LAM_UF_CFRAMESPT_XPCPBAR_TP = "Display a bar to track player experience gain.",
     LUIE_STRING_LAM_UF_CFRAMESPT_XPCPBARCOLOR = "Color Champion XP Bar by Point Type",
     LUIE_STRING_LAM_UF_CFRAMESPT_XPCPBARCOLOR_TP = "Set the color of the of Champion XP bar to be dependent on the type of Champion Point being earned.",
+    LUIE_STRING_LAM_UF_CFRAMESPT_VETERANCYBAR = "Player - Display Veterancy Rank Points Bar",
+    LUIE_STRING_LAM_UF_CFRAMESPT_VETERANCYBAR_TP = "When a Veterancy season is active and you are in a Veterancy progression zone, show Rank Points on the alternative bar instead of XP/Champion XP. Mount, siege, and werewolf still take priority.",
     LUIE_STRING_LAM_UF_CFRAMESPVP_HEADER = "Custom Unit Frames (PvP Target Frame)",
     LUIE_STRING_LAM_UF_CFRAMESPVP_TARGETFRAME = "Enable PvP Target Frame",
     LUIE_STRING_LAM_UF_CFRAMESPVP_TARGETFRAME_HEIGHT = "PvP Target Bar Height",
@@ -297,11 +299,13 @@ local strings =
     LUIE_STRING_LAM_UF_CFRAMESR_LAYOUT = "Raid Frame Layout",
     LUIE_STRING_LAM_UF_CFRAMESR_LAYOUT_TP = "Select layout of raid frame in format 'columns*rows'.",
     LUIE_STRING_LAM_UF_CFRAMESR_LAYOUT_BG = "Battleground Raid Layout (Big Team Battles)",
-    LUIE_STRING_LAM_UF_CFRAMESR_LAYOUT_BG_TP = "Layout shape used automatically in Big Team Battles (6v6v6 and 9v9), where the team is larger than a small group. The number of slots follows the match's team size, so the same choice gives 1 x 9 / 3 x 3 / 9 x 1 in a 9v9 and 1 x 6 / 3 x 2 / 6 x 1 in a 6v6v6. Spacers (if enabled) are placed every 3 members. The competitive 4v4 queue uses the group frames. Preview outside a match with /luiufraid 6 or /luiufraid 9.",
+    LUIE_STRING_LAM_UF_CFRAMESR_LAYOUT_BG_TP = "Layout shape used automatically in Big Team Battles (6v6v6 and 9v9), where the team is larger than a small group. The number of slots follows the match's team size, so the same choice gives 1 x 9 / 3 x 3 / 9 x 1 in a 9v9 and 1 x 6 / 3 x 2 / 6 x 1 in a 6v6v6. Two Columns keeps 6 frames per column, the same footprint as the 2 x 6 raid layout: a team of 9 fills 6 in the first column and 3 in the second, and a team of 6 fills one column. Spacers (if enabled) are placed every 3 members. The competitive 4v4 queue uses the group frames. Preview outside a match with /luiufraid 6 or /luiufraid 9.",
     LUIE_STRING_LAM_UF_CFRAMESR_TEMPLATE = "Raid Frame Template",
     LUIE_STRING_LAM_UF_CFRAMESR_TEMPLATE_TP = "Compact: single-row health bar with the name on top of it. Expanded: taller frame with a name / role / class row on top, the health bar in the middle and a bottom row for ultimate and potion icons, magicka / stamina bars and DPS / HPS. The bottom row only shows what is enabled in the LibGroupBroadcast integration settings.",
     LUIE_STRING_LAM_UF_CFRAMESR_TEMPLATE_COMPACT = "Compact",
     LUIE_STRING_LAM_UF_CFRAMESR_TEMPLATE_EXPANDED = "Expanded",
+    LUIE_STRING_LAM_UF_CFRAMESR_HIDE_BACKGROUND = "Hide Expanded Frame Background",
+    LUIE_STRING_LAM_UF_CFRAMESR_HIDE_BACKGROUND_TP = "Hides the black background and border behind the expanded raid frame. The name, health bar, and bottom row stay, including ultimate and potion icons. The health bar keeps its own background. Applies to the Expanded raid frame template.",
     LUIE_STRING_LAM_UF_CFRAMESR_LUIEFRAMESENABLE = "Enable Custom RAID Frames",
     LUIE_STRING_LAM_UF_CFRAMESR_LUIEFRAMESENABLE_TP = "Create custom raid unit frames. If custom group frames are unused, then this raid frame will also be used for small groups.",
     LUIE_STRING_LAM_UF_CFRAMESR_NAMECLIP = "Raid Name Clip Location",
@@ -485,6 +489,7 @@ local strings =
     LUIE_STRING_LAM_UF_RAID_LAYOUT_3X4 = "3 x 4",
     LUIE_STRING_LAM_UF_RAID_LAYOUT_6X2 = "6 x 2",
     LUIE_STRING_LAM_UF_RAID_LAYOUT_BG_COLUMN = "Single Column (1 x 9 / 1 x 6)",
+    LUIE_STRING_LAM_UF_RAID_LAYOUT_BG_TWO_COLUMN = "Two Columns (2 x 6)",
     LUIE_STRING_LAM_UF_RAID_LAYOUT_BG_GRID = "Rows of 3 (3 x 3 / 3 x 2)",
     LUIE_STRING_LAM_UF_RAID_LAYOUT_BG_ROW = "Single Row (9 x 1 / 6 x 1)",
     LUIE_STRING_UF_TITLE_PRIORITY = "Title",
@@ -670,4 +675,4 @@ local strings =
     LUIE_STRING_LAM_UF_NEUTRAL_USE_DEFAULT_COLOR_TP = "Use default caption color for neutral units instead of the neutral font color.",
 }
 
-LUIE_RegisterStrings(strings, false)
+LUIE.RegisterStrings(strings, false)

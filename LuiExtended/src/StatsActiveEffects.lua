@@ -410,6 +410,12 @@ function LUIE.GetStatsActiveEffectThirdLine(abilityId, durationSec)
     return nil
 end
 
+--- Resolves the tooltip LUIE_BUFF_TYPE_* from the unit effect type plus effect tables.
+--- Offsets stack: +2 unbreakable, +4 EffectGroundDisplay, +6 ground aura or groundLabel.
+--- FakePlayerOfflineAura replaces that result (5, or 6 when ground).
+--- Ground display plus groundLabel is 11 for a buff and 12 for a debuff
+--- (157462, 157535, 157537, 187514, 189791, 189838, 189867).
+--- Unbreakable plus a ground aura is 9 or 10. LUIE.GetBuffTypeLabel uses None when there is no row.
 --- @param abilityId integer|nil
 --- @param effectType integer|nil
 --- @return integer
@@ -442,7 +448,7 @@ end
 --- @return integer|string
 function LUIE.FormatStatsActiveEffectAbilityIdLabel(labelAbilityId, isArtificial)
     if not isArtificial then
-        return labelAbilityId or "None"
+        return labelAbilityId or GetString(LUIE_STRING_BUFF_TOOLTIP_NONE)
     end
     if labelAbilityId == 0 then
         return 63601
@@ -463,7 +469,7 @@ function LUIE.FormatStatsActiveEffectAbilityIdLabel(labelAbilityId, isArtificial
     elseif labelAbilityId == 8 then
         return "8 (Solo Queue AP)"
     end
-    return "Artificial"
+    return GetString(LUIE_STRING_BUFF_TOOLTIP_ARTIFICIAL)
 end
 
 --- @param row table

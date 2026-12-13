@@ -188,6 +188,8 @@ local strings =
     LUIE_STRING_LAM_UF_CFRAMESPT_XPCPBAR_TP = "Показывает полоску для отслеживания опыта, получаемого игроком.",
     LUIE_STRING_LAM_UF_CFRAMESPT_XPCPBARCOLOR = "Цвет Чемпионского опыта",
     LUIE_STRING_LAM_UF_CFRAMESPT_XPCPBARCOLOR_TP = "Задаёт цвет полоски опыта в соответствии с типом набираемого Чемпионского очка.",
+    LUIE_STRING_LAM_UF_CFRAMESPT_VETERANCYBAR = "Игрок - Полоска очков ранга Veterancy",
+    LUIE_STRING_LAM_UF_CFRAMESPT_VETERANCYBAR_TP = "Когда активен сезон Veterancy и вы находитесь в зоне прогрессии Veterancy, альтернативная полоска показывает очки ранга вместо опыта/чемпионского опыта. Скакун, осадное орудие и оборотень по-прежнему имеют приоритет.",
     LUIE_STRING_LAM_UF_LOWRESOURCE_HEALTH = "Игрок - Мало Здоровья % Порог",
     LUIE_STRING_LAM_UF_LOWRESOURCE_HEALTH_TP = "Задаёт порог, по достижению которого текст на полоске здоровья игрока станет красными.",
     LUIE_STRING_LAM_UF_LOWRESOURCE_MAGICKA = "Игрок - Мало Магии % Порог",
@@ -270,11 +272,13 @@ local strings =
     LUIE_STRING_LAM_UF_CFRAMESR_LAYOUT = "Формат фрейма Рейда",
     LUIE_STRING_LAM_UF_CFRAMESR_LAYOUT_TP = "Выберите формат фреймов рейда по типу 'столбцы*строки'.",
     LUIE_STRING_LAM_UF_CFRAMESR_LAYOUT_BG = "Формат рейда на поле боя (Большие командные бои)",
-    LUIE_STRING_LAM_UF_CFRAMESR_LAYOUT_BG_TP = "Форма расположения, автоматически используемая в Больших командных боях (6v6v6 и 9v9), где команда больше малой группы. Количество ячеек следует размеру команды матча: один и тот же выбор даёт 1 х 9 / 3 х 3 / 9 х 1 в 9v9 и 1 х 6 / 3 х 2 / 6 х 1 в 6v6v6. Пробелы (если включены) добавляются после каждых 3 игроков. Соревновательная очередь 4v4 использует групповые фреймы. Предпросмотр вне матча: /luiufraid 6 или /luiufraid 9.",
+    LUIE_STRING_LAM_UF_CFRAMESR_LAYOUT_BG_TP = "Форма расположения, автоматически используемая в Больших командных боях (6v6v6 и 9v9), где команда больше малой группы. Количество ячеек следует размеру команды матча: один и тот же выбор даёт 1 х 9 / 3 х 3 / 9 х 1 в 9v9 и 1 х 6 / 3 х 2 / 6 х 1 в 6v6v6. Два столбца оставляют по 6 фреймов в столбце, ту же площадь, что и формат рейда 2 х 6: команда из 9 заполняет 6 в первом столбце и 3 во втором, команда из 6 заполняет один столбец. Пробелы (если включены) добавляются после каждых 3 игроков. Соревновательная очередь 4v4 использует групповые фреймы. Предпросмотр вне матча: /luiufraid 6 или /luiufraid 9.",
     LUIE_STRING_LAM_UF_CFRAMESR_TEMPLATE = "Шаблон фрейма Рейда",
     LUIE_STRING_LAM_UF_CFRAMESR_TEMPLATE_TP = "Компактный: однострочная полоса здоровья с именем поверх неё. Расширенный: более высокий фрейм со строкой имя / роль / класс сверху, полосой здоровья посередине и нижней строкой для иконок ультимейта и зелья, полос магии / запаса сил и DPS / HPS. Нижняя строка показывает только то, что включено в настройках интеграции LibGroupBroadcast.",
     LUIE_STRING_LAM_UF_CFRAMESR_TEMPLATE_COMPACT = "Компактный",
     LUIE_STRING_LAM_UF_CFRAMESR_TEMPLATE_EXPANDED = "Расширенный",
+    LUIE_STRING_LAM_UF_CFRAMESR_HIDE_BACKGROUND = "Скрыть фон расширенного фрейма",
+    LUIE_STRING_LAM_UF_CFRAMESR_HIDE_BACKGROUND_TP = "Скрывает чёрный фон и рамку за расширенным фреймом рейда. Имя, полоса здоровья и нижняя строка остаются, включая иконки ультимейта и зелья. Полоса здоровья сохраняет собственный фон. Действует для шаблона Расширенный.",
     LUIE_STRING_LAM_UF_CFRAMESR_SPACER = "Пробел между каждыми 4 игроками",
     LUIE_STRING_LAM_UF_CFRAMESR_SPACER_TP = "Добавляет небольшой пробел между каждыми 4 членами рейда для визуального разделения на обычные группы.",
     LUIE_STRING_LAM_UF_CFRAMESR_NAMECLIP = "Положение имён в Рейде",
@@ -464,6 +468,7 @@ local strings =
     LUIE_STRING_LAM_UF_RAID_LAYOUT_3X4 = "3 х 4",
     LUIE_STRING_LAM_UF_RAID_LAYOUT_6X2 = "6 х 2",
     LUIE_STRING_LAM_UF_RAID_LAYOUT_BG_COLUMN = "Один столбец (1 х 9 / 1 х 6)",
+    LUIE_STRING_LAM_UF_RAID_LAYOUT_BG_TWO_COLUMN = "Два столбца (2 х 6)",
     LUIE_STRING_LAM_UF_RAID_LAYOUT_BG_GRID = "Ряды по 3 (3 х 3 / 3 х 2)",
     LUIE_STRING_LAM_UF_RAID_LAYOUT_BG_ROW = "Одна строка (9 х 1 / 6 х 1)",
     LUIE_STRING_LAM_UF_RAIDICON_CLASS_ONLY = "Только значки классов",
@@ -669,4 +674,4 @@ local strings =
 
 }
 
-LUIE_RegisterStrings(strings, true)
+LUIE.RegisterStrings(strings, true)

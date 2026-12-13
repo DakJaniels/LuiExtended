@@ -23,12 +23,9 @@
 --- @field chatOutputSettingsUI LUIE_ChatOutputSettingsUI|nil
 --- @field ChatOutput LUIE_ChatOutput
 --- @field ChatOutputClass LUIE_ChatOutput
-LUIE = {}
-LUIE.__index = LUIE
-LUIE.tag = "LUIE"
-LUIE.name = "LuiExtended"
-LUIE.version = "7.2.7.9"
-LUIE.addonVersion = 7279
+local LUIE = LUIE
+LUIE.version = "7.2.8.3"
+LUIE.addonVersion = 7283
 
 local platform = GetUIPlatform()
 if platform == UI_PLATFORM_XBOX or IsGameCoreUI() then

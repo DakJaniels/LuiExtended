@@ -23,6 +23,16 @@ SpellCastBuffs.displayDirty = true
 --- Must not increment on data-only rebuildDisplaySortedLists — that forces layout/chrome on every icon.
 SpellCastBuffs.displayLayoutVersion = 0
 
+--- Earliest timed row end (ms), or nil.
+--- @type number|nil
+SpellCastBuffs.nextExpiryMs = nil
+
+SpellCastBuffs.lightDirty = true
+
+--- Next light-pass time (ms).
+--- @type number
+SpellCastBuffs.nextLightUpdateMs = 0
+
 --- Session high water for dev pool metrics (GetTotalObjectCount on source pool).
 SpellCastBuffs.buffIconPoolHighWater = 0
 
@@ -36,6 +46,37 @@ end
 function SpellCastBuffs.MarkDisplayLayoutDirty()
     SpellCastBuffs.displayLayoutVersion = SpellCastBuffs.displayLayoutVersion + 1
     SpellCastBuffs.MarkDisplayDirty()
+end
+
+function SpellCastBuffs.MarkLightDirty()
+    SpellCastBuffs.lightDirty = true
+end
+
+--- @param endsMs number|nil
+function SpellCastBuffs.NoteEffectExpiry(endsMs)
+    if endsMs == nil or type(endsMs) ~= "number" then
+        return
+    end
+    local nextExpiryMs = SpellCastBuffs.nextExpiryMs
+    if nextExpiryMs == nil or endsMs < nextExpiryMs then
+        SpellCastBuffs.nextExpiryMs = endsMs
+    end
+end
+
+function SpellCastBuffs.RecomputeNextExpiryMs()
+    local earliestEndsMs = nil
+    for _, effectsList in pairs(SpellCastBuffs.EffectsList) do
+        for _, effectRow in pairs(effectsList) do
+            local endsMs = effectRow.ends
+            local durationMs = effectRow.dur
+            if endsMs ~= nil and durationMs ~= nil and durationMs > 0 then
+                if earliestEndsMs == nil or endsMs < earliestEndsMs then
+                    earliestEndsMs = endsMs
+                end
+            end
+        end
+    end
+    SpellCastBuffs.nextExpiryMs = earliestEndsMs
 end
 
 --- Skip ESO SetTexture when the control already holds this path (SetTexture is expensive even for a no-op).

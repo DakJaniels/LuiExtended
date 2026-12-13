@@ -383,7 +383,7 @@ function MiniMap.CreateConsoleSettings()
         {
             type = LHAS.ST_SLIDER,
             label = GetString(category.name),
-            tooltip = category.tooltip and GetString(category.tooltip) or nil,
+            tooltip = category.tooltip and GetString(category.tooltip),
             min = 50,
             max = 200,
             step = 5,

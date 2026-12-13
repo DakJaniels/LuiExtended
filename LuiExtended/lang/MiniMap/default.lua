@@ -114,4 +114,4 @@ local strings =
     LUIE_STRING_MINIMAP_LOADING = "Loading...",
 }
 
-LUIE_RegisterStrings(strings, false)
+LUIE.RegisterStrings(strings, false)

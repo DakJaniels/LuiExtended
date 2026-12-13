@@ -25,6 +25,10 @@ local strings =
     LUIE_STRING_BUFF_TYPE_ENVIRONMENT_BUFF = "Zone Buff",
     LUIE_STRING_BUFF_TYPE_ENVIRONMENT_DEBUFF = "Hazard",
     LUIE_STRING_BUFF_TYPE_NONE = "None",
+    LUIE_STRING_BUFF_TOOLTIP_TYPE = "Type",
+    LUIE_STRING_BUFF_TOOLTIP_ABILITY_ID = "Ability ID",
+    LUIE_STRING_BUFF_TOOLTIP_ARTIFICIAL = "Artificial",
+    LUIE_STRING_BUFF_TOOLTIP_NONE = "None",
     LUIE_STRING_LAM_BUFF_MISC_HIDE_OAKENSOUL = "Hide OakenSoul Buffs",
     LUIE_STRING_LAM_BUFF_MISC_HIDE_OAKENSOUL_TP = "Hide the OakenSoul Buffs.",
     LUIE_STRING_LAM_BUFF_ENABLEEFFECTSTRACK = "Buffs & Debuffs Module",
@@ -101,6 +105,11 @@ local strings =
     LUIE_STRING_LAM_BUFF_SORTING_UNANCHORED_DESCRIPTION = 'Customization options for the Player/Target Buff & Debuff Frames when the option to Anchor the Buff & Debuff Frames to custom player frames is disabled.\nNote: You can set the "Width" field to the lowest value to make the icons stack vertically.',
     LUIE_STRING_LAM_BUFF_SORTING_LONGTERM_HEADER = "Long Term Player Buffs",
     LUIE_STRING_LAM_BUFF_SORTING_PROMINET_HEADER = "Prominent Buffs & Debuffs",
+    LUIE_STRING_LAM_BUFF_SORTING_PROM_TIME = "Prominent Time Sorting",
+    LUIE_STRING_LAM_BUFF_SORTING_PROM_TIME_TP = "Choose recently cast, shortest time remaining, or longest time remaining for Prominent Buffs and Debuffs. The icon chosen as first is placed at the start of the current horizontal or vertical sort direction. Icons with no duration are last for shortest, and first for longest.",
+    LUIE_STRING_LAM_BUFF_SORTING_PROM_TIME_CAST = "Recently Cast",
+    LUIE_STRING_LAM_BUFF_SORTING_PROM_TIME_SHORTEST = "Shortest Remaining",
+    LUIE_STRING_LAM_BUFF_SORTING_PROM_TIME_LONGEST = "Longest Remaining",
     LUIE_STRING_LAM_BUFF_TOOLTIP_HEADER = "Tooltips",
     LUIE_STRING_LAM_BUFF_TOOLTIP_ENABLE = "Display Mouseover Tooltip Description",
     LUIE_STRING_LAM_BUFF_TOOLTIP_ENABLE_TP = "Display detailed tooltips when mousing over a buff or debuff icon.",
@@ -391,4 +400,4 @@ local strings =
 
 }
 
-LUIE_RegisterStrings(strings, false)
+LUIE.RegisterStrings(strings, false)

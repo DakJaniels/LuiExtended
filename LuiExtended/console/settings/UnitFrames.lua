@@ -1466,6 +1466,25 @@ function UnitFrames.CreateConsoleSettings()
 
         settings[#settings + 1] =
         {
+            type = LHAS.ST_CHECKBOX,
+            label = GetString(LUIE_STRING_LAM_UF_CFRAMESPT_VETERANCYBAR),
+            tooltip = GetString(LUIE_STRING_LAM_UF_CFRAMESPT_VETERANCYBAR_TP),
+            getFunction = function ()
+                return Settings.PlayerEnableAltbarVeterancy
+            end,
+            setFunction = function (value)
+                Settings.PlayerEnableAltbarVeterancy = value
+                UnitFrames.CustomFramesSetupAlternative()
+                UnitFrames.CustomFramesApplyLayoutPlayerFrame(false)
+            end,
+            disable = function ()
+                return not (LUIE.SV.UnitFrames_Enabled and Settings.CustomFramesPlayer)
+            end,
+            default = Defaults.PlayerEnableAltbarVeterancy,
+        }
+
+        settings[#settings + 1] =
+        {
             type = LHAS.ST_SLIDER,
             label = GetString(LUIE_STRING_LAM_UF_LOWRESOURCE_HEALTH),
             tooltip = GetString(LUIE_STRING_LAM_UF_LOWRESOURCE_HEALTH_TP),
@@ -3258,6 +3277,25 @@ function UnitFrames.CreateConsoleSettings()
             end,
         }
 
+        -- Expanded template: hide the outer black frame fill. Health bar and bottom row stay.
+        settings[#settings + 1] =
+        {
+            type = LHAS.ST_CHECKBOX,
+            label = GetString(LUIE_STRING_LAM_UF_CFRAMESR_HIDE_BACKGROUND),
+            tooltip = GetString(LUIE_STRING_LAM_UF_CFRAMESR_HIDE_BACKGROUND_TP),
+            getFunction = function ()
+                return Settings.RaidExpandedHideBackground
+            end,
+            setFunction = function (value)
+                Settings.RaidExpandedHideBackground = value
+                UnitFrames.CustomFramesApplyLayoutRaid(false)
+            end,
+            default = Defaults.RaidExpandedHideBackground,
+            disable = function ()
+                return not (LUIE.SV.UnitFrames_Enabled and Settings.CustomFramesRaid and Settings.RaidFrameTemplate == UnitFrames.RAID_FRAME_TEMPLATE_EXPANDED)
+            end,
+        }
+
         settings[#settings + 1] =
         {
             type = LHAS.ST_DROPDOWN,
@@ -3394,9 +3432,10 @@ function UnitFrames.CreateConsoleSettings()
             tooltip = GetString(LUIE_STRING_LAM_UF_CFRAMESR_LAYOUT_BG_TP),
             items =
             {
-                { name = GetString(LUIE_STRING_LAM_UF_RAID_LAYOUT_BG_COLUMN), data = UnitFrames.RAID_LAYOUT_BATTLEGROUND_COLUMN },
-                { name = GetString(LUIE_STRING_LAM_UF_RAID_LAYOUT_BG_GRID),   data = UnitFrames.RAID_LAYOUT_BATTLEGROUND_GRID   },
-                { name = GetString(LUIE_STRING_LAM_UF_RAID_LAYOUT_BG_ROW),    data = UnitFrames.RAID_LAYOUT_BATTLEGROUND_ROW    }
+                { name = GetString(LUIE_STRING_LAM_UF_RAID_LAYOUT_BG_COLUMN),      data = UnitFrames.RAID_LAYOUT_BATTLEGROUND_COLUMN      },
+                { name = GetString(LUIE_STRING_LAM_UF_RAID_LAYOUT_BG_TWO_COLUMN),  data = UnitFrames.RAID_LAYOUT_BATTLEGROUND_TWO_COLUMN },
+                { name = GetString(LUIE_STRING_LAM_UF_RAID_LAYOUT_BG_GRID),        data = UnitFrames.RAID_LAYOUT_BATTLEGROUND_GRID        },
+                { name = GetString(LUIE_STRING_LAM_UF_RAID_LAYOUT_BG_ROW),         data = UnitFrames.RAID_LAYOUT_BATTLEGROUND_ROW         }
             },
             getFunction = function ()
                 -- Migrates pre-U51 "1 x 9" / "3 x 3" / "9 x 1" values to a shape
@@ -4861,9 +4900,13 @@ function UnitFrames.CreateConsoleSettings()
             end,
             setFunction = function (value)
                 Settings.CompanionAbilityTrack.enabled = value
+                if value and not UnitFrames.CompanionAbilityTrack.companionAbilityTrackData then
+                    UnitFrames.CompanionAbilityTrack.CreateCompanionAbilityTrackData()
+                    UnitFrames.CompanionAbilityTrack.companionAbilityTrackData:Initialize()
+                end
                 UnitFrames.CustomFramesApplyLayoutCompanion(false)
-                if UnitFrames.companionAbilityTrack then
-                    UnitFrames.companionAbilityTrack:RefreshAll()
+                if UnitFrames.CompanionAbilityTrack.companionAbilityTrackData then
+                    UnitFrames.CompanionAbilityTrack.companionAbilityTrackData:RefreshAll()
                 end
             end,
             disable = function ()
@@ -4903,9 +4946,7 @@ function UnitFrames.CreateConsoleSettings()
             end,
             setFunction = function (value)
                 Settings.CompanionAbilityTrack.showEffectTimer = value
-                if UnitFrames.companionAbilityTrack then
-                    UnitFrames.companionAbilityTrack:RefreshAll()
-                end
+                UnitFrames.CompanionAbilityTrack.companionAbilityTrackData:RefreshAll()
             end,
             disable = function ()
                 return not (LUIE.SV.UnitFrames_Enabled and Settings.CustomFramesCompanion and Settings.CompanionAbilityTrack.enabled)
@@ -4923,9 +4964,7 @@ function UnitFrames.CreateConsoleSettings()
             end,
             setFunction = function (value)
                 Settings.CompanionAbilityTrack.showStacks = value
-                if UnitFrames.companionAbilityTrack then
-                    UnitFrames.companionAbilityTrack:RefreshAll()
-                end
+                UnitFrames.CompanionAbilityTrack.companionAbilityTrackData:RefreshAll()
             end,
             disable = function ()
                 return not (LUIE.SV.UnitFrames_Enabled and Settings.CustomFramesCompanion and Settings.CompanionAbilityTrack.enabled)

@@ -1,5 +1,5 @@
 -- -----------------------------------------------------------------------------
---  LuiExtended - Shared static control helpers and LUIE_CustomFrameObject methods
+--  LuiExtended - Shared static control helpers and UnitFrames.CustomFrameObject methods
 -- -----------------------------------------------------------------------------
 
 --- @class (partial) LuiExtended
@@ -12,8 +12,8 @@ local zo_strformat = zo_strformat
 local COMPACT_NAME_ICON_SIZE = 18
 local TARGET_OVERLAND_ICON_SIZE = 23
 
---- @class LUIE_CustomFrameObject
-local FrameObject = LUIE_CustomFrameObject
+--- @class UnitFrames.CustomFrameObject
+local FrameObject = UnitFrames.CustomFrameObject
 
 ---
 --- @param iconPath string
@@ -143,7 +143,7 @@ local function IsOverlandDifficultyEnabledForCategory(frameCategory)
     return false
 end
 
---- @param self LUIE_CustomFrameObject
+--- @param self UnitFrames.CustomFrameObject
 --- @return boolean
 function FrameObject.IsOverlandDifficultyEnabledOnFrame(self)
     local frameCategory = FrameObject.GetStaticControlDisplayCategory(self)
@@ -164,7 +164,7 @@ function FrameObject.GetOverlandChallengeDifficultyIconPath(difficulty)
 end
 
 --- LUIE custom frames with dedicated TopInfo level row controls.
---- @param self LUIE_CustomFrameObject
+--- @param self UnitFrames.CustomFrameObject
 --- @return boolean
 function FrameObject.HasCustomTopInfoFrameCategory(self)
     local frameCategory = self.frameCategory
@@ -213,7 +213,7 @@ function FrameObject.ResolveOverlandDifficultyForUnitTag(unitTag, frameCategory)
     return nil
 end
 
---- @param self LUIE_CustomFrameObject
+--- @param self UnitFrames.CustomFrameObject
 --- @return number|nil
 function FrameObject.ResolveTopInfoOverlandDifficulty(self)
     local overlandUnitTag = FrameObject.ResolveOverlandGameUnitTag(self)
@@ -224,7 +224,7 @@ function FrameObject.ResolveTopInfoOverlandDifficulty(self)
     return FrameObject.ResolveOverlandDifficultyForUnitTag(overlandUnitTag, frameCategory)
 end
 
---- @param self LUIE_CustomFrameObject
+--- @param self UnitFrames.CustomFrameObject
 --- @return boolean
 function FrameObject.ShouldShowTopInfoOverlandIcon(self)
     return FrameObject.ResolveTopInfoOverlandDifficulty(self) ~= nil
@@ -532,6 +532,42 @@ function FrameObject:UpdateStaticControlClassName()
     else
         self.className:SetHidden(not showClass)
     end
+    FrameObject.LayoutAvaBotInfoCaptions(self)
+end
+
+--- @param self UnitFrames.CustomFrameObject
+function FrameObject.LayoutAvaBotInfoCaptions(self)
+    if not self or self.frameCategory ~= "avaTarget" or not self.botInfo or not self.title then
+        return
+    end
+
+    local classNameVisible = self.className and not self.className:IsControlHidden()
+    self.title:ClearAnchors()
+    if classNameVisible then
+        self.title:SetAnchor(TOP, self.className, BOTTOM, 0, 0)
+    else
+        self.title:SetAnchor(TOP, self.botInfo, TOP, 0, 0)
+    end
+
+    local titleVisible = not self.title:IsControlHidden()
+    local rowHeight = 0
+    if classNameVisible then
+        local classNameHeight = self.className:GetHeight()
+        if classNameHeight <= 0 then
+            classNameHeight = self.title:GetHeight()
+        end
+        rowHeight = rowHeight + classNameHeight
+    end
+    if titleVisible then
+        local titleHeight = self.title:GetHeight()
+        if titleHeight <= 0 then
+            titleHeight = self.className and self.className:GetHeight() or 0
+        end
+        rowHeight = rowHeight + titleHeight
+    end
+    if rowHeight > 0 then
+        self.botInfo:SetHeight(rowHeight)
+    end
 end
 
 --- LUIE guild check by unit tag (not the ESO `IsGuildMate` display-name API).
@@ -734,6 +770,7 @@ function FrameObject:UpdateStaticControlTitleAndAva()
         if title == "" then
             savedTitle = ""
         end
+        FrameObject.LayoutAvaBotInfoCaptions(self)
     end
     if self.avaRank ~= nil then
         if self.isPlayer then

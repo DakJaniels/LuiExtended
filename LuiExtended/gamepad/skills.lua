@@ -265,22 +265,22 @@ LUIE.HookGamePadStats = function ()
         if LUIE.SpellCastBuffs.SV.TooltipAbilityId or LUIE.SpellCastBuffs.SV.TooltipBuffType then
             -- Add Ability ID Line
             if LUIE.SpellCastBuffs.SV.TooltipAbilityId then
-                local labelAbilityId = abilityId or "None"
+                local labelAbilityId = abilityId or GetString(LUIE_STRING_BUFF_TOOLTIP_NONE)
                 if labelAbilityId == "Fake" then
                     selectedData.isArtificial = true
                 end
                 if selectedData.isArtificial then
                     labelAbilityId = LUIE.FormatStatsActiveEffectAbilityIdLabel(abilityId, true)
                 end
-                contentDescription = contentDescription .. "\n\nAbility ID: " .. labelAbilityId
+                contentDescription = contentDescription .. "\n\n" .. GetString(LUIE_STRING_BUFF_TOOLTIP_ABILITY_ID) .. ": " .. labelAbilityId
             end
 
             -- Add Buff Type Line
             if LUIE.SpellCastBuffs.SV.TooltipBuffType then
                 local buffTypeLookupId = selectedData.isArtificial and nil or abilityId
                 buffType = LUIE.GetStatsActiveEffectTooltipBuffType(buffTypeLookupId, buffType)
-                local endLine = LUIE.buffTypes[buffType] --- @type string
-                contentDescription = contentDescription .. "\nType: " .. endLine
+                local buffTypeLabel = LUIE.GetBuffTypeLabel(buffType)
+                contentDescription = contentDescription .. "\n" .. GetString(LUIE_STRING_BUFF_TOOLTIP_TYPE) .. ": " .. buffTypeLabel
             end
         end
 

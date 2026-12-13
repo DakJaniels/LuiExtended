@@ -195,7 +195,8 @@
         </Control>
       </Controls>
     </TopLevelControl>
-    <TopLevelControl name="LUIE_SCB_DebugOverflowTooltipTopLevel"
+    <TopLevelControl name="LUIE_SCB_DebugOverflowTooltipTopLevel_Template"
+                     virtual="true"
                      inherits="TooltipTopLevel"
                      tier="HIGH">
       <Controls>

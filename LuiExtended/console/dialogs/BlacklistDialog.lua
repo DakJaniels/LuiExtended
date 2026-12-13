@@ -1,6 +1,9 @@
 -- Custom Blacklist Dialog for Console
 -- Based on ZO_GenericParametricListGamepadDialogTemplate
 
+--- @class (partial) LuiExtended
+local LUIE = LUIE
+
 local BlacklistDialog = {}
 
 -- Store dialog instances

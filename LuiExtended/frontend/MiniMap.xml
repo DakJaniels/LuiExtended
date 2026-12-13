@@ -61,7 +61,8 @@
           thickness="8"
           virtual="true" />
 
-    <TopLevelControl name="LUIE_MiniMap"
+    <TopLevelControl name="LUIE_MiniMap_Template"
+                     virtual="true"
                      mouseEnabled="true"
                      movable="true"
                      resizeHandleSize="8"
@@ -97,7 +98,11 @@
         <Label name="$(parent)_Zone"
                font="ZoFontGame"
                layer="1"
+               wrapMode="ELLIPSIS"
+               horizontalAlignment="CENTER"
+               maxLineCount="2"
                text="">
+          <DimensionConstraints maxX="272" />
           <Anchor point="TOP"
                   relativeTo="$(parent)"
                   relativePoint="BOTTOM"

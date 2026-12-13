@@ -34,6 +34,13 @@ local BOUNCE_DURATION_MS = ActionBar.BOUNCE_DURATION_MS
 local g_backbarButtons = {}
 local g_backbarContainer
 
+--- @param hotbarCategory HotBarCategory
+--- @return boolean
+local function IsTemporaryOrDaedricArtifactHotbar(hotbarCategory)
+    return hotbarCategory == HOTBAR_CATEGORY_DAEDRIC_ARTIFACT
+        or hotbarCategory == HOTBAR_CATEGORY_TEMPORARY
+end
+
 local function ShouldHideDefaultBackRowTimers()
     if not ActionBar.SV.BarShowBack or not g_backbarContainer or g_backbarContainer:IsHidden() then
         return false
@@ -43,12 +50,6 @@ local function ShouldHideDefaultBackRowTimers()
     end
     if Backbar.OakensoulEquipped() then
         return false
-    end
-    for buffIndex = 1, GetNumBuffs("player") do
-        local _, _, _, _, _, _, _, _, abilityType = GetUnitBuffInfo("player", buffIndex)
-        if abilityType == ABILITY_TYPE_SETHOTBAR then
-            return false
-        end
     end
     return true
 end
@@ -561,6 +562,11 @@ end
 -- Called from the menu and on init
 --- Shows/hides backbar container and slots per SV (BarShowBack, BarHideUnused, BarDarkUnused, etc.).
 function Backbar.BackbarToggleSettings()
+    if g_backbarContainer and IsTemporaryOrDaedricArtifactHotbar(GetActiveHotbarCategory()) then
+        g_backbarContainer:SetHidden(true)
+        Backbar.SyncDefaultBackRowTimers()
+        return
+    end
     -- If BarShowBack is on, check for bar-swap disablers - keep backbar hidden while active
     if ActionBar.SV.BarShowBack and g_backbarContainer then
         if GetUnitLevel("player") < GetWeaponSwapUnlockedLevel() then
@@ -571,14 +577,10 @@ function Backbar.BackbarToggleSettings()
             g_backbarContainer:SetHidden(true)
             Backbar.SyncDefaultBackRowTimers()
             return
-        end
-        for i = 1, GetNumBuffs("player") do
-            local _, _, _, _, _, _, _, _, abilityType = GetUnitBuffInfo("player", i)
-            if abilityType == ABILITY_TYPE_SETHOTBAR then
-                g_backbarContainer:SetHidden(true)
-                Backbar.SyncDefaultBackRowTimers()
-                return
-            end
+        elseif IsPlayerInWerewolfForm() then
+            g_backbarContainer:SetHidden(true)
+            Backbar.SyncDefaultBackRowTimers()
+            return
         end
     end
 
@@ -648,7 +650,7 @@ function Backbar.RegisterEvents()
     end)
 
     eventManager:RegisterForEvent(moduleName .. "OakensoulBackbar", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, function (eventId, bagId, slotIndex, isNewItem, itemSoundCategory, inventoryUpdateReason, stackCountChange, triggeredByCharacterName, triggeredByDisplayName, isLastUpdateForMessage, bonusDropSource)
-        if ActionBar.SV.BarShowBack and bagId == BAG_WORN and (slotIndex == EQUIP_SLOT_RING1 or slotIndex == EQUIP_SLOT_RING2) then
+        if ActionBar.SV.BarShowBack and (slotIndex == EQUIP_SLOT_RING1 or slotIndex == EQUIP_SLOT_RING2) then
             Backbar.BackbarToggleSettings()
         end
     end)
@@ -690,6 +692,8 @@ function Backbar.RegisterEvents()
     end)
 
     eventManager:RegisterForEvent(moduleName .. "BackbarActiveHotbar", EVENT_ACTION_SLOTS_ACTIVE_HOTBAR_UPDATED, function (eventId, didActiveHotbarChange, shouldUpdateAbilityAssignments, activeHotbarCategory)
+        ActionBar.SetHotbarCategory(activeHotbarCategory)
+        Backbar.BackbarToggleSettings()
         Backbar._updateButtonActionIds()
         Backbar.RefreshAllActivationHighlights()
         Backbar.OnActionUpdateCooldowns()
@@ -728,31 +732,8 @@ function Backbar.OnPlayerActivatedScan()
         g_backbarContainer:SetHidden(true)
     elseif IsPlayerInWerewolfForm() then
         g_backbarContainer:SetHidden(true)
-    else
-        for i = 1, GetNumBuffs("player") do
-            local _, _, _, _, _, _, _, _, abilityType = GetUnitBuffInfo("player", i)
-            if abilityType == ABILITY_TYPE_SETHOTBAR then
-                g_backbarContainer:SetHidden(true)
-                break
-            end
-        end
+    elseif IsTemporaryOrDaedricArtifactHotbar(GetActiveHotbarCategory()) then
+        g_backbarContainer:SetHidden(true)
     end
     Backbar.RefreshAllActivationHighlights()
-end
-
-function Backbar.OnSetHotbarEffect(changeType)
-    if not ActionBar.SV.BarShowBack then
-        return false
-    end
-    if changeType == EFFECT_RESULT_GAINED then
-        if g_backbarContainer then
-            g_backbarContainer:SetHidden(true)
-        end
-    elseif changeType == EFFECT_RESULT_FADED then
-        if g_backbarContainer then
-            g_backbarContainer:SetHidden(false)
-        end
-        Backbar.BackbarToggleSettings()
-    end
-    return true
 end
