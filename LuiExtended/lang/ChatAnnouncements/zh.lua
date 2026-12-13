@@ -1160,6 +1160,9 @@ local strings =
     LUIE_STRING_LAM_CA_RUMOR_COMPLETE_TP = "流言调查完成时显示 <<1>>。",
     LUIE_STRING_LAM_CA_RUMOR_START_FAILED = "显示流言无法开始 - <<1>>",
     LUIE_STRING_LAM_CA_RUMOR_START_FAILED_TP = "流言无法开始时显示 <<1>>。",
+    LUIE_STRING_LAM_CA_VENGEANCE_HEADER = "复仇通告",
+    LUIE_STRING_LAM_CA_VENGEANCE_LOADOUT_EQUIPPED = "显示复仇配装已装备 - <<1>>",
+    LUIE_STRING_LAM_CA_VENGEANCE_LOADOUT_EQUIPPED_TP = "装备复仇配装时显示 <<1>>。",
 
     LUIE_STRING_LAM_CA_DISPLAY_NIGHT_MARKET_REWARDS = "显示夜市奖励获得消息 - <<1>>",
     LUIE_STRING_LAM_CA_DISPLAY_NIGHT_MARKET_REWARDS_TP = "显示夜市获得奖励中央通告的 <<1>>（每条奖励文本显式匹配，例如获得 Arac 的牺牲）。",

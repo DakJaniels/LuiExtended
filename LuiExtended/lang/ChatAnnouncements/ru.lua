@@ -1557,6 +1557,9 @@ local strings =
     LUIE_STRING_LAM_CA_RUMOR_COMPLETE_TP = "Показывает <<1>>, когда слух разведан.",
     LUIE_STRING_LAM_CA_RUMOR_START_FAILED = "Показывать ошибку начала слуха - <<1>>",
     LUIE_STRING_LAM_CA_RUMOR_START_FAILED_TP = "Показывает <<1>>, когда слух не удаётся начать.",
+    LUIE_STRING_LAM_CA_VENGEANCE_HEADER = "Оповещения «Мести»",
+    LUIE_STRING_LAM_CA_VENGEANCE_LOADOUT_EQUIPPED = "Показывать применение комплекта «Мести» - <<1>>",
+    LUIE_STRING_LAM_CA_VENGEANCE_LOADOUT_EQUIPPED_TP = "Показывает <<1>>, когда применяется комплект «Мести».",
 
     LUIE_STRING_LAM_CA_DISPLAY_NIGHT_MARKET_REWARDS = "Показывать сообщения о наградах Ночного рынка - <<1>>",
     LUIE_STRING_LAM_CA_DISPLAY_NIGHT_MARKET_REWARDS_TP = "Показывает <<1>> для полученных наград Ночного рынка (каждая строка сопоставляется явно, например «Жертва Арака получена»).",

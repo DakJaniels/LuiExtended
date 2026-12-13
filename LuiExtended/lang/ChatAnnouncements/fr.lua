@@ -1557,6 +1557,9 @@ local strings =
     LUIE_STRING_LAM_CA_RUMOR_COMPLETE_TP = "Affiche <<1>> lorsqu'une enquête sur une rumeur est terminée.",
     LUIE_STRING_LAM_CA_RUMOR_START_FAILED = "Afficher l'échec de démarrage d'une rumeur - <<1>>",
     LUIE_STRING_LAM_CA_RUMOR_START_FAILED_TP = "Affiche <<1>> lorsqu'une rumeur ne peut pas être commencée.",
+    LUIE_STRING_LAM_CA_VENGEANCE_HEADER = "Annonces de Vengeance",
+    LUIE_STRING_LAM_CA_VENGEANCE_LOADOUT_EQUIPPED = "Afficher Configuration de Vengeance équipée - <<1>>",
+    LUIE_STRING_LAM_CA_VENGEANCE_LOADOUT_EQUIPPED_TP = "Affiche <<1>> lorsqu'une configuration de Vengeance est équipée.",
 
     LUIE_STRING_LAM_CA_DISPLAY_NIGHT_MARKET_REWARDS = "Afficher les messages de récompense du Marché nocturne - <<1>>",
     LUIE_STRING_LAM_CA_DISPLAY_NIGHT_MARKET_REWARDS_TP = "Affiche <<1>> pour les récompenses obtenues du Marché nocturne (chaque ligne est comparée explicitement, par ex. Sacrifice d'Arac obtenu).",

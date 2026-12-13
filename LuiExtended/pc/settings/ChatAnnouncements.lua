@@ -8181,6 +8181,46 @@ function ChatAnnouncements.CreateSettings()
         },
     }
 
+    -- Chat Announcements - Vengeance Announcements Options Submenu
+    optionsDataChatAnnouncements[#optionsDataChatAnnouncements + 1] =
+    {
+        type = "submenu",
+        name = GetString(LUIE_STRING_LAM_CA_VENGEANCE_HEADER),
+        controls =
+        {
+            {
+                type = "checkbox",
+                name = zo_strformat(GetString(LUIE_STRING_LAM_CA_VENGEANCE_LOADOUT_EQUIPPED), GetString(LUIE_STRING_LAM_CA_SHARED_CA_SHORT)),
+                tooltip = zo_strformat(GetString(LUIE_STRING_LAM_CA_VENGEANCE_LOADOUT_EQUIPPED_TP), GetString(LUIE_STRING_LAM_CA_SHARED_CA)),
+                getFunc = function () return Settings.Vengeance.LoadoutEquippedCA end,
+                setFunc = function (value) Settings.Vengeance.LoadoutEquippedCA = value end,
+                width = "full",
+                disabled = function () return not LUIE.SV.ChatAnnouncements_Enable end,
+                default = Defaults.Vengeance.LoadoutEquippedCA,
+            },
+            {
+                type = "checkbox",
+                name = zo_strformat(GetString(LUIE_STRING_LAM_CA_VENGEANCE_LOADOUT_EQUIPPED), GetString(LUIE_STRING_LAM_CA_SHARED_CSA_SHORT)),
+                tooltip = zo_strformat(GetString(LUIE_STRING_LAM_CA_VENGEANCE_LOADOUT_EQUIPPED_TP), GetString(LUIE_STRING_LAM_CA_SHARED_CSA)),
+                getFunc = function () return Settings.Vengeance.LoadoutEquippedCSA end,
+                setFunc = function (value) Settings.Vengeance.LoadoutEquippedCSA = value end,
+                width = "full",
+                disabled = function () return not LUIE.SV.ChatAnnouncements_Enable end,
+                default = Defaults.Vengeance.LoadoutEquippedCSA,
+            },
+            {
+                type = "checkbox",
+                name = zo_strformat(GetString(LUIE_STRING_LAM_CA_VENGEANCE_LOADOUT_EQUIPPED), GetString(LUIE_STRING_LAM_CA_SHARED_ALERT_SHORT)),
+                tooltip = zo_strformat(GetString(LUIE_STRING_LAM_CA_VENGEANCE_LOADOUT_EQUIPPED_TP), GetString(LUIE_STRING_LAM_CA_SHARED_ALERT)),
+                getFunc = function () return Settings.Vengeance.LoadoutEquippedAlert end,
+                setFunc = function (value) Settings.Vengeance.LoadoutEquippedAlert = value end,
+                width = "full",
+                disabled = function () return not LUIE.SV.ChatAnnouncements_Enable end,
+                default = Defaults.Vengeance.LoadoutEquippedAlert,
+            },
+        },
+    }
+
     -- Chat Announcements - Social Announcements Options Submenu
     optionsDataChatAnnouncements[#optionsDataChatAnnouncements + 1] =
     {
