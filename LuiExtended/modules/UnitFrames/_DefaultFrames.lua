@@ -255,9 +255,6 @@ local function CaptureConsoleDefaultFramePositions()
     if consoleDefaultPosCaptured then
         return
     end
-    if not ZO_PlayerAttributeHealth or not ZO_RAM or not ZO_RAM.control or not ZO_SmallGroupAnchorFrame then
-        return
-    end
     consoleDefaultPos.health = GetAnchorInfo(ZO_PlayerAttributeHealth)
     consoleDefaultPos.magicka = GetAnchorInfo(ZO_PlayerAttributeMagicka)
     consoleDefaultPos.stamina = GetAnchorInfo(ZO_PlayerAttributeStamina)
@@ -397,23 +394,13 @@ local function GetPlayerAttributeResourcesCombined(frameElement)
 end
 
 local function RestoreSiegeHealthDefaultAnchor()
-    local siegeHealth = ZO_PlayerAttributeSiegeHealth
-    local health = ZO_PlayerAttributeHealth
-    if not siegeHealth or not health then
-        return
-    end
-    siegeHealth:ClearAnchors()
-    siegeHealth:SetAnchor(TOP, health, BOTTOM, 0, SIEGE_HEALTH_DEFAULT_OFFSET_Y)
+    ZO_PlayerAttributeSiegeHealth:ClearAnchors()
+    ZO_PlayerAttributeSiegeHealth:SetAnchor(TOP, ZO_PlayerAttributeHealth, BOTTOM, 0, SIEGE_HEALTH_DEFAULT_OFFSET_Y)
 end
 
 local function ApplyPyramidSiegeHealthAnchor()
-    local siegeHealth = ZO_PlayerAttributeSiegeHealth
-    local health = ZO_PlayerAttributeHealth
-    if not siegeHealth or not health then
-        return
-    end
-    siegeHealth:ClearAnchors()
-    siegeHealth:SetAnchor(CENTER, health, CENTER, PYRAMID_SIEGE_OFFSET_X, 0)
+    ZO_PlayerAttributeSiegeHealth:ClearAnchors()
+    ZO_PlayerAttributeSiegeHealth:SetAnchor(CENTER, ZO_PlayerAttributeHealth, CENTER, PYRAMID_SIEGE_OFFSET_X, 0)
 end
 
 --- @param verticalAdjust number
