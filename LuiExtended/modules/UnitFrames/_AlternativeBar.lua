@@ -148,15 +148,15 @@ function UnitFrames.AltBar_OnMouseEnterVeterancy(control)
     local bodyFont = LUIE.Font.GetTooltipBodyFont()
     if ZO_VETERANCY_MANAGER:IsOnMaxRank() then
         InformationTooltip:AddLine(zo_strformat(SI_VETERANCY_ACTIVE_MAX_RANK_TOOLTIP,
-            ZO_VETERANCY_MANAGER:GetCurrentRank(),
-            ZO_CommaDelimitNumber(ZO_VETERANCY_MANAGER:GetCurrentTierProgress()),
-            ZO_CommaDelimitNumber(ZO_VETERANCY_MANAGER:GetCurrentTierTotal())), bodyFont)
+                                                ZO_VETERANCY_MANAGER:GetCurrentRank(),
+                                                ZO_CommaDelimitNumber(ZO_VETERANCY_MANAGER:GetCurrentTierProgress()),
+                                                ZO_CommaDelimitNumber(ZO_VETERANCY_MANAGER:GetCurrentTierTotal())), bodyFont)
     else
         InformationTooltip:AddLine(zo_strformat(SI_VETERANCY_ACTIVE_TOOLTIP,
-            ZO_VETERANCY_MANAGER:GetCurrentRank(),
-            ZO_VETERANCY_MANAGER:GetCurrentRankRawName(),
-            ZO_CommaDelimitNumber(ZO_VETERANCY_MANAGER:GetCurrentTierProgress()),
-            ZO_CommaDelimitNumber(ZO_VETERANCY_MANAGER:GetCurrentTierTotal())), bodyFont)
+                                                ZO_VETERANCY_MANAGER:GetCurrentRank(),
+                                                ZO_VETERANCY_MANAGER:GetCurrentRankRawName(),
+                                                ZO_CommaDelimitNumber(ZO_VETERANCY_MANAGER:GetCurrentTierProgress()),
+                                                ZO_CommaDelimitNumber(ZO_VETERANCY_MANAGER:GetCurrentTierTotal())), bodyFont)
     end
 end
 

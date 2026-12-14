@@ -2933,11 +2933,11 @@ end
 function SpellCastBuffs.ApplyBuffIconDisplayAlpha(buff, container, fadeAlpha)
     local unitFramesOwnAlpha = SpellCastBuffs.ShouldUnitFramesOwnContainerAlpha(container)
     local chainAlpha = SpellCastBuffs.GetBuffIconChainAlpha(container, fadeAlpha)
-    if buff.lastAppliedFadeAlpha
-        and buff.lastAppliedChainAlpha
-        and buff.lastAppliedUnitFramesOwnAlpha == unitFramesOwnAlpha
-        and zo_abs(buff.lastAppliedFadeAlpha - fadeAlpha) <= 0.001
-        and zo_abs(buff.lastAppliedChainAlpha - chainAlpha) <= 0.001 then
+    if  buff.lastAppliedFadeAlpha
+    and buff.lastAppliedChainAlpha
+    and buff.lastAppliedUnitFramesOwnAlpha == unitFramesOwnAlpha
+    and zo_abs(buff.lastAppliedFadeAlpha - fadeAlpha) <= 0.001
+    and zo_abs(buff.lastAppliedChainAlpha - chainAlpha) <= 0.001 then
         return
     end
     buff.lastAppliedFadeAlpha = fadeAlpha

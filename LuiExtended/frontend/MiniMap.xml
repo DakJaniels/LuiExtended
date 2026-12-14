@@ -2,7 +2,8 @@
 <GuiXml xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/DakJaniels/esoui_gui_xsd/main/esoui_gui_xml.xsd">
   <Controls>
-    <!-- Pool templates (MiniMap_TileLayer.lua / MiniMap_PinLayer.lua). Copies of the ZOS virtuals in
+    <!-- Pool templates (MiniMap_TileLayer.lua / MiniMap_PinLayer.lua). Copies of the ZOS virtuals
+    in
          EsoUI/Ingame/Map/WorldMap.xml (ZO_MapTile, ZO_PinBlob, ZO_PinPolygonBlob, ZO_MapKeepLink) and
          EsoUI/Ingame/Map/MapPin.xml (ZO_MapPin) without mouse handlers.
          Pin, area, and polygon tier is MEDIUM, matching ZO_WorldMapContainer (WorldMap.xml) and the
@@ -136,7 +137,8 @@
                   offsetX="-3"
                   offsetY="-3" />
         </Backdrop>
-        <!-- Parchment matte between the ZO_FrameBackdrop edge and the map sheet (ZO_WorldMapContainerBackground
+        <!-- Parchment matte between the ZO_FrameBackdrop edge and the map sheet
+        (ZO_WorldMapContainerBackground
              texture, WorldMap.xml:265). Declared after _Background so the anchor resolves; inset by the 4px
              edge of ZO_FrameBackdrop (WindowTemplates.xml:96). Texture coords are set by MiniMap_Frame. -->
         <Texture name="$(parent)_Parchment"
@@ -173,7 +175,8 @@
             LUIE.MiniMap.OnScrollOffsetChanged(self, horizontal, vertical)
           </OnScrollOffsetChanged>
           <Controls>
-            <!-- Map sheet: sized to zoom * tile pixel size by MiniMap_PanAndZoom. Layers draw tiles, keep links,
+            <!-- Map sheet: sized to zoom * tile pixel size by MiniMap_PanAndZoom. Layers draw
+            tiles, keep links,
                  area/polygon blobs, then pins (tier/level come from the pool templates). -->
             <Control name="$(parent)_Map"
                      mouseEnabled="true"
@@ -227,7 +230,8 @@
             </StatusBar>
           </Controls>
         </Scroll>
-        <!-- Tiled from GetTextureFileDimensions in MiniMap_Frame. Tier MEDIUM keeps the ring under the HIGH drag bar and zoom buttons. -->
+        <!-- Tiled from GetTextureFileDimensions in MiniMap_Frame. Tier MEDIUM keeps the ring under
+        the HIGH drag bar and zoom buttons. -->
         <Texture name="$(parent)_FrameTopLeft"
                  textureFile="EsoUI/Art/Minimap/minimap_frame_topleft.dds"
                  mouseEnabled="false"
@@ -289,8 +293,10 @@
                   offsetX="-4"
                   offsetY="4" />
         </Label>
-        <!-- Drag bar: the bar itself is the mouse-over region and the drag handle; the padlock is its only
-             mouse-enabled child. Mouse exit is checked with MouseIsOver on an update (EsoUI/Ingame/Contextual/Contextual.lua:137),
+        <!-- Drag bar: the bar itself is the mouse-over region and the drag handle; the padlock is
+        its only
+             mouse-enabled child. Mouse exit is checked with MouseIsOver on an update
+        (EsoUI/Ingame/Contextual/Contextual.lua:137),
              so crossing onto the padlock never counts as leaving. Size and anchors are applied from Lua. -->
         <Control name="$(parent)_DragBar"
                  mouseEnabled="true"
@@ -314,7 +320,8 @@
             LUIE.MiniMap.OnDragBarMouseUp(self, button, upInside, ctrl, alt, shift, command)
           </OnMouseUp>
           <Controls>
-            <!-- ZO_DarkThinFrame textures (EsoUI/Libraries/ZO_Templates/WindowTemplates.xml:142-147), inset by the hit padding. -->
+            <!-- ZO_DarkThinFrame textures
+            (EsoUI/Libraries/ZO_Templates/WindowTemplates.xml:142-147), inset by the hit padding. -->
             <Backdrop name="$(parent)_Backdrop"
                       layer="4"
                       tier="HIGH"
@@ -361,7 +368,8 @@
                 LUIE.MiniMap.OnPositionLockMouseExit(self)
               </OnMouseExit>
             </Button>
-            <!-- Decorative drag handle (three solid-colour lines); not mouse enabled so the bar receives the drag. -->
+            <!-- Decorative drag handle (three solid-colour lines); not mouse enabled so the bar
+            receives the drag. -->
             <Control name="$(parent)_DragHandle"
                      layer="4"
                      tier="HIGH"

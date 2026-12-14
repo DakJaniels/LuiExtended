@@ -545,43 +545,43 @@ function LUIE.CreateConsoleSettings()
 
     -- Source @account
     profileSectionRows[#profileSectionRows + 1] = SettingsAPI:CreateOptionSelectButton(
-    {
-        label = GetString(LUIE_STRING_LAM_SVPROFILE_COPY_ACCOUNT),
-        tooltip = GetString(LUIE_STRING_LAM_SVPROFILE_COPY_ACCOUNT_TP),
-        items = function ()
-            ProfileCopyRebuildAccountItems()
-            return accountItems
-        end,
-        getFunction = function ()
-            ProfileCopyRebuildAccountItems()
-            for i = 1, #accountItems do
-                if accountItems[i].data == copyPick_account then
-                    return accountItems[i].name
-                end
-            end
-            if #accountItems > 0 then
-                local preferred = GetDisplayName()
-                for j = 1, #accountItems do
-                    if accountItems[j].data == preferred then
-                        copyPick_account = preferred
-                        return accountItems[j].name
+        {
+            label = GetString(LUIE_STRING_LAM_SVPROFILE_COPY_ACCOUNT),
+            tooltip = GetString(LUIE_STRING_LAM_SVPROFILE_COPY_ACCOUNT_TP),
+            items = function ()
+                ProfileCopyRebuildAccountItems()
+                return accountItems
+            end,
+            getFunction = function ()
+                ProfileCopyRebuildAccountItems()
+                for i = 1, #accountItems do
+                    if accountItems[i].data == copyPick_account then
+                        return accountItems[i].name
                     end
                 end
-                copyPick_account = accountItems[1].data
-                return accountItems[1].name
+                if #accountItems > 0 then
+                    local preferred = GetDisplayName()
+                    for j = 1, #accountItems do
+                        if accountItems[j].data == preferred then
+                            copyPick_account = preferred
+                            return accountItems[j].name
+                        end
+                    end
+                    copyPick_account = accountItems[1].data
+                    return accountItems[1].name
+                end
+                return ""
+            end,
+            setFunction = function (combobox, value, item)
+                copyPick_account = item.data
+                copyPick_bucket = nil
+                if profileCopySplitSourceUI then
+                    copyPick_sourceKind = "accountwide"
+                    copyPick_characterName = nil
+                end
+                ProfileCopyRefreshBucketOrSplitPicks()
             end
-            return ""
-        end,
-        setFunction = function (combobox, value, item)
-            copyPick_account = item.data
-            copyPick_bucket = nil
-            if profileCopySplitSourceUI then
-                copyPick_sourceKind = "accountwide"
-                copyPick_characterName = nil
-            end
-            ProfileCopyRefreshBucketOrSplitPicks()
-        end
-    })
+        })
 
     if profileCopySplitSourceUI then
         profileSectionRows[#profileSectionRows + 1] =
@@ -612,75 +612,75 @@ function LUIE.CreateConsoleSettings()
         }
 
         profileSectionRows[#profileSectionRows + 1] = SettingsAPI:CreateOptionSelectButton(
-        {
-            label = GetString(LUIE_STRING_LAM_SVPROFILE_COPY_SOURCE_CHARACTER),
-            tooltip = GetString(LUIE_STRING_LAM_SVPROFILE_COPY_SOURCE_CHARACTER_TP),
-            items = function ()
-                ProfileCopyRebuildCharacterItems()
-                return characterItems
-            end,
-            getFunction = function ()
-                ProfileCopyRebuildCharacterItems()
-                local _, values = ProfileCopyBuildCharacterRowChoices()
-                if #values == 0 then
-                    return ""
-                end
-                if (copyPick_sourceKind or "accountwide") ~= "character" then
-                    return characterItems[1] and characterItems[1].name or values[1]
-                end
-                for i = 1, #characterItems do
-                    if characterItems[i].data == copyPick_characterName then
-                        return characterItems[i].name
+            {
+                label = GetString(LUIE_STRING_LAM_SVPROFILE_COPY_SOURCE_CHARACTER),
+                tooltip = GetString(LUIE_STRING_LAM_SVPROFILE_COPY_SOURCE_CHARACTER_TP),
+                items = function ()
+                    ProfileCopyRebuildCharacterItems()
+                    return characterItems
+                end,
+                getFunction = function ()
+                    ProfileCopyRebuildCharacterItems()
+                    local _, values = ProfileCopyBuildCharacterRowChoices()
+                    if #values == 0 then
+                        return ""
                     end
+                    if (copyPick_sourceKind or "accountwide") ~= "character" then
+                        return characterItems[1] and characterItems[1].name or values[1]
+                    end
+                    for i = 1, #characterItems do
+                        if characterItems[i].data == copyPick_characterName then
+                            return characterItems[i].name
+                        end
+                    end
+                    copyPick_characterName = characterItems[1].data
+                    return characterItems[1].name
+                end,
+                setFunction = function (combobox, value, item)
+                    copyPick_characterName = item.data
+                end,
+                disable = function ()
+                    return (copyPick_sourceKind or "accountwide") ~= "character"
                 end
-                copyPick_characterName = characterItems[1].data
-                return characterItems[1].name
-            end,
-            setFunction = function (combobox, value, item)
-                copyPick_characterName = item.data
-            end,
-            disable = function ()
-                return (copyPick_sourceKind or "accountwide") ~= "character"
-            end
-        })
+            })
     else
         -- Source row ($AccountWide or character) - single list when not using character-specific saved vars
         profileSectionRows[#profileSectionRows + 1] = SettingsAPI:CreateOptionSelectButton(
-        {
-            label = GetString(LUIE_STRING_LAM_SVPROFILE_COPY_BUCKET),
-            tooltip = GetString(LUIE_STRING_LAM_SVPROFILE_COPY_BUCKET_TP),
-            items = function ()
-                ProfileCopyRebuildBucketItems()
-                return bucketItems
-            end,
-            getFunction = function ()
-                ProfileCopyRebuildBucketItems()
-                for i = 1, #bucketItems do
-                    if copyPick_bucket and bucketItems[i].data == copyPick_bucket then
-                        return bucketItems[i].name
+            {
+                label = GetString(LUIE_STRING_LAM_SVPROFILE_COPY_BUCKET),
+                tooltip = GetString(LUIE_STRING_LAM_SVPROFILE_COPY_BUCKET_TP),
+                items = function ()
+                    ProfileCopyRebuildBucketItems()
+                    return bucketItems
+                end,
+                getFunction = function ()
+                    ProfileCopyRebuildBucketItems()
+                    for i = 1, #bucketItems do
+                        if copyPick_bucket and bucketItems[i].data == copyPick_bucket then
+                            return bucketItems[i].name
+                        end
                     end
-                end
-                local _, bucketVals = ProfileCopyBuildBucketChoices()
-                if #bucketVals == 0 then
-                    return ""
-                end
-                if ProfileCopyValueInList(bucketVals, "$AccountWide") then
-                    copyPick_bucket = "$AccountWide"
-                else
-                    copyPick_bucket = bucketVals[1]
-                end
-                for j = 1, #bucketItems do
-                    if bucketItems[j].data == copyPick_bucket then
-                        return bucketItems[j].name
+                    local _, bucketVals = ProfileCopyBuildBucketChoices()
+                    if #bucketVals == 0 then
+                        return ""
                     end
+                    if ProfileCopyValueInList(bucketVals, "$AccountWide") then
+                        copyPick_bucket = "$AccountWide"
+                    else
+                        copyPick_bucket = bucketVals[1]
+                    end
+                    for j = 1, #bucketItems do
+                        if bucketItems[j].data == copyPick_bucket then
+                            return bucketItems[j].name
+                        end
+                    end
+                    copyPick_bucket = bucketItems[1].data
+                    return bucketItems[1].name
+                end,
+                setFunction = function (combobox, value, item)
+                    copyPick_bucket = item.data
                 end
-                copyPick_bucket = bucketItems[1].data
-                return bucketItems[1].name
-            end,
-            setFunction = function (combobox, value, item)
-                copyPick_bucket = item.data
-            end
-        })
+            })
     end
 
     -- Copy Profile Button

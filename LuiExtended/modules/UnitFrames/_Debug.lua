@@ -847,15 +847,15 @@ function UnitFrames.LogReticleTargetShowHide()
     end
     local unitName = unitExists and GetUnitName("reticleover") or ""
     local signature = string.format("%s|%s|%s|%s|%s|%s|%s|%s|%s",
-        tostring(unitExists), tostring(reactionType), tostring(isPlayer), tostring(isDead),
-        tostring(showAvaPlayerTarget), tostring(quickHideDead), tostring(targetControlHidden), tostring(avaControlHidden), unitName)
+                                    tostring(unitExists), tostring(reactionType), tostring(isPlayer), tostring(isDead),
+                                    tostring(showAvaPlayerTarget), tostring(quickHideDead), tostring(targetControlHidden), tostring(avaControlHidden), unitName)
     if signature == lastReticleTargetLogSignature then
         return
     end
     lastReticleTargetLogSignature = signature
     LUIE:Log("Debug", string.format("[LUIE reticle] name=%s exists=%s reaction=%s player=%s dead=%s showAva=%s quickHide=%s targetHidden=%s avaHidden=%s",
-        unitName, tostring(unitExists), tostring(reactionType), tostring(isPlayer), tostring(isDead),
-        tostring(showAvaPlayerTarget), tostring(quickHideDead), tostring(targetControlHidden), tostring(avaControlHidden)))
+                                    unitName, tostring(unitExists), tostring(reactionType), tostring(isPlayer), tostring(isDead),
+                                    tostring(showAvaPlayerTarget), tostring(quickHideDead), tostring(targetControlHidden), tostring(avaControlHidden)))
 end
 
 local function ToggleReticleTargetLog()

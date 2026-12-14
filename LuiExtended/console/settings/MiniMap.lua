@@ -522,21 +522,21 @@ function MiniMap.CreateConsoleSettings()
             disable = zoneNameFontDisabled,
         },
         SettingsAPI:CreateOptionSelectButton(
-        {
-            kind = "face",
-            label = GetString(LUIE_STRING_LAM_FONT),
-            tooltip = GetString(LUIE_STRING_LAM_MINIMAP_ZONE_NAME_FONT_TP),
-            items = fontItems,
-            getFunction = function ()
-                return MiniMap.SV.zoneNameFontFace or Defaults.zoneNameFontFace
-            end,
-            setFunction = function (_combobox, _value, item)
-                MiniMap.SV.zoneNameFontFace = item.data or item.name
-                MiniMap.ApplyZoneNameFont()
-            end,
-            default = Defaults.zoneNameFontFace,
-            disable = zoneNameFontDisabled,
-        }),
+            {
+                kind = "face",
+                label = GetString(LUIE_STRING_LAM_FONT),
+                tooltip = GetString(LUIE_STRING_LAM_MINIMAP_ZONE_NAME_FONT_TP),
+                items = fontItems,
+                getFunction = function ()
+                    return MiniMap.SV.zoneNameFontFace or Defaults.zoneNameFontFace
+                end,
+                setFunction = function (_combobox, _value, item)
+                    MiniMap.SV.zoneNameFontFace = item.data or item.name
+                    MiniMap.ApplyZoneNameFont()
+                end,
+                default = Defaults.zoneNameFontFace,
+                disable = zoneNameFontDisabled,
+            }),
         {
             type = LHAS.ST_SLIDER,
             label = GetString(LUIE_STRING_LAM_FONT_SIZE),
@@ -554,27 +554,27 @@ function MiniMap.CreateConsoleSettings()
             disable = zoneNameFontDisabled,
         },
         SettingsAPI:CreateOptionSelectButton(
-        {
-            kind = "style",
-            label = GetString(LUIE_STRING_LAM_FONT_STYLE),
-            tooltip = GetString(LUIE_STRING_LAM_MINIMAP_ZONE_NAME_FONT_STYLE_TP),
-            items = fontStyleItems,
-            getFunction = function ()
-                local styleValue = MiniMap.SV.zoneNameFontStyle or Defaults.zoneNameFontStyle
-                for choiceIndex = 1, #LUIE.FONT_STYLE_CHOICES_VALUES do
-                    if LUIE.FONT_STYLE_CHOICES_VALUES[choiceIndex] == styleValue then
-                        return LUIE.FONT_STYLE_CHOICES[choiceIndex]
+            {
+                kind = "style",
+                label = GetString(LUIE_STRING_LAM_FONT_STYLE),
+                tooltip = GetString(LUIE_STRING_LAM_MINIMAP_ZONE_NAME_FONT_STYLE_TP),
+                items = fontStyleItems,
+                getFunction = function ()
+                    local styleValue = MiniMap.SV.zoneNameFontStyle or Defaults.zoneNameFontStyle
+                    for choiceIndex = 1, #LUIE.FONT_STYLE_CHOICES_VALUES do
+                        if LUIE.FONT_STYLE_CHOICES_VALUES[choiceIndex] == styleValue then
+                            return LUIE.FONT_STYLE_CHOICES[choiceIndex]
+                        end
                     end
-                end
-                return LUIE.FONT_STYLE_CHOICES[1]
-            end,
-            setFunction = function (_combobox, _value, item)
-                MiniMap.SV.zoneNameFontStyle = item.data
-                MiniMap.ApplyZoneNameFont()
-            end,
-            default = Defaults.zoneNameFontStyle,
-            disable = zoneNameFontDisabled,
-        }),
+                    return LUIE.FONT_STYLE_CHOICES[1]
+                end,
+                setFunction = function (_combobox, _value, item)
+                    MiniMap.SV.zoneNameFontStyle = item.data
+                    MiniMap.ApplyZoneNameFont()
+                end,
+                default = Defaults.zoneNameFontStyle,
+                disable = zoneNameFontDisabled,
+            }),
     }
 
     -- Visibility -------------------------------------------------------------
