@@ -177,9 +177,7 @@ local function OnAddOnLoaded(eventId, addonName)
     -- Register global event listeners
     RegisterEvents()
     LUIE.ScheduleDebugEnvironmentReloadChat()
-    -- Dev locale audit: enable lang/_LocalizationCoverage_Dev.lua in LuiExtended.addon, then:
-    -- if LUIE_ScheduleLocalizationCoverageReport then LUIE_ScheduleLocalizationCoverageReport() end
-    --
+    -- -----------------------------------------------------------------------------
     eventManager:UnregisterForEvent(LUIE.name, eventId)
 end
 
