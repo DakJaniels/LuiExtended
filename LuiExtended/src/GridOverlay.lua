@@ -435,13 +435,11 @@ end
 
 local GRID_OVERLAY_UI_SCALE_EVENT = "LUIE_GridOverlay_UIScale"
 eventManager:RegisterForEvent(GRID_OVERLAY_UI_SCALE_EVENT, EVENT_INTERFACE_SETTING_CHANGED, function (_, settingSystemType, settingId)
-    if settingSystemType ~= SETTING_TYPE_UI then
-        return
-    end
     if settingId == UI_SETTING_USE_CUSTOM_SCALE or settingId == UI_SETTING_CUSTOM_SCALE then
         translateOnNextSettledCanvas = true
     end
 end)
+eventManager:AddFilterForEvent(GRID_OVERLAY_UI_SCALE_EVENT, EVENT_INTERFACE_SETTING_CHANGED, REGISTER_FILTER_SETTING_SYSTEM_TYPE, SETTING_TYPE_UI)
 eventManager:RegisterForEvent(GRID_OVERLAY_UI_SCALE_EVENT, EVENT_ALL_GUI_SCREENS_RESIZED, function ()
     RememberSettledCanvas()
 end)

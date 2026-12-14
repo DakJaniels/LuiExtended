@@ -55,8 +55,7 @@ function SlashCommands.SlashRemoveFriend(option)
         local displayName = GetFriendInfo(i)
         local _, characterName = GetFriendCharacterInfo(i)
         local compareDisplay = zo_strlower(displayName)
-        local compareCharacter = zo_strlower(characterName)
-        compareCharacter = StringOnlyGSUB(compareCharacter, "%^%a+", "")
+        local compareCharacter = zo_strlower(zo_strformat(SI_UNIT_NAME, characterName))
         g_friendIndex[i] =
         {
             displayName = displayName,
