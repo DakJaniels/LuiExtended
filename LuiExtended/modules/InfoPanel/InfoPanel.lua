@@ -23,7 +23,8 @@ local moduleName = LUIE.name .. "InfoPanel"
 
 --- Clock refresh when ClockFormat includes xy (milliseconds).
 local INFO_PANEL_CLOCK_INTERVAL_MS_PRECISE = 33
-local INFO_PANEL_CLOCK_INTERVAL_MS_STANDARD = ZO_ONE_SECOND_IN_MILLISECONDS
+local INFO_PANEL_INTERVAL_MS_ONE_SECOND = ZO_ONE_SECOND_IN_MILLISECONDS
+local INFO_PANEL_CLOCK_INTERVAL_MS_STANDARD = INFO_PANEL_INTERVAL_MS_ONE_SECOND
 
 local function InfoPanelClockFormatUsesMilliseconds(clockFormat)
     return type(clockFormat) == "string" and zo_strfind(clockFormat, "xy", 1, true) ~= nil
@@ -423,7 +424,7 @@ end
 local FpsMeter = InfoPanelMeterBase:Subclass()
 
 function FpsMeter:Initialize(infoPanel)
-    InfoPanelMeterBase.Initialize(self, infoPanel, "FPS", ZO_ONE_SECOND_IN_MILLISECONDS)
+    InfoPanelMeterBase.Initialize(self, infoPanel, "FPS", INFO_PANEL_INTERVAL_MS_ONE_SECOND)
 end
 
 function FpsMeter:IsEnabled()
@@ -462,7 +463,7 @@ end
 local MemoryMeter = InfoPanelMeterBase:Subclass()
 
 function MemoryMeter:Initialize(infoPanel)
-    InfoPanelMeterBase.Initialize(self, infoPanel, "Memory", ZO_ONE_SECOND_IN_MILLISECONDS)
+    InfoPanelMeterBase.Initialize(self, infoPanel, "Memory", INFO_PANEL_INTERVAL_MS_ONE_SECOND)
 end
 
 function MemoryMeter:IsEnabled()
@@ -503,7 +504,7 @@ end
 local LatencyMeter = InfoPanelMeterBase:Subclass()
 
 function LatencyMeter:Initialize(infoPanel)
-    InfoPanelMeterBase.Initialize(self, infoPanel, "Latency", ZO_ONE_SECOND_IN_MILLISECONDS * 10)
+    InfoPanelMeterBase.Initialize(self, infoPanel, "Latency", INFO_PANEL_INTERVAL_MS_ONE_SECOND * 10)
 end
 
 function LatencyMeter:IsEnabled()

@@ -177,9 +177,7 @@ function SlashCommands.SlashGuildKick(option)
         local displayName = GetGuildMemberInfo(guildnumber, i)
         local _, characterName = GetGuildMemberCharacterInfo(guildnumber, i)
         local compareDisplay = zo_strlower(displayName)
-        local compareCharacter = zo_strlower(characterName)
-
-        compareCharacter = StringOnlyGSUB(compareCharacter, "%^%a+", "")
+        local compareCharacter = zo_strlower(zo_strformat(SI_UNIT_NAME, characterName))
 
         g_guildNamesTable[i] =
         {

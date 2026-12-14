@@ -215,6 +215,15 @@ function CrowdControlTracker:OnOff()
             eventManager:RegisterForEvent(self.name, EVENT_COMBAT_EVENT, function (eventId, result, isError, abilityName, abilityGraphic, abilityActionSlotType, sourceName, sourceType, targetName, targetType, hitValue, powerType, damageType, log, sourceUnitId, targetUnitId, abilityId, overflow)
                 self:OnCombat(result, isError, abilityName, abilityGraphic, abilityActionSlotType, sourceName, sourceType, targetName, targetType, hitValue, powerType, damageType, log, sourceUnitId, targetUnitId, abilityId, overflow)
             end)
+            eventManager:AddFilterForEvent(self.name, EVENT_COMBAT_EVENT, REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER)
+            -- Player-sourced events (Break Free, self-inflicted lava) on a non-player target; player-targeted ones arrive through the registration above.
+            eventManager:RegisterForEvent(self.name .. "SourcePlayer", EVENT_COMBAT_EVENT, function (eventId, result, isError, abilityName, abilityGraphic, abilityActionSlotType, sourceName, sourceType, targetName, targetType, hitValue, powerType, damageType, log, sourceUnitId, targetUnitId, abilityId, overflow)
+                if targetType == COMBAT_UNIT_TYPE_PLAYER then
+                    return
+                end
+                self:OnCombat(result, isError, abilityName, abilityGraphic, abilityActionSlotType, sourceName, sourceType, targetName, targetType, hitValue, powerType, damageType, log, sourceUnitId, targetUnitId, abilityId, overflow)
+            end)
+            eventManager:AddFilterForEvent(self.name .. "SourcePlayer", EVENT_COMBAT_EVENT, REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER)
             eventManager:RegisterForEvent(self.name, EVENT_PLAYER_STUNNED_STATE_CHANGED, function (eventId, playerStunned)
                 self:OnStunnedState(playerStunned)
             end)
@@ -239,6 +248,7 @@ function CrowdControlTracker:OnOff()
             self.addonEnabled = false
             eventManager:UnregisterForEvent(self.name, EVENT_PLAYER_ACTIVATED)
             eventManager:UnregisterForEvent(self.name, EVENT_COMBAT_EVENT)
+            eventManager:UnregisterForEvent(self.name .. "SourcePlayer", EVENT_COMBAT_EVENT)
             eventManager:UnregisterForEvent(self.name, EVENT_DISPLAY_ACTIVE_COMBAT_TIP)
             eventManager:UnregisterForEvent(self.name, EVENT_REMOVE_ACTIVE_COMBAT_TIP)
             eventManager:UnregisterForEvent(self.name, EVENT_PLAYER_STUNNED_STATE_CHANGED)

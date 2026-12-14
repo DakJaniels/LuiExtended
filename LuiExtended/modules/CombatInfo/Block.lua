@@ -329,9 +329,6 @@ end
 --- @param isLastUpdateForMessage boolean
 --- @param bonusDropSource BonusDropSource
 function Block.OnInventorySlotUpdate(eventId, bagId, slotIndex, isNewItem, itemSoundCategory, inventoryUpdateReason, stackCountChange, triggeredByCharacterName, triggeredByDisplayName, isLastUpdateForMessage, bonusDropSource)
-    if bagId ~= BAG_WORN or inventoryUpdateReason ~= 0 then
-        return
-    end
     if EQUIP_SLOT_EXCLUDE_FROM_ITEM_UPDATE[slotIndex] then
         return
     end
@@ -629,6 +626,7 @@ function Block.OnPlayerActivated()
 
     eventManager:RegisterForEvent(moduleName .. "CombatState", EVENT_PLAYER_COMBAT_STATE, Block.OnCombatStateChanged)
     eventManager:RegisterForEvent(moduleName .. "InventorySlot", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, Block.OnInventorySlotUpdate)
+    eventManager:AddFilterForEvent(moduleName .. "InventorySlot", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_BAG_ID, BAG_WORN, REGISTER_FILTER_INVENTORY_UPDATE_REASON, INVENTORY_UPDATE_REASON_DEFAULT)
     eventManager:RegisterForEvent(moduleName .. "HotbarUpdated", EVENT_ACTION_SLOTS_ACTIVE_HOTBAR_UPDATED, Block.OnActiveHotbarUpdated)
 
     Block.RegisterUpdateLoop()

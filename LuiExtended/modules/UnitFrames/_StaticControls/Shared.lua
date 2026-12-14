@@ -524,8 +524,7 @@ function FrameObject:UpdateStaticControlClassName()
     local className = ZO_CachedStrFormat(SI_CLASS_NAME, GetClassName(GENDER_MALE, classId))
     local showClass = self.isPlayer and className ~= nil and UnitFrames.SV.TargetEnableClass
     if showClass then
-        local classNameText = StringOnlyGSUB(className, "%^%a+", "")
-        self.className:SetText(classNameText)
+        self.className:SetText(className)
     end
     if self.unitTag == "player" then
         self.className:SetHidden(not UnitFrames.SV.PlayerEnableYourname)
@@ -755,7 +754,7 @@ function FrameObject:UpdateStaticControlTitleAndAva()
                 title = ""
             end
         end
-        local titletext = StringOnlyGSUB(title, "%^%a+", "")
+        local titletext = ZO_CachedStrFormat(SI_UNIT_NAME, title)
         self.title:SetText(titletext)
         self.title:SetWidth(LUIE.GetLabelStringWidthUI(self.title, titletext))
         if self.unitTag == "reticleover" then
