@@ -184,14 +184,14 @@ S.g_enchant_prefix_pos = {}
 S.g_enchant_prefix_neg = {}
 S.g_smithing_prefix_pos = {}
 S.g_smithing_prefix_neg = {}
-S.g_itemCounterGain = 0        -- Counter value for items created via crafting
-S.g_itemCounterGainTracker = 0 -- Tracker for how many items have been counted, when we reach a certain threshold, it is too many items to display so we cut the string off.
-S.g_itemStringGain = ""        -- Counter value for items created via crafting
-S.g_itemCounterLoss = 0        -- Counter value for items removed via crafting
-S.g_itemCounterLossTracker = 0 -- Tracker for how many items have been counted, when we reach a certain threshold, it is too many items to display so we cut the string off.
-S.g_itemStringLoss = ""        -- Combined string variable for items removed via crafting
-S.g_oldItem = {}               -- Saved old item for crafting upgrades
-S.g_improvementAttempt = nil   -- Slotted item captured when an improvement craft starts
+S.g_itemCounterGain = 0          -- Counter value for items created via crafting
+S.g_itemCounterGainTracker = 0   -- Tracker for how many items have been counted, when we reach a certain threshold, it is too many items to display so we cut the string off.
+S.g_itemStringGain = ""          -- Counter value for items created via crafting
+S.g_itemCounterLoss = 0          -- Counter value for items removed via crafting
+S.g_itemCounterLossTracker = 0   -- Tracker for how many items have been counted, when we reach a certain threshold, it is too many items to display so we cut the string off.
+S.g_itemStringLoss = ""          -- Combined string variable for items removed via crafting
+S.g_oldItem = {}                 -- Saved old item for crafting upgrades
+S.g_improvementAttempt = nil     -- Slotted item captured when an improvement craft starts
 S.g_improvementSucceeded = false -- Set when that slotted item's functional quality increases
 
 -- Mail
@@ -2348,11 +2348,12 @@ function ChatAnnouncements.OnBuybackItem(eventId, itemName, quantity, money, ite
     local type = "LUIE_CURRENCY_VENDOR"
     local messageChange = (money ~= 0 and ChatAnnouncements.SV.Inventory.LootVendorCurrency) and ChatAnnouncements.GetContextMessage("CurrencyMessageBuyback") or ChatAnnouncements.GetContextMessage("CurrencyMessageBuybackNoV")
     local itemCount = quantity > 1 and (" |cFFFFFFx" .. quantity .. "|r") or ""
+    local collectionStatusPrefix = ChatAnnouncements.GetFormattedCollectionStatusIcon(itemName)
     local carriedItem
     if ChatAnnouncements.SV.BracketOptionItem == 1 then
-        carriedItem = (formattedIcon .. itemName .. itemCount)
+        carriedItem = (formattedIcon .. collectionStatusPrefix .. itemName .. itemCount)
     else
-        carriedItem = (formattedIcon .. zo_strgsub(itemName, "^|H0", "|H1", 1) .. itemCount)
+        carriedItem = (formattedIcon .. collectionStatusPrefix .. zo_strgsub(itemName, "^|H0", "|H1", 1) .. itemCount)
     end
 
     local carriedItemTotal = ""
@@ -2490,11 +2491,12 @@ function ChatAnnouncements.OnBuyItem(eventId, itemName, entryType, quantity, mon
     local type = "LUIE_CURRENCY_VENDOR"
     local messageChange = ((money ~= 0 or specialCurrencyQuantity1 ~= 0 or specialCurrencyQuantity2 ~= 0) and ChatAnnouncements.SV.Inventory.LootVendorCurrency) and ChatAnnouncements.GetContextMessage("CurrencyMessageBuy") or ChatAnnouncements.GetContextMessage("CurrencyMessageBuyNoV")
     local itemCount = quantity > 1 and (" |cFFFFFFx" .. quantity .. "|r") or ""
+    local collectionStatusPrefix = ChatAnnouncements.GetFormattedCollectionStatusIcon(itemName)
     local carriedItem
     if ChatAnnouncements.SV.BracketOptionItem == 1 then
-        carriedItem = (formattedIcon .. itemName .. itemCount)
+        carriedItem = (formattedIcon .. collectionStatusPrefix .. itemName .. itemCount)
     else
-        carriedItem = (formattedIcon .. zo_strgsub(itemName, "^|H0", "|H1", 1) .. itemCount)
+        carriedItem = (formattedIcon .. collectionStatusPrefix .. zo_strgsub(itemName, "^|H0", "|H1", 1) .. itemCount)
     end
 
     local carriedItemTotal = ""
@@ -2543,11 +2545,12 @@ function ChatAnnouncements.OnSellItem(eventId, itemName, quantity, money)
         messageChange = (money ~= 0 and ChatAnnouncements.SV.Inventory.LootVendorCurrency) and ChatAnnouncements.GetContextMessage("CurrencyMessageSell") or ChatAnnouncements.GetContextMessage("CurrencyMessageSellNoV")
     end
     local itemCount = quantity > 1 and (" |cFFFFFFx" .. quantity .. "|r") or ""
+    local collectionStatusPrefix = ChatAnnouncements.GetFormattedCollectionStatusIcon(itemName)
     local carriedItem
     if ChatAnnouncements.SV.BracketOptionItem == 1 then
-        carriedItem = (formattedIcon .. itemName .. itemCount)
+        carriedItem = (formattedIcon .. collectionStatusPrefix .. itemName .. itemCount)
     else
-        carriedItem = (formattedIcon .. zo_strgsub(itemName, "^|H0", "|H1", 1) .. itemCount)
+        carriedItem = (formattedIcon .. collectionStatusPrefix .. zo_strgsub(itemName, "^|H0", "|H1", 1) .. itemCount)
     end
 
     local carriedItemTotal = ""
@@ -2602,12 +2605,13 @@ function ChatAnnouncements.TradingHouseResponseReceived(eventId, TradingHouseRes
     local stack = S.g_savedItem.stack
     local itemCount = stack > 1 and (" |cFFFFFFx" .. stack .. "|r") or ""
     local itemName = S.g_savedItem.itemLink
+    local collectionStatusPrefix = ChatAnnouncements.GetFormattedCollectionStatusIcon(itemName)
 
     local carriedItem
     if ChatAnnouncements.SV.BracketOptionItem == 1 then
-        carriedItem = (formattedIcon .. itemName .. itemCount)
+        carriedItem = (formattedIcon .. collectionStatusPrefix .. itemName .. itemCount)
     else
-        carriedItem = (formattedIcon .. zo_strgsub(itemName, "^|H0", "|H1", 1) .. itemCount)
+        carriedItem = (formattedIcon .. collectionStatusPrefix .. zo_strgsub(itemName, "^|H0", "|H1", 1) .. itemCount)
     end
 
     local carriedItemTotal = ""
@@ -2705,10 +2709,11 @@ local function BuildGemExtractCarriedItem(savedItem)
     local stack = savedItem.stack or 1
     local itemCountPrefix = stack > 1 and ("|cFFFFFFx" .. stack .. "|r ") or ""
     local itemName = savedItem.itemLink or ""
+    local collectionStatusPrefix = ChatAnnouncements.GetFormattedCollectionStatusIcon(itemName)
     if ChatAnnouncements.SV.BracketOptionItem ~= 1 then
         itemName = zo_strgsub(itemName, "^|H0", "|H1", 1)
     end
-    return formattedIcon .. itemCountPrefix .. itemName
+    return formattedIcon .. collectionStatusPrefix .. itemCountPrefix .. itemName
 end
 
 local function SeedGemExtractCurrencyFromHook(gemCount)
