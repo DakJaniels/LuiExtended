@@ -2580,7 +2580,7 @@ end
 --- @param result integer
 function ChatAnnouncements.TradingHouseResponseReceived(eventId, TradingHouseResult, result)
     -- Bail if a pending item isn't being sold
-    if not TradingHouseResult == TRADING_HOUSE_RESULT_POST_PENDING then
+    if TradingHouseResult ~= TRADING_HOUSE_RESULT_POST_PENDING then
         return
     end
     -- If we don't have both a valid saved currency transaction and saved message then bail out.
