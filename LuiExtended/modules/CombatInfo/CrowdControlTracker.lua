@@ -22,6 +22,23 @@ local pairs = pairs
 local IsGameCoreUI = IsGameCoreUI
 local IsConsoleUI = IsConsoleUI
 local IsInGamepadPreferredMode = IsInGamepadPreferredMode
+local GetFrameTimeMilliseconds = GetFrameTimeMilliseconds
+local PlaySound = PlaySound
+local unpack = unpack
+local ZO_EaseInQuadratic = ZO_EaseInQuadratic
+local ZO_EaseOutCubic = ZO_EaseOutCubic
+local ZO_EaseOutQuadratic = ZO_EaseOutQuadratic
+local ACTION_RESULT_CHARMED = ACTION_RESULT_CHARMED
+local ACTION_RESULT_DISORIENTED = ACTION_RESULT_DISORIENTED
+local ACTION_RESULT_FEARED = ACTION_RESULT_FEARED
+local ACTION_RESULT_ROOTED = ACTION_RESULT_ROOTED
+local ACTION_RESULT_SILENCED = ACTION_RESULT_SILENCED
+local ACTION_RESULT_STAGGERED = ACTION_RESULT_STAGGERED
+local ACTION_RESULT_STUNNED = ACTION_RESULT_STUNNED
+local ANIMATION_ALPHA = ANIMATION_ALPHA
+local ANIMATION_SCALE = ANIMATION_SCALE
+local EVENT_COMBAT_EVENT = EVENT_COMBAT_EVENT
+local GuiRoot = GuiRoot
 
 local PriorityOne, PriorityTwo, PriorityThree, PriorityFour, PrioritySix, PrioritySeven, PriorityEight
 

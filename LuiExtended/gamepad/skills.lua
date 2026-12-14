@@ -6,6 +6,7 @@
 
 --- @class (partial) LuiExtended
 local LUIE = LUIE
+local GetString = GetString
 
 LUIE.HookGamePadStats = function ()
     -- Hook GAMEPAD Stats List

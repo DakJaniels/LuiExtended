@@ -60,6 +60,8 @@ local BLOODLORD_EMBRACE_SET_ITEM_LINKS =
 -- ---------------------------------------------------------------------------
 
 local cachedBlockCost = BASE_BLOCK_COST
+local EVENT_COMBAT_EVENT = EVENT_COMBAT_EVENT
+local TOPLEFT = TOPLEFT
 local debounceInventoryPending = false
 local debounceActionSlotsPending = false
 local blockIndicatorFragment = nil

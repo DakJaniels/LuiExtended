@@ -7,6 +7,14 @@ local LUIE = LUIE
 
 --- @class (partial) LUIE.ChatAnnouncements
 local ChatAnnouncements = LUIE.ChatAnnouncements
+local GetString = GetString
+local PlaySound = PlaySound
+local SafeAddString = SafeAddString
+local ZO_PreHook = ZO_PreHook
+local zo_strformat = zo_strformat
+local UI_ALERT_CATEGORY_ALERT = UI_ALERT_CATEGORY_ALERT
+local UI_ALERT_CATEGORY_ERROR = UI_ALERT_CATEGORY_ERROR
+local SOUNDS = SOUNDS
 
 local duelInviteReceivedFormat = GetString(LUIE_STRING_CA_DUEL_INVITE_RECEIVED)
 local duelInviteAcceptedText = GetString(LUIE_STRING_CA_DUEL_INVITE_ACCEPTED)

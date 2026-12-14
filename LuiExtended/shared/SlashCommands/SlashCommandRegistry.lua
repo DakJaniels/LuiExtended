@@ -23,6 +23,7 @@ SlashCommandRegistry.RegistrationNamespace =
 local ipairs = ipairs
 local pairs = pairs
 local type = type
+local SLASH_COMMANDS = SLASH_COMMANDS
 
 --- @type table<string, { libSlashCommanderCommandObjects: table, registeredSlashCommandAliases: string[] }>
 local registeredSlashCommandsByNamespace = {}

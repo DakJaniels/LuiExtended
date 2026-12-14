@@ -32,6 +32,8 @@ if not LAM:RegisterWidget("fontable_dropdown", widgetVersion) then return end
 local GetDefaultValue = LAM.util.GetDefaultValue
 
 local wm = WINDOW_MANAGER
+local assert = assert
+local type = type
 
 -- ZO scroll lists recycle row controls; SetupEntryLabel runs for each bind. Register hooks once per load.
 local ITEM_FONT_POSTHOOKS_REGISTERED = false

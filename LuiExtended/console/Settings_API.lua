@@ -14,6 +14,7 @@ local pairs = pairs
 local type = type
 local zo_strformat = zo_strformat
 local string_gsub = string.gsub
+local GetString = GetString
 
 -- ---------------------------------------------------------------------------------------
 -- SettingsAPI Class

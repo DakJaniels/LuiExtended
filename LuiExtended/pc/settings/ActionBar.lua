@@ -17,6 +17,7 @@ local string_format = string.format
 local string_rep = string.rep
 local type, pairs = type, pairs
 local table_insert = table.insert
+local GetString = GetString
 
 local globalMethodOptions =
 {

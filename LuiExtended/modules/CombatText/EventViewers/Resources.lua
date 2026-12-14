@@ -13,6 +13,7 @@ LUIE.CombatTextResourceEventViewer = CombatTextResourceEventViewer
 local poolTypes = LuiData.Data.CombatTextConstants.poolType
 local eventType = LuiData.Data.CombatTextConstants.eventType
 local resourceTypes = LuiData.Data.CombatTextConstants.resourceType
+local GetString = GetString
 
 function CombatTextResourceEventViewer:Initialize(poolManager, eventListener)
     LUIE.CombatTextEventViewer.Initialize(self, poolManager, eventListener)

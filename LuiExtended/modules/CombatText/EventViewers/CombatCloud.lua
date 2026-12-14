@@ -15,6 +15,7 @@ LUIE.CombatTextCombatCloudEventViewer = CombatTextCombatCloudEventViewer
 local CombatTextConstants = LuiData.Data.CombatTextConstants
 local AbbreviateNumber = LUIE.AbbreviateNumber
 local string_format = string.format
+local zo_random = zo_random
 
 function CombatTextCombatCloudEventViewer:Initialize(poolManager, eventListener)
     LUIE.CombatTextEventViewer.Initialize(self, poolManager, eventListener)

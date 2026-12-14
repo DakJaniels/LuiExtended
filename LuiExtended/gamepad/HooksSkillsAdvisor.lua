@@ -6,6 +6,9 @@
 
 --- @class (partial) LuiExtended
 local LUIE = LUIE
+local GetString = GetString
+local ZO_SortFilterList_Gamepad = ZO_SortFilterList_Gamepad
+local GAMEPAD_RIGHT_TOOLTIP = GAMEPAD_RIGHT_TOOLTIP
 
 -- Just a copy of esoui/ingame/skillsadvisor/gamepad/skillsadvisor_suggestions_gamepad.lua, this is the easiest way to override for custom ability icons.
 LUIE.InitializeHooksSkillAdvisor = function ()

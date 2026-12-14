@@ -24,6 +24,11 @@ local eventManager = GetEventManager()
 local moduleName = UnitFrames.moduleName
 
 local HOTBAR = HOTBAR_CATEGORY_COMPANION
+local ipairs = ipairs
+local tostring = tostring
+local ZO_ClearTable = ZO_ClearTable
+local TOPLEFT = TOPLEFT
+local AbilityTooltip = AbilityTooltip
 -- Companion bar: five actives (FIRST..ULTIMATE-1) plus ultimate at ACTION_BAR_ULTIMATE_SLOT_INDEX + 1 (see ActionBar.lua).
 local FIRST_SLOT = ACTION_BAR_FIRST_NORMAL_SLOT_INDEX + 1
 local LAST_SLOT = ACTION_BAR_ULTIMATE_SLOT_INDEX + 1

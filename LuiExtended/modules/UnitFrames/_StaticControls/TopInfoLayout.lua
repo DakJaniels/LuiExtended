@@ -10,6 +10,10 @@ local UnitFrames = LUIE.UnitFrames
 
 --- @class UnitFrames.CustomFrameObject
 local FrameObject = UnitFrames.CustomFrameObject
+local DoesUnitExist = DoesUnitExist
+local LEFT = LEFT
+local RIGHT = RIGHT
+local TOPLEFT = TOPLEFT
 
 local TOPINFO_OVERLAND_ICON_SIZE = 20
 local TOPINFO_LEVEL_ICON_SIZE = 18

@@ -17,6 +17,11 @@ local table_insert = table.insert
 local table_sort = table.sort
 local string_format = string.format
 local zo_strformat = zo_strformat
+local BOSS_RANK_ITERATION_BEGIN = BOSS_RANK_ITERATION_BEGIN
+local BOSS_RANK_ITERATION_END = BOSS_RANK_ITERATION_END
+local BOTTOMLEFT = BOTTOMLEFT
+local COMBAT_MECHANIC_FLAGS_HEALTH = COMBAT_MECHANIC_FLAGS_HEALTH
+local TOPLEFT = TOPLEFT
 
 local pendingCrutchAlertsVersionWarning = false
 

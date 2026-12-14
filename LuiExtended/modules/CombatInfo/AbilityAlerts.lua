@@ -26,6 +26,13 @@ local string_format = string.format
 local eventManager = GetEventManager()
 local sceneManager = SCENE_MANAGER
 local windowManager = GetWindowManager()
+local unpack = unpack
+local ZO_ColorDef = ZO_ColorDef
+local BOTTOMRIGHT = BOTTOMRIGHT
+local EVENT_COMBAT_EVENT = EVENT_COMBAT_EVENT
+local TOP = TOP
+local TOPLEFT = TOPLEFT
+local table = table
 
 local uiTlw = {}  -- GUI
 AbilityAlerts.uiTlw = uiTlw

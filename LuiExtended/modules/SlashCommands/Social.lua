@@ -10,6 +10,11 @@ local SlashCommands = LUIE.SlashCommands
 
 local ChatOutput = LUIE.ChatOutput
 local zo_strformat = zo_strformat
+local GetString = GetString
+local PlaySound = PlaySound
+local zo_strlower = zo_strlower
+local UI_ALERT_CATEGORY_ERROR = UI_ALERT_CATEGORY_ERROR
+local SOUNDS = SOUNDS
 
 -- Slash Command to add someone to the friendslist
 function SlashCommands.SlashFriend(option)

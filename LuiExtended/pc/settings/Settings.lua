@@ -18,6 +18,10 @@ local SettingsAPI = LUIE.SettingsAPI
 
 -- Load LibAddonMenu
 local LAM = LUIE.LAM
+local GetCVar = GetCVar
+local GetDisplayName = GetDisplayName
+local GetString = GetString
+local SetCVar = SetCVar
 
 local MISSING_SCREENSHOT_FORMAT_VALUES = { "JPG", "PNG", "BMP" }
 

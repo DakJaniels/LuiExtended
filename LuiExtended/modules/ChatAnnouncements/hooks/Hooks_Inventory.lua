@@ -7,6 +7,11 @@ local LUIE = LUIE
 
 --- @class (partial) LUIE.ChatAnnouncements
 local ChatAnnouncements = LUIE.ChatAnnouncements
+local GetString = GetString
+local ZO_PreHook = ZO_PreHook
+local zo_strformat = zo_strformat
+local CSA_CATEGORY_LARGE_TEXT = CSA_CATEGORY_LARGE_TEXT
+local UI_ALERT_CATEGORY_ALERT = UI_ALERT_CATEGORY_ALERT
 
 local newStyleLearnedFormat = GetString(SI_NEW_STYLE_LEARNED)
 local newStyleChapterLearnedFormat = GetString(SI_NEW_STYLE_CHAPTER_LEARNED)

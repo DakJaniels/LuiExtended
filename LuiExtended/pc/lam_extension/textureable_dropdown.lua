@@ -32,6 +32,8 @@ if not LAM:RegisterWidget("textureable_dropdown", widgetVersion) then return end
 local GetDefaultValue = LAM.util.GetDefaultValue
 
 local wm = WINDOW_MANAGER
+local assert = assert
+local type = type
 
 local LUIE_COMBO_STATUSBAR_ENTRY_TEMPLATE = "LUIE_ComboBoxStatusbarEntry"
 local LUIE_COMBO_STATUSBAR_ENTRY_HEIGHT = 32

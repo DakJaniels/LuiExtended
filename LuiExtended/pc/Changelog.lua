@@ -10,6 +10,7 @@ local LUIE = LUIE
 -- -----------------------------------------------------------------------------
 local zo_strformat = zo_strformat
 local table_concat = table.concat
+local SCENE_MANAGER = SCENE_MANAGER
 -- -----------------------------------------------------------------------------
 
 local CHANGELOG_THEME =

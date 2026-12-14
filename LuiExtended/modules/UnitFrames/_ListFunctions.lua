@@ -10,6 +10,8 @@ local ChatOutput = LUIE.ChatOutput
 -- Unit Frames namespace
 --- @class (partial) UnitFrames
 local UnitFrames = LUIE.UnitFrames
+local GetString = GetString
+local ZO_GetChatSystem = ZO_GetChatSystem
 
 -- -----------------------------------------------------------------------------
 function UnitFrames.AddCurrentPetsToCustomList(list)

@@ -11,6 +11,9 @@ local ChatAnnouncements = LUIE.ChatAnnouncements
 
 --- @type EventManager
 local eventManager = GetEventManager()
+local tostring = tostring
+local SKILLS_AND_ACTION_BAR_MANAGER = SKILLS_AND_ACTION_BAR_MANAGER
+local string = string
 --- @type string
 local moduleName = LUIE.name .. "ChatAnnouncements"
 

@@ -9,6 +9,16 @@ local LUIE = LUIE
 
 local Data = LuiData.Data
 local Effects = Data.Effects
+local GetAvAArtifactScore = GetAvAArtifactScore
+local GetAvAKeepScore = GetAvAKeepScore
+local GetString = GetString
+local GetUnitAlliance = GetUnitAlliance
+local zo_strformat = zo_strformat
+local OBJECTIVE_ARTIFACT_DEFENSIVE = OBJECTIVE_ARTIFACT_DEFENSIVE
+local OBJECTIVE_ARTIFACT_OFFENSIVE = OBJECTIVE_ARTIFACT_OFFENSIVE
+local TEXT_ALIGN_CENTER = TEXT_ALIGN_CENTER
+local KeepUpgradeTooltip = KeepUpgradeTooltip
+local SkillTooltip = SkillTooltip
 
 function LUIE.HookKeyboardMap()
     -- Hook campaign screen to fix icons

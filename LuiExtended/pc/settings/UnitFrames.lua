@@ -20,6 +20,9 @@ local ZO_Dialogs_ShowDialog = ZO_Dialogs_ShowDialog
 local PetNames = LuiData.Data.PetNames
 
 local pairs = pairs
+local unpack = unpack
+local COMBAT_MECHANIC_FLAGS_MAGICKA = COMBAT_MECHANIC_FLAGS_MAGICKA
+local COMBAT_MECHANIC_FLAGS_STAMINA = COMBAT_MECHANIC_FLAGS_STAMINA
 
 local function ApplyCustomPlayerHideBarLayout()
     UnitFrames.CustomFramesApplyLayoutPlayerFrame(false)

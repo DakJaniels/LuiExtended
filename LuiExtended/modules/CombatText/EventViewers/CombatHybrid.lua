@@ -14,6 +14,7 @@ LUIE.CombatTextCombatHybridEventViewer = CombatTextCombatHybridEventViewer
 local CombatTextConstants = LuiData.Data.CombatTextConstants
 local AbbreviateNumber = LUIE.AbbreviateNumber
 local string_format = string.format
+local TOP = TOP
 function CombatTextCombatHybridEventViewer:Initialize(poolManager, eventListener)
     LUIE.CombatTextEventViewer.Initialize(self, poolManager, eventListener)
     self:RegisterCallback(CombatTextConstants.eventType.COMBAT, function (...) self:OnEvent(...) end)

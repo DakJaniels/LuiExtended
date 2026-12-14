@@ -29,6 +29,11 @@ local windowManager = GetWindowManager()
 
 local GetString = GetString
 local zo_strformat = zo_strformat
+local GetAbilityDuration = GetAbilityDuration
+local GetAdvancedStatValue = GetAdvancedStatValue
+local IsInGamepadPreferredMode = IsInGamepadPreferredMode
+local type = type
+local zo_floor = zo_floor
 
 -- -----------------------------------------------------------------------------
 -- LFG Role --

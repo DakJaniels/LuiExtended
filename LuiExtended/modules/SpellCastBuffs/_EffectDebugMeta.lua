@@ -12,6 +12,13 @@ local SpellCastBuffs = LUIE.SpellCastBuffs
 local LuiData = LuiData
 local Data = LuiData.Data
 local Effects = Data.Effects
+local GetString = GetString
+local ipairs = ipairs
+local tostring = tostring
+local type = type
+local string = string
+local GuiRoot = GuiRoot
+local InformationTooltip = InformationTooltip
 
 --- @class SCBBuffDebugMeta
 --- @field abilityType AbilityType|integer

@@ -21,6 +21,18 @@ local UnitFrames = LUIE.UnitFrames
 local pairs = pairs
 
 local eventManager = GetEventManager()
+local tostring = tostring
+local BOTTOM = BOTTOM
+local CENTER = CENTER
+local COMBAT_MECHANIC_FLAGS_HEALTH = COMBAT_MECHANIC_FLAGS_HEALTH
+local TOP = TOP
+local TOPLEFT = TOPLEFT
+local TOPRIGHT = TOPRIGHT
+local ZO_PlayerAttributeHealth = ZO_PlayerAttributeHealth
+local ZO_PlayerAttributeMagicka = ZO_PlayerAttributeMagicka
+local ZO_PlayerAttributeSiegeHealth = ZO_PlayerAttributeSiegeHealth
+local ZO_PlayerAttributeStamina = ZO_PlayerAttributeStamina
+local ZO_UnitFrames = ZO_UnitFrames
 
 -- Pyramid geometry from the previous SetAnchor layout.
 local PYRAMID_HEALTH_BUTTON_GAP = 47

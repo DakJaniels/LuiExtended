@@ -5,6 +5,8 @@
 
 --- @class (partial) LuiExtended
 local LUIE = LUIE
+local tostring = tostring
+local type = type
 
 -- Default log settings
 LUIE.log_to_chat = false

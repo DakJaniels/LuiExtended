@@ -13,6 +13,9 @@ local ChatAnnouncements = LUIE.ChatAnnouncements
 
 local zo_strformat = zo_strformat
 local table_insert = table.insert
+local GetString = GetString
+local IsTimedActivitySystemAvailable = IsTimedActivitySystemAvailable
+local unpack = unpack
 
 local QuestCounterFilterList, QuestCounterFilterListValues = {}, {}
 

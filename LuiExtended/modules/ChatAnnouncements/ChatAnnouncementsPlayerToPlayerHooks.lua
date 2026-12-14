@@ -16,6 +16,9 @@ local zo_strformat = zo_strformat
 
 --- @class (partial) LUIE.ChatAnnouncements
 local ChatAnnouncements = LUIE.ChatAnnouncements
+local PlaySound = PlaySound
+local UI_ALERT_CATEGORY_ALERT = UI_ALERT_CATEGORY_ALERT
+local SOUNDS = SOUNDS
 
 local playerToPlayerRestrictedCommunicationText = GetString(SI_PLAYER_TO_PLAYER_RESTRICTED_COMMUNICATION)
 local groupLeaderkickErrorText = GetString(LUIE_STRING_CA_GROUP_LEADERKICK_ERROR)

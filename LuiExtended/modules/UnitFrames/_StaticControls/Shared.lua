@@ -14,6 +14,10 @@ local TARGET_OVERLAND_ICON_SIZE = 23
 
 --- @class UnitFrames.CustomFrameObject
 local FrameObject = UnitFrames.CustomFrameObject
+local DoesUnitExist = DoesUnitExist
+local zo_iconFormat = zo_iconFormat
+local BOTTOM = BOTTOM
+local TOP = TOP
 
 ---
 --- @param iconPath string
