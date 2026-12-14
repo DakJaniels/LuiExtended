@@ -465,7 +465,7 @@ function ActionBar.Initialize(enabled)
     -- Load settings
     local isCharacterSpecific = LUIE.IsCharacterSpecificSavedVarsEnabled()
     if isCharacterSpecific then
-        ActionBar.SV = ZO_SavedVars:New(LUIE.ModuleSavedVarNames.ActionBar, LUIE.SVVer, nil, ActionBar.Defaults, LUIE.SavedVarsProfile)
+        ActionBar.SV = LUIE.CreateCharacterSavedVars(LUIE.ModuleSavedVarNames.ActionBar, ActionBar.Defaults)
     else
         ActionBar.SV = ZO_SavedVars:NewAccountWide(LUIE.ModuleSavedVarNames.ActionBar, LUIE.SVVer, nil, ActionBar.Defaults, LUIE.SavedVarsProfile)
     end
@@ -478,7 +478,7 @@ function ActionBar.Initialize(enabled)
         local luiDisplayRoot = _G[LUIE.SVName][profile] and _G[LUIE.SVName][profile][displayName]
         local rawSavedVars
         if isCharacterSpecific then
-            rawSavedVars = luiDisplayRoot and luiDisplayRoot[GetUnitName("player")]
+            rawSavedVars = luiDisplayRoot and luiDisplayRoot[LUIE.GetCharacterSavedVarsKey()]
         else
             rawSavedVars = luiDisplayRoot and luiDisplayRoot["$AccountWide"]
         end

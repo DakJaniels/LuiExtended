@@ -20,7 +20,7 @@ local function LoadSavedVars()
     -- Addon options
     LUIE.SV = ZO_SavedVars:NewAccountWide(LUIE.SVName, LUIE.SVVer, nil, LUIE.Defaults, profile)
     if LUIE.IsCharacterSpecificSavedVarsEnabled() then
-        LUIE.SV = ZO_SavedVars:New(LUIE.SVName, LUIE.SVVer, nil, LUIE.Defaults, profile)
+        LUIE.SV = LUIE.CreateCharacterSavedVars(LUIE.SVName, LUIE.Defaults, profile)
     end
     -- -----------------------------------------------------------------------------
 

@@ -120,7 +120,7 @@ end
 function CombatInfo.Initialize(enabled)
     local isCharacterSpecific = LUIE.IsCharacterSpecificSavedVarsEnabled()
     if isCharacterSpecific then
-        CombatInfo.SV = ZO_SavedVars:New(LUIE.ModuleSavedVarNames.CombatInfo, LUIE.SVVer, nil, CombatInfo.Defaults, LUIE.SavedVarsProfile)
+        CombatInfo.SV = LUIE.CreateCharacterSavedVars(LUIE.ModuleSavedVarNames.CombatInfo, CombatInfo.Defaults)
     else
         CombatInfo.SV = ZO_SavedVars:NewAccountWide(LUIE.ModuleSavedVarNames.CombatInfo, LUIE.SVVer, nil, CombatInfo.Defaults, LUIE.SavedVarsProfile)
     end

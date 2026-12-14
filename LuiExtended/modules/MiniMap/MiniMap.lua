@@ -13,7 +13,7 @@ local MiniMap = LUIE.MiniMap
 --- @param enabled boolean
 function MiniMap.Initialize(enabled)
     if LUIE.IsCharacterSpecificSavedVarsEnabled() then
-        MiniMap.SV = ZO_SavedVars:New(LUIE.ModuleSavedVarNames.MiniMap, LUIE.SVVer, nil, MiniMap.Defaults, LUIE.SavedVarsProfile)
+        MiniMap.SV = LUIE.CreateCharacterSavedVars(LUIE.ModuleSavedVarNames.MiniMap, MiniMap.Defaults)
     else
         MiniMap.SV = ZO_SavedVars:NewAccountWide(LUIE.ModuleSavedVarNames.MiniMap, LUIE.SVVer, nil, MiniMap.Defaults, LUIE.SavedVarsProfile)
     end
