@@ -17,6 +17,20 @@ local BlacklistPresets = LuiData.Data.AbilityBlacklistPresets
 local type, pairs = type, pairs
 local zo_strformat = zo_strformat
 local table_insert = table.insert
+local GetDisplayName = GetDisplayName
+local GetString = GetString
+local unpack = unpack
+local DAMAGE_TYPE_BLEED = DAMAGE_TYPE_BLEED
+local DAMAGE_TYPE_COLD = DAMAGE_TYPE_COLD
+local DAMAGE_TYPE_DISEASE = DAMAGE_TYPE_DISEASE
+local DAMAGE_TYPE_DROWN = DAMAGE_TYPE_DROWN
+local DAMAGE_TYPE_EARTH = DAMAGE_TYPE_EARTH
+local DAMAGE_TYPE_FIRE = DAMAGE_TYPE_FIRE
+local DAMAGE_TYPE_MAGIC = DAMAGE_TYPE_MAGIC
+local DAMAGE_TYPE_OBLIVION = DAMAGE_TYPE_OBLIVION
+local DAMAGE_TYPE_PHYSICAL = DAMAGE_TYPE_PHYSICAL
+local DAMAGE_TYPE_POISON = DAMAGE_TYPE_POISON
+local DAMAGE_TYPE_SHOCK = DAMAGE_TYPE_SHOCK
 
 local g_BuffsMovingEnabled = false -- Helper local flag
 

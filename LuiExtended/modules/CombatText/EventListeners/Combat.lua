@@ -47,6 +47,10 @@ local CombatType = CombatTextConstants.combatType
 local EventType = CombatTextConstants.eventType
 local CrowdControlType = CombatTextConstants.crowdControlType
 local PointType = CombatTextConstants.pointType
+local COMBAT_MECHANIC_FLAGS_HEALTH = COMBAT_MECHANIC_FLAGS_HEALTH
+local COMBAT_MECHANIC_FLAGS_MAGICKA = COMBAT_MECHANIC_FLAGS_MAGICKA
+local COMBAT_MECHANIC_FLAGS_STAMINA = COMBAT_MECHANIC_FLAGS_STAMINA
+local COMBAT_MECHANIC_FLAGS_ULTIMATE = COMBAT_MECHANIC_FLAGS_ULTIMATE
 
 -- Table pool: LUIE.GetCachedTable() / LUIE.RecycleTable() in LuiExtended.lua (RecycleTable clears keys).
 

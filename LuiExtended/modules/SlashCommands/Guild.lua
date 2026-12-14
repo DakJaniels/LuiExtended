@@ -12,6 +12,10 @@ local ChatOutput = LUIE.ChatOutput
 local zo_strformat = zo_strformat
 
 local pairs = pairs
+local GetString = GetString
+local PlaySound = PlaySound
+local UI_ALERT_CATEGORY_ERROR = UI_ALERT_CATEGORY_ERROR
+local SOUNDS = SOUNDS
 
 -- Slash Command to invite someone to a guild
 function SlashCommands.SlashGuildInvite(option)

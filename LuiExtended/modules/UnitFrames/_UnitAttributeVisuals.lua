@@ -10,6 +10,8 @@ local LUIE = LUIE
 local UnitFrames = LUIE.UnitFrames
 
 local string_sub = string.sub
+local COMBAT_MECHANIC_FLAGS_HEALTH = COMBAT_MECHANIC_FLAGS_HEALTH
+local COMBAT_MECHANIC_FLAGS_STAMINA = COMBAT_MECHANIC_FLAGS_STAMINA
 
 -- -----------------------------------------------------------------------------
 -- Coordinator Setup

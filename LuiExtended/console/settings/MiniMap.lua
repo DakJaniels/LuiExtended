@@ -12,6 +12,7 @@ local SettingsAPI = LUIE.ConsoleSettingsAPI
 local MiniMap = LUIE.MiniMap
 
 local LHAS = LibHarvensAddonSettings
+local GetString = GetString
 
 local miniMapHudVisibilityOptions =
 {

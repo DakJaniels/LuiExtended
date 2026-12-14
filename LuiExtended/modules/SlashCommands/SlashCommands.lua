@@ -13,6 +13,7 @@ SlashCommands.__index = SlashCommands
 LUIE.SlashCommands = SlashCommands
 
 local pairs = pairs
+local SLASH_COMMANDS = SLASH_COMMANDS
 
 SlashCommands.Enabled = false
 SlashCommands.Defaults =

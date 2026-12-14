@@ -11,6 +11,7 @@ local ChatAnnouncements = LUIE.ChatAnnouncements
 
 local ChatOutput = LUIE.ChatOutput
 local eventManager = GetEventManager()
+local CALLBACK_MANAGER = CALLBACK_MANAGER
 local moduleName = LUIE.name .. "ChatAnnouncements"
 
 local chatRouterPreHookRegistered = false

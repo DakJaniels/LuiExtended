@@ -8,6 +8,8 @@ local LUIE = LUIE
 
 --- @class (partial) LUIE.ChatAnnouncements
 local ChatAnnouncements = LUIE.ChatAnnouncements
+local GetString = GetString
+local zo_strformat = zo_strformat
 
 local itemFormatStrText1Text2ItemstyleFormat = GetString(SI_ITEM_FORMAT_STR_TEXT1_TEXT2_ITEMSTYLE)
 local itemFormatStrText1Text2Format = GetString(SI_ITEM_FORMAT_STR_TEXT1_TEXT2)

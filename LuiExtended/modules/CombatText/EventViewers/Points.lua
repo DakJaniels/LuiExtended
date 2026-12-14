@@ -14,6 +14,7 @@ LUIE.CombatTextPointEventViewer = CombatTextPointEventViewer
 local poolTypes = LuiData.Data.CombatTextConstants.poolType
 local eventType = LuiData.Data.CombatTextConstants.eventType
 local pointTypes = LuiData.Data.CombatTextConstants.pointType
+local GetString = GetString
 
 function CombatTextPointEventViewer:Initialize(poolManager, eventListener)
     LUIE.CombatTextEventViewer.Initialize(self, poolManager, eventListener)

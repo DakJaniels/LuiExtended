@@ -17,6 +17,8 @@ local AssistantIcons = Effects.AssistantIcons
 
 local pairs = pairs
 local zo_strformat = zo_strformat
+local GetActiveCollectibleByType = GetActiveCollectibleByType
+local GAMEPLAY_ACTOR_CATEGORY_PLAYER = GAMEPLAY_ACTOR_CATEGORY_PLAYER
 
 -- Called by SpellCastBuffs.MountStatus to display mount icon
 function SpellCastBuffs.DisplayMountIcon()

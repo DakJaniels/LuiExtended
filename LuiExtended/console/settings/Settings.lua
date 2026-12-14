@@ -15,6 +15,9 @@ local table_sort = table.sort
 -- Load LibHarvensAddonSettings
 local LHAS = LibHarvensAddonSettings
 local SettingsAPI = LUIE.ConsoleSettingsAPI
+local GetDisplayName = GetDisplayName
+local GetString = GetString
+local zo_strformat = zo_strformat
 
 -- Create Settings Menu
 function LUIE.CreateConsoleSettings()

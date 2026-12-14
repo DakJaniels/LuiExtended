@@ -28,6 +28,8 @@ LUIE.version = "7.2.8.3"
 LUIE.addonVersion = 7283
 
 local platform = GetUIPlatform()
+local GetString = GetString
+local zo_strformat = zo_strformat
 if platform == UI_PLATFORM_XBOX or IsGameCoreUI() then
     LUIE.author = "Dack5855"
 else

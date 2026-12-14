@@ -15,6 +15,7 @@ local pairs = pairs
 local table_insert = table.insert
 local zo_strformat = zo_strformat
 local LAM = LUIE.LAM
+local GetString = GetString
 
 local MINIMAP_LAM_FONT_PREVIEW_SIZE = 14
 

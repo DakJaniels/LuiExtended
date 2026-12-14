@@ -9,6 +9,10 @@ local LUIE = LUIE
 
 --- @class (partial) UnitFrames
 local UnitFrames = LUIE.UnitFrames
+local ATTRIBUTE_VISUAL_NO_HEALING = ATTRIBUTE_VISUAL_NO_HEALING
+local ATTRIBUTE_VISUAL_POWER_SHIELDING = ATTRIBUTE_VISUAL_POWER_SHIELDING
+local ATTRIBUTE_VISUAL_TRAUMA = ATTRIBUTE_VISUAL_TRAUMA
+local COMBAT_MECHANIC_FLAGS_HEALTH = COMBAT_MECHANIC_FLAGS_HEALTH
 -- -----------------------------------------------------------------------------
 
 --- Module for handling Power Shields, Trauma, and No-Healing overlays

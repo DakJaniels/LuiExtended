@@ -9,6 +9,8 @@ local LUIE = LUIE
 -- Unit Frames namespace
 --- @class (partial) UnitFrames
 local UnitFrames = LUIE.UnitFrames
+local DoesUnitExist = DoesUnitExist
+local COMBAT_MECHANIC_FLAGS_HEALTH = COMBAT_MECHANIC_FLAGS_HEALTH
 
 -- Update format for labels on CustomFrames
 ---

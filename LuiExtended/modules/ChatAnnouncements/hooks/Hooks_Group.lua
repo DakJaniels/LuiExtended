@@ -7,6 +7,17 @@ local LUIE = LUIE
 
 --- @class (partial) LUIE.ChatAnnouncements
 local ChatAnnouncements = LUIE.ChatAnnouncements
+local GetGroupLeaderUnitTag = GetGroupLeaderUnitTag
+local GetString = GetString
+local GetUnitDisplayName = GetUnitDisplayName
+local PlaySound = PlaySound
+local ZO_CachedStrFormat = ZO_CachedStrFormat
+local zo_iconFormat = zo_iconFormat
+local ZO_PreHook = ZO_PreHook
+local zo_strformat = zo_strformat
+local CENTER_SCREEN_ANNOUNCE_TYPE_RAID_TRIAL = CENTER_SCREEN_ANNOUNCE_TYPE_RAID_TRIAL
+local UI_ALERT_CATEGORY_ALERT = UI_ALERT_CATEGORY_ALERT
+local SOUNDS = SOUNDS
 
 local groupAlertInvitePlayerAlreadyMemberText = GetString(SI_GROUP_ALERT_INVITE_PLAYER_ALREADY_MEMBER)
 local playerBusyText = GetString(SI_PLAYER_BUSY)

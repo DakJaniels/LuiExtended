@@ -70,6 +70,10 @@ local IsUnitOnline = IsUnitOnline
 local IsUnitGrouped = IsUnitGrouped
 local ITEM_SOUND_CATEGORY_FOOD = ITEM_SOUND_CATEGORY_FOOD
 local ITEM_SOUND_CATEGORY_DRINK = ITEM_SOUND_CATEGORY_DRINK
+local zo_plainstrfind = zo_plainstrfind
+local LEFT = LEFT
+local RIGHT = RIGHT
+local InformationTooltip = InformationTooltip
 
 -- Combined food & drink buff lookup table
 local AllFoodDrinkBuffs = {}

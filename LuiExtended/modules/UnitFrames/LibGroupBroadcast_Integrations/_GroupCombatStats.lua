@@ -19,6 +19,7 @@ local GroupCombatStatsManager = {}
 UnitFrames.GroupCombatStats = GroupCombatStatsManager
 
 local Shared = UnitFrames.LibGroupBroadcastShared
+local LEFT = LEFT
 
 local lgcs
 local isInitialized = false

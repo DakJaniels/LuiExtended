@@ -7,6 +7,7 @@
 local LUIE = LUIE
 --- @class (partial) LUIE.MiniMap
 local MiniMap = LUIE.MiniMap
+local MOUSE_BUTTON_INDEX_LEFT = MOUSE_BUTTON_INDEX_LEFT
 
 local MINIMAP_WAYPOINT_DRAG_THRESHOLD = 8
 --- Mouse-exit debounce (200ms) plus the idle hold (1250ms) the zoom buttons sit through.

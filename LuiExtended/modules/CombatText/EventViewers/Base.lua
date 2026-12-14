@@ -41,6 +41,8 @@ local Effects_EffectOverride = Effects.EffectOverride
 local Effects_EffectOverrideByName = Effects.EffectOverrideByName
 local Effects_ZoneDataOverride = Effects.ZoneDataOverride
 local Effects_MapDataOverride = Effects.MapDataOverride
+local BOTTOMRIGHT = BOTTOMRIGHT
+local TOPLEFT = TOPLEFT
 
 CombatTextEventViewer.resourceNames = setmetatable({},
                                                    {

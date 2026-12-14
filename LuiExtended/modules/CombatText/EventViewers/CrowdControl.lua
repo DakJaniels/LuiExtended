@@ -15,6 +15,7 @@ local poolTypes = LuiData.Data.CombatTextConstants.poolType
 local eventType = LuiData.Data.CombatTextConstants.eventType
 local combatType = LuiData.Data.CombatTextConstants.combatType
 local crowdControlTypes = LuiData.Data.CombatTextConstants.crowdControlType
+local GetString = GetString
 
 function CombatTextCrowdControlEventViewer:Initialize(poolManager, eventListener)
     LUIE.CombatTextEventViewer.Initialize(self, poolManager, eventListener)

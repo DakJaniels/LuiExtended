@@ -16,6 +16,9 @@ local BlacklistPresets = LuiData.Data.CombatTextBlacklistPresets
 
 local type, pairs = type, pairs
 local zo_strformat = zo_strformat
+local GetString = GetString
+local unpack = unpack
+local zo_floor = zo_floor
 
 local globalIconOptions =
 {

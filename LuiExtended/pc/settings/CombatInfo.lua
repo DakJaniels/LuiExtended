@@ -21,6 +21,10 @@ local type, pairs = type, pairs
 local table_insert = table.insert
 local zo_strformat = zo_strformat
 local string_format = string.format
+local GetString = GetString
+local ipairs = ipairs
+local unpack = unpack
+local ZO_ColorDef = ZO_ColorDef
 local alertFrameMovingEnabled = false -- Helper local flag
 
 local globalAlertOptions =

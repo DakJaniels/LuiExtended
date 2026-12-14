@@ -18,6 +18,8 @@ local titleUnlockedAnnounceTitleFormat = GetString(SI_TITLE_UNLOCKED_ANNOUNCE_TI
 
 local Internal = ChatAnnouncements.Internal
 local ColorizeColors = ChatAnnouncements.Colors
+local zo_strformat = zo_strformat
+local UI_ALERT_CATEGORY_ALERT = UI_ALERT_CATEGORY_ALERT
 
 local MAX_INDIVIDUAL_CSAS = 4
 

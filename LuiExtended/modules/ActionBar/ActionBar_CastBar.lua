@@ -15,6 +15,15 @@ local Data = LuiData.Data
 local Effects = Data.Effects
 local Abilities = Data.Abilities
 local Castbar = Data.CastBarTable
+local GetAbilityCastInfo = GetAbilityCastInfo
+local GetFrameTimeMilliseconds = GetFrameTimeMilliseconds
+local pairs = pairs
+local CENTER = CENTER
+local COMBAT_UNIT_TYPE_PLAYER = COMBAT_UNIT_TYPE_PLAYER
+local EVENT_COMBAT_EVENT = EVENT_COMBAT_EVENT
+local LEFT = LEFT
+local RIGHT = RIGHT
+local TOPLEFT = TOPLEFT
 
 function CastBar.IsLibCombatAddOnEnabled()
     if ZO_IsConsoleOrGameCoreUI() then

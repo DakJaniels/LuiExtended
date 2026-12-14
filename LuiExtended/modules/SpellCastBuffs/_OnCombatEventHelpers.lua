@@ -15,6 +15,8 @@ local Data = LuiData.Data
 --- @type Effects
 local Effects = Data.Effects
 local zo_strformat = zo_strformat
+local BUFF_EFFECT_TYPE_DEBUFF = BUFF_EFFECT_TYPE_DEBUFF
+local COMBAT_UNIT_TYPE_PLAYER = COMBAT_UNIT_TYPE_PLAYER
 
 --- Maps EVENT_COMBAT_EVENT result -> LUIE_CC_TYPE (client DebugResults labels).
 local ACTION_RESULT_TO_LUIE_CC =

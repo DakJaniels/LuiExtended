@@ -29,6 +29,12 @@ local ChatOutput = LUIE.ChatOutput
 local string_format = string.format
 local table_insert = table.insert
 local windowManager = GetWindowManager()
+local PlaySound = PlaySound
+local ZO_PreHook = ZO_PreHook
+local zo_strformat = zo_strformat
+local NUM_PARTIAL_SKILL_POINTS_FOR_FULL = NUM_PARTIAL_SKILL_POINTS_FOR_FULL
+local UI_ALERT_CATEGORY_ALERT = UI_ALERT_CATEGORY_ALERT
+local SOUNDS = SOUNDS
 
 --- @param ctx CAHookContext
 function ChatAnnouncements.Hooks.RegisterSkills(ctx)

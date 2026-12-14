@@ -13,6 +13,7 @@ local SlashCommands = LUIE.SlashCommands
 
 local pairs = pairs
 local zo_strlower = zo_strlower
+local GetString = GetString
 
 local OUTFIT_SLOT_NUMBER_AUTOCOMPLETE =
 {

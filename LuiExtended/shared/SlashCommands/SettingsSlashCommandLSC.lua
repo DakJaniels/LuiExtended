@@ -8,6 +8,7 @@ local LUIE = LUIE
 --- @class (partial) LUIE.SlashCommandRegistry
 local SlashCommandRegistry = LUIE.SlashCommandRegistry
 local slashCommandRegistrationNamespace = SlashCommandRegistry.RegistrationNamespace
+local GetString = GetString
 
 local PANEL_SLASH_COMMANDS =
 {

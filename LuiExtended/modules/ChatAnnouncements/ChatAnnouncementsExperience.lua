@@ -19,6 +19,9 @@ local ColorizeColors = ChatAnnouncements.Colors
 local string_format = string.format
 
 local eventManager = GetEventManager()
+local ZO_CommaDelimitDecimalNumber = ZO_CommaDelimitDecimalNumber
+local zo_strformat = zo_strformat
+local PROGRESS_REASON_KILL = PROGRESS_REASON_KILL
 
 local moduleName = LUIE.name .. "ChatAnnouncements"
 

@@ -8,6 +8,13 @@ local LUIE = LUIE
 
 --- @class (partial) UnitFrames
 local UnitFrames = LUIE.UnitFrames
+local pairs = pairs
+local tostring = tostring
+local type = type
+local ATTRIBUTE_HEALTH = ATTRIBUTE_HEALTH
+local COMBAT_MECHANIC_FLAGS_HEALTH = COMBAT_MECHANIC_FLAGS_HEALTH
+local STAT_MITIGATION = STAT_MITIGATION
+local string = string
 
 -- -----------------------------------------------------------------------------
 -- * DEBUG FUNCTIONS *

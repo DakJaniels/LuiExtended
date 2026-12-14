@@ -16,6 +16,8 @@ local moduleName = LUIE.name .. "CombatInfo"
 -- Import CombatInfo namespace (declared in Namespace.lua)
 --- @class (partial) LUIE.CombatInfo
 local CombatInfo = LUIE.CombatInfo
+local GetString = GetString
+local ZO_GetChatSystem = ZO_GetChatSystem
 
 -- Module-local state
 

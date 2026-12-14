@@ -25,6 +25,11 @@ local moduleName = LUIE.name .. "InfoPanel"
 local INFO_PANEL_CLOCK_INTERVAL_MS_PRECISE = 33
 local INFO_PANEL_INTERVAL_MS_ONE_SECOND = ZO_ONE_SECOND_IN_MILLISECONDS
 local INFO_PANEL_CLOCK_INTERVAL_MS_STANDARD = INFO_PANEL_INTERVAL_MS_ONE_SECOND
+local GetFrameTimeMilliseconds = GetFrameTimeMilliseconds
+local zo_floor = zo_floor
+local BAG_WORN = BAG_WORN
+local RIGHT = RIGHT
+local ZO_ONE_MINUTE_IN_MILLISECONDS = ZO_ONE_MINUTE_IN_MILLISECONDS
 
 local function InfoPanelClockFormatUsesMilliseconds(clockFormat)
     return type(clockFormat) == "string" and zo_strfind(clockFormat, "xy", 1, true) ~= nil

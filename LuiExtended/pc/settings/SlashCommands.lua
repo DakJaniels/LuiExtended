@@ -17,6 +17,8 @@ local CollectibleTables = LuiData.Data.CollectibleTables
 local pairs = pairs
 local table_insert = table.insert
 local zo_strformat = zo_strformat
+local GetString = GetString
+local next = next
 
 local function GetFormattedCollectibleName(id)
     return zo_strformat("<<1>>", GetCollectibleName(id)) -- Remove ^M and ^F

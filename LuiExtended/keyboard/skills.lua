@@ -6,6 +6,8 @@
 
 --- @class (partial) LuiExtended
 local LUIE = LUIE
+local ZO_NORMAL_TEXT = ZO_NORMAL_TEXT
+local GameTooltip = GameTooltip
 
 function LUIE.HookKeyboardStats()
     -- Hook STATS Screen Buffs & Debuffs - vanilla visibility; LUIE tooltips/icons on stats panel only.

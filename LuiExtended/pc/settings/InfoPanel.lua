@@ -15,6 +15,7 @@ local SettingsAPI = LUIE.SettingsAPI
 
 -- Load LibAddonMenu
 local LAM = LUIE.LAM
+local GetString = GetString
 
 -- Create Settings Menu
 function InfoPanel.CreateSettings()

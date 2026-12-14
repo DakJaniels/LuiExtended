@@ -20,6 +20,10 @@ for id, name in pairs(LuiData.Data.CollectibleTables.Companions) do
 end
 
 local ChatAnnouncements = LUIE.ChatAnnouncements
+local GetCollectibleName = GetCollectibleName
+local GetString = GetString
+local PlaySound = PlaySound
+local SOUNDS = SOUNDS
 
 --- @param alertKey string
 --- @return boolean

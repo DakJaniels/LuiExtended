@@ -9,6 +9,8 @@ local LUIE = LUIE
 
 --- @class (partial) UnitFrames
 local UnitFrames = LUIE.UnitFrames
+local ATTRIBUTE_VISUAL_DECREASED_REGEN_POWER = ATTRIBUTE_VISUAL_DECREASED_REGEN_POWER
+local ATTRIBUTE_VISUAL_INCREASED_REGEN_POWER = ATTRIBUTE_VISUAL_INCREASED_REGEN_POWER
 -- -----------------------------------------------------------------------------
 
 --- Module for handling increased/decreased regeneration power visuals

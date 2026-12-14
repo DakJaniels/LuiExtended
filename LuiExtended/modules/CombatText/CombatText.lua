@@ -17,6 +17,10 @@ local ChatOutput = LUIE.ChatOutput
 local eventManager = GetEventManager()
 local moduleName = LUIE.name .. "CombatTextPanels"
 local chatSystem = ZO_GetChatSystem()
+local GetString = GetString
+local zo_strformat = zo_strformat
+local CENTER = CENTER
+local TOPLEFT = TOPLEFT
 
 -- Table pool: LUIE.GetCachedTable() / LUIE.RecycleTable() (see LuiExtended.lua; RecycleTable clears keys before pooling).
 

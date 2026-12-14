@@ -15,18 +15,16 @@ local Data = LuiData.Data
 local Effects = Data.Effects
 local Abilities = Data.Abilities
 local Castbar = Data.CastBarTable
-local pairs = pairs
 local ChatOutput = LUIE.ChatOutput
 local GetSlotTrueBoundId = LUIE.GetSlotTrueBoundId
-local GetAbilityDuration = GetAbilityDuration
-local zo_strformat = zo_strformat
-local string_format = string.format
 
-local eventManager = GetEventManager()
-local sceneManager = SCENE_MANAGER
-local windowManager = GetWindowManager()
-local animationManager = GetAnimationManager()
-local chatSystem = ZO_GetChatSystem()
+local GameManagers =
+{
+    animationManager = GetAnimationManager(),
+    chatSystem = ZO_GetChatSystem(),
+    eventManager = GetEventManager(),
+    windowManager = GetWindowManager(),
+}
 
 local moduleName = ActionBar.ModuleName
 
@@ -45,6 +43,46 @@ local GAMEPAD_CONSTANTS = ActionBar.GAMEPAD_CONSTANTS
 local KEYBOARD_CONSTANTS = ActionBar.KEYBOARD_CONSTANTS
 local isStackCounter = ActionBar.isStackCounter
 local isStackBaseAbility = ActionBar.isStackBaseAbility
+local LuaFunctions =
+{
+    ipairs = ipairs,
+    pairs = pairs,
+    string_format = string.format,
+    type = type,
+}
+local GameFunctions =
+{
+    DoesUnitExist = DoesUnitExist,
+    GetGameTimeMilliseconds = GetGameTimeMilliseconds,
+    GetNumBuffs = GetNumBuffs,
+    GetString = GetString,
+    IsInGamepadPreferredMode = IsInGamepadPreferredMode,
+    PlaySound = PlaySound,
+    ZO_ActionBar_GetButton = ZO_ActionBar_GetButton,
+    zo_floor = zo_floor,
+    GetAbilityDuration = GetAbilityDuration,
+    zo_strformat = zo_strformat,
+}
+local GameConstants =
+{
+    ACTION_BAR_ULTIMATE_SLOT_INDEX = ACTION_BAR_ULTIMATE_SLOT_INDEX,
+    BOTTOMRIGHT = BOTTOMRIGHT,
+    CENTER = CENTER,
+    COMBAT_MECHANIC_FLAGS_ULTIMATE = COMBAT_MECHANIC_FLAGS_ULTIMATE,
+    COMBAT_UNIT_TYPE_PLAYER = COMBAT_UNIT_TYPE_PLAYER,
+    CT_LABEL = CT_LABEL,
+    DT_HIGH = DT_HIGH,
+    EFFECT_RESULT_FADED = EFFECT_RESULT_FADED,
+    EFFECT_RESULT_GAINED = EFFECT_RESULT_GAINED,
+    EVENT_COMBAT_EVENT = EVENT_COMBAT_EVENT,
+    EVENT_POWER_UPDATE = EVENT_POWER_UPDATE,
+    HOTBAR_CATEGORY_BACKUP = HOTBAR_CATEGORY_BACKUP,
+    HOTBAR_CATEGORY_COMPANION = HOTBAR_CATEGORY_COMPANION,
+    SETTING_TYPE_UI = SETTING_TYPE_UI,
+    TEXT_ALIGN_CENTER = TEXT_ALIGN_CENTER,
+    TEXT_WRAP_MODE_ELLIPSIS = TEXT_WRAP_MODE_ELLIPSIS,
+    TOPLEFT = TOPLEFT,
+}
 
 --- Grim Focus track buffs: API duration 0; stacks on bar from buff (not legacy counter combat id).
 local function IsGrimFocusTrack(abilityId)
@@ -67,7 +105,7 @@ local g_ultimateCost = 0    -- Cost of ultimate Ability in Slot
 local g_ultimateCurrent = 0 -- Current ultimate value
 local g_ultimateSlot = ActionBar.ULTIMATE_SLOT_INDEX
 local function GetPlayerUltimatePowerType()
-    return IsPlayerInWerewolfForm() and COMBAT_MECHANIC_FLAGS_WEREWOLF or COMBAT_MECHANIC_FLAGS_ULTIMATE
+    return IsPlayerInWerewolfForm() and COMBAT_MECHANIC_FLAGS_WEREWOLF or GameConstants.COMBAT_MECHANIC_FLAGS_ULTIMATE
 end
 local g_uiProcAnimation = {} -- Animation for bar slots
 --- @type table<number, any>
@@ -100,21 +138,21 @@ end
 --- @return HotBarCategory
 local function GetInactiveHotbarCategory(activeHotbarCategory)
     if activeHotbarCategory == HOTBAR_CATEGORY_PRIMARY then
-        return HOTBAR_CATEGORY_BACKUP
+        return GameConstants.HOTBAR_CATEGORY_BACKUP
     end
-    if activeHotbarCategory == HOTBAR_CATEGORY_BACKUP then
+    if activeHotbarCategory == GameConstants.HOTBAR_CATEGORY_BACKUP then
         return HOTBAR_CATEGORY_PRIMARY
     end
     if g_actionBarActiveWeaponPair == ACTIVE_WEAPON_PAIR_BACKUP then
         return HOTBAR_CATEGORY_PRIMARY
     end
-    return HOTBAR_CATEGORY_BACKUP
+    return GameConstants.HOTBAR_CATEGORY_BACKUP
 end
 
 --- @param remain integer
 --- @return string
 local function FormatDurationSeconds(remain)
-    return string_format((ActionBar.SV.BarMillis and ((remain < ActionBar.SV.BarMillisThreshold * 1000) or ActionBar.SV.BarMillisAboveTen)) and "%.1f" or "%.1d", remain * 0.001)
+    return LuaFunctions.string_format((ActionBar.SV.BarMillis and ((remain < ActionBar.SV.BarMillisThreshold * 1000) or ActionBar.SV.BarMillisAboveTen)) and "%.1f" or "%.1d", remain * 0.001)
 end
 
 --- Forward declarations (OnAbilityUsed is defined above these helpers).
@@ -201,22 +239,22 @@ local g_companionUltimateLabelsCreated = false
 --- Matches ZOS `ShouldShowCompanionUltimateButton` (same condition as `Ingame/ActionBar/ActionBar.lua`): companion may not exist until summoned/active.
 --- @return boolean
 local function ShouldShowCompanionUltimateButton()
-    return DoesUnitExist("companion") and HasActiveCompanion()
+    return GameFunctions.DoesUnitExist("companion") and HasActiveCompanion()
 end
 
 -- -----------------------------------------------------------------------------
 
 --- @return LUIE_ACTIONBAR_GAMEPAD_CONSTANTS | LUIE_ACTIONBAR_KEYBOARD_CONSTANTS
 local function GetPlatformConstants()
-    return IsInGamepadPreferredMode() and GAMEPAD_CONSTANTS or KEYBOARD_CONSTANTS
+    return GameFunctions.IsInGamepadPreferredMode() and GAMEPAD_CONSTANTS or KEYBOARD_CONSTANTS
 end
 
 --- ZOS `SetCompanionAnchors` KeybindBG + quickslot chain, plus FAB-style companion slot pin when the companion button exists (see ZOS `Ingame/ActionBar/ActionBar.lua`).
 --- @param style LUIE_ACTIONBAR_GAMEPAD_CONSTANTS | LUIE_ACTIONBAR_KEYBOARD_CONSTANTS
 --- @param weaponSwapControl table
 local function ApplyCompanionAnchors(style, weaponSwapControl)
-    local companionBtn = ZO_ActionBar_GetButton(ACTION_BAR_ULTIMATE_SLOT_INDEX + 1, HOTBAR_CATEGORY_COMPANION)
-    local quickslotBtn = ZO_ActionBar_GetButton(nil, HOTBAR_CATEGORY_QUICKSLOT_WHEEL)
+    local companionBtn = GameFunctions.ZO_ActionBar_GetButton(GameConstants.ACTION_BAR_ULTIMATE_SLOT_INDEX + 1, GameConstants.HOTBAR_CATEGORY_COMPANION)
+    local quickslotBtn = GameFunctions.ZO_ActionBar_GetButton(nil, HOTBAR_CATEGORY_QUICKSLOT_WHEEL)
     local keybindBG = ACTION_BAR:GetNamedChild("KeybindBG")
     if not quickslotBtn or not weaponSwapControl then
         return
@@ -233,7 +271,7 @@ local function ApplyCompanionAnchors(style, weaponSwapControl)
         else
             quickslotBtn:ApplyAnchor(weaponSwapControl, style.quickslotOffsetXFromFirstSlot, IS_ANCHORED_LEFT)
         end
-        if keybindBG and not IsInGamepadPreferredMode() then
+        if keybindBG and not GameFunctions.IsInGamepadPreferredMode() then
             keybindBG:SetDimensions(style.keybindBGWidth, style.keybindBGHeight)
             keybindBG:SetAnchor(BOTTOM, nil, nil, style.keybindBGAnchorOffsetX, 0)
         end
@@ -242,7 +280,7 @@ local function ApplyCompanionAnchors(style, weaponSwapControl)
             companionBtn:SetEnabled(false)
         end
         quickslotBtn:ApplyAnchor(weaponSwapControl, style.quickslotOffsetXFromFirstSlot, IS_ANCHORED_LEFT)
-        if keybindBG and not IsInGamepadPreferredMode() then
+        if keybindBG and not GameFunctions.IsInGamepadPreferredMode() then
             keybindBG:SetDimensions(style.keybindBGWidthWithoutCompanion, style.keybindBGHeight)
             keybindBG:SetAnchor(BOTTOM, nil, nil, style.keybindBGAnchorOffsetXWithoutCompanion, 0)
         end
@@ -264,13 +302,13 @@ ActionBar.RefreshCompanionQuickslotAnchors = RefreshCompanionQuickslotAnchors
 
 --- Re-applies ZOS keyboard ultimate anchor after LUIE backbar layout (see `Ingame/ActionBar/ActionBar.lua` `ApplyStyle`).
 function ActionBar.SyncMainRowUltimateAnchor()
-    if IsFancyActionBarEnabled() or IsInGamepadPreferredMode() then
+    if IsFancyActionBarEnabled() or GameFunctions.IsInGamepadPreferredMode() then
         return
     end
     local style = KEYBOARD_CONSTANTS
     local lastNormalSlotIndex = ACTION_BAR_FIRST_NORMAL_SLOT_INDEX + ACTION_BAR_SLOTS_PER_PAGE - 1
-    local lastNormalButton = ZO_ActionBar_GetButton(lastNormalSlotIndex)
-    local ultimateButton = ZO_ActionBar_GetButton(ACTION_BAR_ULTIMATE_SLOT_INDEX + 1)
+    local lastNormalButton = GameFunctions.ZO_ActionBar_GetButton(lastNormalSlotIndex)
+    local ultimateButton = GameFunctions.ZO_ActionBar_GetButton(GameConstants.ACTION_BAR_ULTIMATE_SLOT_INDEX + 1)
     if lastNormalButton and ultimateButton and lastNormalButton.slot then
         ultimateButton:ApplyAnchor(lastNormalButton.slot, style.ultimateSlotOffsetX)
     end
@@ -334,7 +372,7 @@ local function OnSwapAnimationHalfDone(animation, button, isBackBarSlot)
     end
     if g_gameFallbackSwapPending then
         g_gameFallbackSwapPending = false
-        UpdateGameFallbackTimers(GetGameTimeMilliseconds(), true)
+        UpdateGameFallbackTimers(GameFunctions.GetGameTimeMilliseconds(), true)
     end
 end
 
@@ -344,10 +382,10 @@ end
 local function OnSwapAnimationDone(animation, button)
     if g_gameFallbackSwapPending then
         g_gameFallbackSwapPending = false
-        UpdateGameFallbackTimers(GetGameTimeMilliseconds(), true)
+        UpdateGameFallbackTimers(GameFunctions.GetGameTimeMilliseconds(), true)
     end
     button.noUpdates = false
-    if button:GetSlot() == ACTION_BAR_ULTIMATE_SLOT_INDEX + 1 then
+    if button:GetSlot() == GameConstants.ACTION_BAR_ULTIMATE_SLOT_INDEX + 1 then
         g_activeWeaponSwapInProgress = false
     end
     slotsUpdated = {}
@@ -355,8 +393,8 @@ end
 
 --- @param button ActionButton
 local function SetupBounceAnimation(button)
-    local mainTimeline = animationManager:CreateTimelineFromVirtual("ActionSlotBounceAnimation", button.flipCard)
-    local iconTimeline = animationManager:CreateTimelineFromVirtual("ActionSlotBounceAnimation", button.icon)
+    local mainTimeline = GameManagers.animationManager:CreateTimelineFromVirtual("ActionSlotBounceAnimation", button.flipCard)
+    local iconTimeline = GameManagers.animationManager:CreateTimelineFromVirtual("ActionSlotBounceAnimation", button.icon)
 
     button.bounceAnimation = mainTimeline
     button.iconBounceAnimation = iconTimeline
@@ -384,7 +422,7 @@ end
 --- @param defaultGradientColor AB_Color
 --- @return AB_Color
 local function BackfillCastBarGradientSavedColor(savedGradientColor, defaultGradientColor)
-    if type(savedGradientColor) ~= "table" then
+    if LuaFunctions.type(savedGradientColor) ~= "table" then
         return
         {
             defaultGradientColor[1],
@@ -473,7 +511,7 @@ function ActionBar.Initialize(enabled)
                 "CastBarTimerFormat"
             }
 
-            for _, field in ipairs(migrateFields) do
+            for _, field in LuaFunctions.ipairs(migrateFields) do
                 if combatInfoSavedVars[field] ~= nil then
                     ActionBar.SV[field] = combatInfoSavedVars[field]
                     combatInfoSavedVars[field] = nil
@@ -495,10 +533,10 @@ function ActionBar.Initialize(enabled)
             "CompanionUltimateFontSize", "CompanionUltimateColorDefault", "CompanionUltimateColor100",
             "CompanionUltimateColor80", "CompanionUltimateColor50",
         }
-        for _, key in ipairs(companionKeys) do
+        for _, key in LuaFunctions.ipairs(companionKeys) do
             if ActionBar.SV[key] == nil then
                 local defaultValue = moduleDefaults[key]
-                if type(defaultValue) == "table" then
+                if LuaFunctions.type(defaultValue) == "table" then
                     ActionBar.SV[key] = { defaultValue[1], defaultValue[2], defaultValue[3], defaultValue[4] }
                 else
                     ActionBar.SV[key] = defaultValue
@@ -561,17 +599,17 @@ function ActionBar.Initialize(enabled)
     -- Create Quickslot (Potion) Timer Label
     -- ZO_ActionBar_GetButton always returns the quickslot button when the category is HOTBAR_CATEGORY_QUICKSLOT_WHEEL, so there is no reason to pass in a slot
     local UNUSED = nil
-    local quickslotButton = ZO_ActionBar_GetButton(UNUSED, HOTBAR_CATEGORY_QUICKSLOT_WHEEL)
+    local quickslotButton = GameFunctions.ZO_ActionBar_GetButton(UNUSED, HOTBAR_CATEGORY_QUICKSLOT_WHEEL)
     local quickslotButtonButton = quickslotButton and quickslotButton.button
 
-    local quickslotLabel = quickslotButtonButton:CreateControl("$(parent)Label", CT_LABEL)
-    quickslotLabel:SetAnchor(CENTER, quickslotButtonButton, CENTER, 0, 0)
+    local quickslotLabel = quickslotButtonButton:CreateControl("$(parent)Label", GameConstants.CT_LABEL)
+    quickslotLabel:SetAnchor(GameConstants.CENTER, quickslotButtonButton, GameConstants.CENTER, 0, 0)
     quickslotLabel:SetFont(g_potionFont or LUIE.Font.GetDefaultFont())
-    quickslotLabel:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
-    quickslotLabel:SetVerticalAlignment(TEXT_ALIGN_CENTER)
-    quickslotLabel:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
+    quickslotLabel:SetHorizontalAlignment(GameConstants.TEXT_ALIGN_CENTER)
+    quickslotLabel:SetVerticalAlignment(GameConstants.TEXT_ALIGN_CENTER)
+    quickslotLabel:SetWrapMode(GameConstants.TEXT_WRAP_MODE_ELLIPSIS)
     quickslotLabel:SetDrawLayer(DL_OVERLAY)
-    quickslotLabel:SetDrawTier(DT_HIGH)
+    quickslotLabel:SetDrawTier(GameConstants.DT_HIGH)
     quickslotLabel:SetHidden(true)
     uiQuickSlot.label = quickslotLabel
 
@@ -583,33 +621,33 @@ function ActionBar.Initialize(enabled)
     ActionBar.ResetPotionTimerLabel() -- Set the label position
 
     -- Create Ultimate Overlay Labels
-    local ActionButton8 = ZO_ActionBar_GetButton(ACTION_BAR_ULTIMATE_SLOT_INDEX + 1)
+    local ActionButton8 = GameFunctions.ZO_ActionBar_GetButton(GameConstants.ACTION_BAR_ULTIMATE_SLOT_INDEX + 1)
     local ActionButton8_button = ActionButton8 and ActionButton8.button
     -- Ultimate value label (numeric display above slot)
-    local ultimateValueLabel = ActionButton8_button:CreateControl("$(parent)LabelVal", CT_LABEL)
+    local ultimateValueLabel = ActionButton8_button:CreateControl("$(parent)LabelVal", GameConstants.CT_LABEL)
     ultimateValueLabel:SetAnchor(BOTTOM, ActionButton8_button, TOP, 0, -3)
     ultimateValueLabel:SetFont("$(BOLD_FONT)|16|soft-shadow-thick")
     ultimateValueLabel:SetHorizontalAlignment(TEXT_ALIGN_LEFT)
-    ultimateValueLabel:SetVerticalAlignment(TEXT_ALIGN_CENTER)
-    ultimateValueLabel:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
+    ultimateValueLabel:SetVerticalAlignment(GameConstants.TEXT_ALIGN_CENTER)
+    ultimateValueLabel:SetWrapMode(GameConstants.TEXT_WRAP_MODE_ELLIPSIS)
     ultimateValueLabel:SetHidden(true)
     uiUltimate.LabelVal = ultimateValueLabel
 
     -- Ultimate percentage label (overlay on slot)
-    local ultimatePctLabel = ActionButton8_button:CreateControl("$(parent)LabelPct", CT_LABEL)
+    local ultimatePctLabel = ActionButton8_button:CreateControl("$(parent)LabelPct", GameConstants.CT_LABEL)
     ultimatePctLabel:SetFont(g_ultimateFont or LUIE.Font.GetDefaultFont())
-    ultimatePctLabel:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
-    ultimatePctLabel:SetVerticalAlignment(TEXT_ALIGN_CENTER)
-    ultimatePctLabel:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
-    ultimatePctLabel:SetAnchor(TOPLEFT, ActionButton8_button)
-    ultimatePctLabel:SetAnchor(BOTTOMRIGHT, ActionButton8_button, nil, 0, -ActionBar.SV.UltimateLabelPosition)
+    ultimatePctLabel:SetHorizontalAlignment(GameConstants.TEXT_ALIGN_CENTER)
+    ultimatePctLabel:SetVerticalAlignment(GameConstants.TEXT_ALIGN_CENTER)
+    ultimatePctLabel:SetWrapMode(GameConstants.TEXT_WRAP_MODE_ELLIPSIS)
+    ultimatePctLabel:SetAnchor(GameConstants.TOPLEFT, ActionButton8_button)
+    ultimatePctLabel:SetAnchor(GameConstants.BOTTOMRIGHT, ActionButton8_button, nil, 0, -ActionBar.SV.UltimateLabelPosition)
     ultimatePctLabel:SetColor(unpack(uiUltimate.colour))
     ultimatePctLabel:SetHidden(true)
     uiUltimate.LabelPct = ultimatePctLabel
 
     -- Ultimate ready burst texture
     local ultimateTexture = ActionButton8_button:CreateControl("$(parent)Texture", CT_TEXTURE)
-    ultimateTexture:SetAnchor(CENTER, ActionButton8_button, CENTER, 0, 0)
+    ultimateTexture:SetAnchor(GameConstants.CENTER, ActionButton8_button, GameConstants.CENTER, 0, 0)
     ultimateTexture:SetDimensions(160, 160)
     ultimateTexture:SetTexture("/esoui/art/crafting/white_burst.dds")
     ultimateTexture:SetDrawLayer(DL_BACKGROUND)
@@ -751,7 +789,7 @@ function ActionBar.HookGCD()
     function ActionButton:RefreshCooldown()
         local slotnum, hotbarCategory, remain, duration = GetActionButtonCooldownInfo(self)
         local percentComplete = duration > 0 and (1 - remain / duration) or 1
-        if IsInGamepadPreferredMode() then
+        if GameFunctions.IsInGamepadPreferredMode() then
             self:SetCooldownPercentComplete(percentComplete)
             self:UpdateUsable(slotnum, hotbarCategory, duration)
         end
@@ -770,9 +808,9 @@ function ActionBar.HookGCD()
             local _
             slotnum, hotbarCategory, _, duration = GetActionButtonCooldownInfo(self)
         end
-        local isGamepad = IsInGamepadPreferredMode()
+        local isGamepad = GameFunctions.IsInGamepadPreferredMode()
         local isShowingCooldown = self.showingCooldown
-        local isKeyboardUltimateSlot = not isGamepad and self.slot.slotNum == ACTION_BAR_ULTIMATE_SLOT_INDEX + 1
+        local isKeyboardUltimateSlot = not isGamepad and self.slot.slotNum == GameConstants.ACTION_BAR_ULTIMATE_SLOT_INDEX + 1
         local usable = false
         if not self.useFailure and not isShowingCooldown then
             usable = true
@@ -817,7 +855,7 @@ function ActionBar.HookGCD()
                     self.cooldownCompleteAnim.animation:GetTimeline():PlayInstantlyToStart()
                 end
 
-                if IsInGamepadPreferredMode() then
+                if GameFunctions.IsInGamepadPreferredMode() then
                     self.cooldown:SetHidden(true)
                     if not self.showingCooldown then
                         self:SetNeedsAnimationParameterUpdate(true)
@@ -863,7 +901,7 @@ function ActionBar.HookGCD()
             self:SetShowCooldown(showCooldown)
             ActionBar.UpdateActivationHighlightForButton(self)
 
-            if IsInGamepadPreferredMode() then
+            if GameFunctions.IsInGamepadPreferredMode() then
                 self:SetCooldownPercentComplete(self.icon.percentComplete)
             end
         end
@@ -906,7 +944,7 @@ local function GetAbilityRankForDuration(abilityId)
             local morphSlot = (morphChoice == 0 and MORPH_SLOT_BASE) or (morphChoice == 1 and MORPH_SLOT_MORPH_1 or MORPH_SLOT_MORPH_2)
             if progressionId and morphSlot then
                 local abilityIds = { GetProgressionSkillMorphSlotChainedAbilityIds(progressionId, morphSlot) }
-                for rankIndex, chainAbilityId in ipairs(abilityIds) do
+                for rankIndex, chainAbilityId in LuaFunctions.ipairs(abilityIds) do
                     if chainAbilityId == abilityId then
                         resolvedRank = rankIndex
                         break
@@ -936,7 +974,7 @@ local function GetUpdatedAbilityDuration(abilityId)
         if isToggled then
             duration = 0 -- ZOS: toggles have no numeric duration
         else
-            duration = GetAbilityDuration(abilityId, overrideActiveRank, overrideCasterUnitTag)
+            duration = GameFunctions.GetAbilityDuration(abilityId, overrideActiveRank, overrideCasterUnitTag)
         end
     end
 
@@ -970,8 +1008,8 @@ end
 -- Pull data from Effects.BarHighlightOverride Tables to filter the display of Bar Highlight abilities based off menu settings.
 --- Rebuilds bar highlight override/fake-aura tables and (re)registers combat event filters.
 function ActionBar.UpdateBarHighlightTables()
-    for _, eventName in ipairs(g_barCombatEventNames) do
-        eventManager:UnregisterForEvent(eventName, EVENT_COMBAT_EVENT)
+    for _, eventName in LuaFunctions.ipairs(g_barCombatEventNames) do
+        GameManagers.eventManager:UnregisterForEvent(eventName, GameConstants.EVENT_COMBAT_EVENT)
     end
     g_barCombatEventNames = {}
 
@@ -1001,14 +1039,14 @@ function ActionBar.UpdateBarHighlightTables()
     g_barTauntSlotted = {}
     g_barTauntDebuffId = Effects.BarHighlightTauntDebuffId
     if Effects.BarHighlightTauntSlotted then
-        for slottedId in pairs(Effects.BarHighlightTauntSlotted) do
+        for slottedId in LuaFunctions.pairs(Effects.BarHighlightTauntSlotted) do
             g_barTauntSlotted[slottedId] = true
         end
     end
 
     if ActionBar.SV.ShowTriggered or ActionBar.SV.ShowToggled then
         -- Grab any aura's from the list that have on EVENT_COMBAT_EVENT AURA support
-        for abilityId, value in pairs(Effects.BarHighlightOverride) do
+        for abilityId, value in LuaFunctions.pairs(Effects.BarHighlightOverride) do
             if value.showFakeAura == true then
                 if value.newId then
                     g_barOverrideCI[value.newId] = true
@@ -1058,19 +1096,19 @@ function ActionBar.UpdateBarHighlightTables()
                 end
             end
         end
-        ActionBar.RegisterBarCombatEvent(eventManager, g_barCombatEventNames, moduleName .. "CombatEventBar", REGISTER_FILTER_IS_ERROR, false, REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER)
+        ActionBar.RegisterBarCombatEvent(GameManagers.eventManager, g_barCombatEventNames, moduleName .. "CombatEventBar", REGISTER_FILTER_IS_ERROR, false, REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, GameConstants.COMBAT_UNIT_TYPE_PLAYER)
         -- combatTrack buff fades often have no player source on FADE; target = player still clears bar highlight.
-        ActionBar.RegisterBarCombatEvent(eventManager, g_barCombatEventNames, moduleName .. "CombatEventBarFade", REGISTER_FILTER_IS_ERROR, false, REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER, REGISTER_FILTER_COMBAT_RESULT, ACTION_RESULT_EFFECT_FADED)
-        for combatTrackAbilityId, maxStacks in pairs(Effects.BarHighlightStack) do
+        ActionBar.RegisterBarCombatEvent(GameManagers.eventManager, g_barCombatEventNames, moduleName .. "CombatEventBarFade", REGISTER_FILTER_IS_ERROR, false, REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE, GameConstants.COMBAT_UNIT_TYPE_PLAYER, REGISTER_FILTER_COMBAT_RESULT, ACTION_RESULT_EFFECT_FADED)
+        for combatTrackAbilityId, maxStacks in LuaFunctions.pairs(Effects.BarHighlightStack) do
             if g_barOverrideCI[combatTrackAbilityId] then
                 g_barCombatStackMax[combatTrackAbilityId] = maxStacks
             end
         end
-        for slottedAbilityId, combatTrackAbilityId in pairs(Effects.BarHighlightStackConsume) do
+        for slottedAbilityId, combatTrackAbilityId in LuaFunctions.pairs(Effects.BarHighlightStackConsume) do
             g_barConsumeStackOnCast[slottedAbilityId] = combatTrackAbilityId
         end
         if Effects.BarHighlightStackConsumeOnDamage then
-            for damageAbilityId, trackAbilityId in pairs(Effects.BarHighlightStackConsumeOnDamage) do
+            for damageAbilityId, trackAbilityId in LuaFunctions.pairs(Effects.BarHighlightStackConsumeOnDamage) do
                 g_barConsumeStackOnDamage[damageAbilityId] = trackAbilityId
                 g_barStackResetOnGainDuration[trackAbilityId] = true
             end
@@ -1078,32 +1116,32 @@ function ActionBar.UpdateBarHighlightTables()
         g_barStackSpendAllOnCast = {}
         local spendAllTracks = {}
         if Effects.BarHighlightStackSpendAllOnCast then
-            for slottedAbilityId, combatTrackAbilityId in pairs(Effects.BarHighlightStackSpendAllOnCast) do
+            for slottedAbilityId, combatTrackAbilityId in LuaFunctions.pairs(Effects.BarHighlightStackSpendAllOnCast) do
                 g_barStackSpendAllOnCast[slottedAbilityId] = combatTrackAbilityId
                 spendAllTracks[combatTrackAbilityId] = true
             end
         end
-        for slottedAbilityId, override in pairs(Effects.BarHighlightOverride) do
+        for slottedAbilityId, override in LuaFunctions.pairs(Effects.BarHighlightOverride) do
             local trackId = override and override.newId
             if trackId and spendAllTracks[trackId] then
                 g_barStackSpendAllOnCast[slottedAbilityId] = trackId
             end
         end
-        for combatTrackAbilityId, mode in pairs(Effects.BarHighlightStackZeroEffect) do
+        for combatTrackAbilityId, mode in LuaFunctions.pairs(Effects.BarHighlightStackZeroEffect) do
             g_barCombatStackZeroEffect[combatTrackAbilityId] = mode
         end
         if Effects.BarHighlightStackCounter then
-            for counterId in pairs(Effects.BarHighlightStackCounter) do
+            for counterId in LuaFunctions.pairs(Effects.BarHighlightStackCounter) do
                 ActionBar.isStackCounter[counterId] = true
             end
         end
         if Effects.BarHighlightStackBaseAbility then
-            for slottedId in pairs(Effects.BarHighlightStackBaseAbility) do
+            for slottedId in LuaFunctions.pairs(Effects.BarHighlightStackBaseAbility) do
                 isStackBaseAbility[slottedId] = true
             end
         end
         if Effects.BarHighlightProcSoundThresholds then
-            for trackId, thresholds in pairs(Effects.BarHighlightProcSoundThresholds) do
+            for trackId, thresholds in LuaFunctions.pairs(Effects.BarHighlightProcSoundThresholds) do
                 ActionBar.PROC_SOUND_THRESHOLDS[trackId] = thresholds
             end
         end
@@ -1114,105 +1152,105 @@ end
 -- Clear and then (maybe) re-register event listeners for Combat/Power/Slot Updates
 --- Registers update loop and all ActionBar event handlers (player activated, combat, power, slots, etc.).
 function ActionBar.RegisterEvents()
-    eventManager:UnregisterForUpdate(moduleName .. "OnUpdate")
-    eventManager:UnregisterForEvent(moduleName, EVENT_PLAYER_ACTIVATED)
-    eventManager:UnregisterForEvent(moduleName .. "CombatState", EVENT_PLAYER_COMBAT_STATE)
-    eventManager:UnregisterForEvent(moduleName .. "ShowActionBarSetting", EVENT_INTERFACE_SETTING_CHANGED)
-    eventManager:UnregisterForEvent(moduleName, EVENT_COMBAT_EVENT)
-    eventManager:UnregisterForEvent(moduleName .. "CombatEvent1", EVENT_COMBAT_EVENT)
-    eventManager:UnregisterForEvent(moduleName .. "CombatEvent2", EVENT_COMBAT_EVENT)
-    eventManager:UnregisterForEvent(moduleName, EVENT_POWER_UPDATE)
-    eventManager:UnregisterForEvent(moduleName, EVENT_ACTION_SLOTS_ACTIVE_HOTBAR_UPDATED)
-    eventManager:UnregisterForEvent(moduleName, EVENT_ACTION_SLOTS_ALL_HOTBARS_UPDATED)
-    eventManager:UnregisterForEvent(moduleName, EVENT_ACTION_SLOT_UPDATED)
-    eventManager:UnregisterForEvent(moduleName, EVENT_ACTIVE_WEAPON_PAIR_CHANGED)
-    eventManager:UnregisterForEvent(moduleName, EVENT_INVENTORY_ITEM_USED)
-    eventManager:UnregisterForEvent(moduleName, EVENT_ACTION_SLOT_ABILITY_USED)
-    eventManager:UnregisterForEvent(moduleName .. "OakensoulBackbar", EVENT_INVENTORY_SINGLE_SLOT_UPDATE)
-    eventManager:UnregisterForEvent(moduleName .. "CursorPickup", EVENT_CURSOR_PICKUP)
-    eventManager:UnregisterForEvent(moduleName .. "CursorDropped", EVENT_CURSOR_DROPPED)
-    eventManager:UnregisterForEvent(moduleName .. "SlotUsedStacks", EVENT_ACTION_SLOT_ABILITY_USED)
-    eventManager:UnregisterForEvent(moduleName, EVENT_RETICLE_HIDDEN_UPDATE)
-    eventManager:UnregisterForEvent(moduleName .. "CompanionPower", EVENT_POWER_UPDATE)
-    eventManager:UnregisterForEvent(moduleName .. "UltCostChanged", EVENT_ULTIMATE_ABILITY_COST_CHANGED)
-    eventManager:UnregisterForEvent(moduleName .. "CompanionZone", EVENT_ZONE_CHANGED)
-    eventManager:UnregisterForEvent(moduleName .. "CompanionState", EVENT_ACTIVE_COMPANION_STATE_CHANGED)
-    eventManager:UnregisterForEvent(moduleName .. "CompanionAnchorsWpn", EVENT_ACTIVE_WEAPON_PAIR_CHANGED)
-    eventManager:UnregisterForEvent(moduleName .. "GamepadMode", EVENT_GAMEPAD_PREFERRED_MODE_CHANGED)
-    eventManager:UnregisterForEvent(moduleName .. "GameFallbackEffectsCleared", EVENT_ACTION_SLOT_EFFECTS_CLEARED)
-    eventManager:UnregisterForEvent(moduleName .. "GameFallbackEffectUpdated", EVENT_ACTION_SLOT_EFFECT_UPDATE)
+    GameManagers.eventManager:UnregisterForUpdate(moduleName .. "OnUpdate")
+    GameManagers.eventManager:UnregisterForEvent(moduleName, EVENT_PLAYER_ACTIVATED)
+    GameManagers.eventManager:UnregisterForEvent(moduleName .. "CombatState", EVENT_PLAYER_COMBAT_STATE)
+    GameManagers.eventManager:UnregisterForEvent(moduleName .. "ShowActionBarSetting", EVENT_INTERFACE_SETTING_CHANGED)
+    GameManagers.eventManager:UnregisterForEvent(moduleName, GameConstants.EVENT_COMBAT_EVENT)
+    GameManagers.eventManager:UnregisterForEvent(moduleName .. "CombatEvent1", GameConstants.EVENT_COMBAT_EVENT)
+    GameManagers.eventManager:UnregisterForEvent(moduleName .. "CombatEvent2", GameConstants.EVENT_COMBAT_EVENT)
+    GameManagers.eventManager:UnregisterForEvent(moduleName, GameConstants.EVENT_POWER_UPDATE)
+    GameManagers.eventManager:UnregisterForEvent(moduleName, EVENT_ACTION_SLOTS_ACTIVE_HOTBAR_UPDATED)
+    GameManagers.eventManager:UnregisterForEvent(moduleName, EVENT_ACTION_SLOTS_ALL_HOTBARS_UPDATED)
+    GameManagers.eventManager:UnregisterForEvent(moduleName, EVENT_ACTION_SLOT_UPDATED)
+    GameManagers.eventManager:UnregisterForEvent(moduleName, EVENT_ACTIVE_WEAPON_PAIR_CHANGED)
+    GameManagers.eventManager:UnregisterForEvent(moduleName, EVENT_INVENTORY_ITEM_USED)
+    GameManagers.eventManager:UnregisterForEvent(moduleName, EVENT_ACTION_SLOT_ABILITY_USED)
+    GameManagers.eventManager:UnregisterForEvent(moduleName .. "OakensoulBackbar", EVENT_INVENTORY_SINGLE_SLOT_UPDATE)
+    GameManagers.eventManager:UnregisterForEvent(moduleName .. "CursorPickup", EVENT_CURSOR_PICKUP)
+    GameManagers.eventManager:UnregisterForEvent(moduleName .. "CursorDropped", EVENT_CURSOR_DROPPED)
+    GameManagers.eventManager:UnregisterForEvent(moduleName .. "SlotUsedStacks", EVENT_ACTION_SLOT_ABILITY_USED)
+    GameManagers.eventManager:UnregisterForEvent(moduleName, EVENT_RETICLE_HIDDEN_UPDATE)
+    GameManagers.eventManager:UnregisterForEvent(moduleName .. "CompanionPower", GameConstants.EVENT_POWER_UPDATE)
+    GameManagers.eventManager:UnregisterForEvent(moduleName .. "UltCostChanged", EVENT_ULTIMATE_ABILITY_COST_CHANGED)
+    GameManagers.eventManager:UnregisterForEvent(moduleName .. "CompanionZone", EVENT_ZONE_CHANGED)
+    GameManagers.eventManager:UnregisterForEvent(moduleName .. "CompanionState", EVENT_ACTIVE_COMPANION_STATE_CHANGED)
+    GameManagers.eventManager:UnregisterForEvent(moduleName .. "CompanionAnchorsWpn", EVENT_ACTIVE_WEAPON_PAIR_CHANGED)
+    GameManagers.eventManager:UnregisterForEvent(moduleName .. "GamepadMode", EVENT_GAMEPAD_PREFERRED_MODE_CHANGED)
+    GameManagers.eventManager:UnregisterForEvent(moduleName .. "GameFallbackEffectsCleared", EVENT_ACTION_SLOT_EFFECTS_CLEARED)
+    GameManagers.eventManager:UnregisterForEvent(moduleName .. "GameFallbackEffectUpdated", EVENT_ACTION_SLOT_EFFECT_UPDATE)
 
 
-    eventManager:RegisterForUpdate(moduleName .. "OnUpdate", 100, ActionBar.OnUpdate)
-    eventManager:RegisterForEvent(moduleName, EVENT_PLAYER_ACTIVATED, function (eventId, initial)
+    GameManagers.eventManager:RegisterForUpdate(moduleName .. "OnUpdate", 100, ActionBar.OnUpdate)
+    GameManagers.eventManager:RegisterForEvent(moduleName, EVENT_PLAYER_ACTIVATED, function (eventId, initial)
         ActionBar.OnPlayerActivated()
     end)
 
-    eventManager:RegisterForEvent(moduleName .. "CombatState", EVENT_PLAYER_COMBAT_STATE, function (eventId, inCombat)
+    GameManagers.eventManager:RegisterForEvent(moduleName .. "CombatState", EVENT_PLAYER_COMBAT_STATE, function (eventId, inCombat)
         ActionBar.ApplyDisplayAlpha()
     end)
 
-    eventManager:RegisterForEvent(moduleName .. "ShowActionBarSetting", EVENT_INTERFACE_SETTING_CHANGED, function (eventId, settingSystemType, settingId)
-        if settingSystemType == SETTING_TYPE_UI and settingId == UI_SETTING_SHOW_ACTION_BAR then
+    GameManagers.eventManager:RegisterForEvent(moduleName .. "ShowActionBarSetting", EVENT_INTERFACE_SETTING_CHANGED, function (eventId, settingSystemType, settingId)
+        if settingSystemType == GameConstants.SETTING_TYPE_UI and settingId == UI_SETTING_SHOW_ACTION_BAR then
             ActionBar.ApplyDisplayAlpha()
         end
     end)
-    eventManager:AddFilterForEvent(moduleName .. "ShowActionBarSetting", EVENT_INTERFACE_SETTING_CHANGED, REGISTER_FILTER_SETTING_SYSTEM_TYPE, SETTING_TYPE_UI)
+    GameManagers.eventManager:AddFilterForEvent(moduleName .. "ShowActionBarSetting", EVENT_INTERFACE_SETTING_CHANGED, REGISTER_FILTER_SETTING_SYSTEM_TYPE, GameConstants.SETTING_TYPE_UI)
 
     if ActionBar.SV.UltimateLabelEnabled or ActionBar.SV.UltimatePctEnabled then
-        eventManager:RegisterForEvent(moduleName .. "CombatEvent1", EVENT_COMBAT_EVENT, function (_, result, isError, abilityName, abilityGraphic, abilityActionSlotType, sourceName, sourceType, targetName, targetType, hitValue, powerType, damageType, log, sourceUnitId, targetUnitId, abilityId, overflow)
+        GameManagers.eventManager:RegisterForEvent(moduleName .. "CombatEvent1", GameConstants.EVENT_COMBAT_EVENT, function (_, result, isError, abilityName, abilityGraphic, abilityActionSlotType, sourceName, sourceType, targetName, targetType, hitValue, powerType, damageType, log, sourceUnitId, targetUnitId, abilityId, overflow)
             ActionBar.OnCombatEvent(result, isError, abilityName, abilityGraphic, abilityActionSlotType, sourceName, sourceType, targetName, targetType, hitValue, powerType, damageType, log, sourceUnitId, targetUnitId, abilityId, overflow)
         end)
-        eventManager:AddFilterForEvent(moduleName .. "CombatEvent1", EVENT_COMBAT_EVENT, REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER, REGISTER_FILTER_IS_ERROR, false, REGISTER_FILTER_COMBAT_RESULT, ACTION_RESULT_BLOCKED_DAMAGE)
-        eventManager:RegisterForEvent(moduleName .. "PowerUpdate", EVENT_POWER_UPDATE, function (_, unitTag, powerIndex, powerType, powerValue, powerMax, powerEffectiveMax)
+        GameManagers.eventManager:AddFilterForEvent(moduleName .. "CombatEvent1", GameConstants.EVENT_COMBAT_EVENT, REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE, GameConstants.COMBAT_UNIT_TYPE_PLAYER, REGISTER_FILTER_IS_ERROR, false, REGISTER_FILTER_COMBAT_RESULT, ACTION_RESULT_BLOCKED_DAMAGE)
+        GameManagers.eventManager:RegisterForEvent(moduleName .. "PowerUpdate", GameConstants.EVENT_POWER_UPDATE, function (_, unitTag, powerIndex, powerType, powerValue, powerMax, powerEffectiveMax)
             ActionBar.OnPowerUpdatePlayer(unitTag, powerIndex, powerType, powerValue, powerMax, powerEffectiveMax)
         end)
-        eventManager:AddFilterForEvent(moduleName .. "PowerUpdate", EVENT_POWER_UPDATE, REGISTER_FILTER_UNIT_TAG, "player")
-        eventManager:RegisterForEvent(moduleName .. "InventoryUpdate", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, function (_, bagId, slotIndex, isNewItem, itemSoundCategory, inventoryUpdateReason, stackCountChange, triggeredByCharacterName, triggeredByDisplayName, isLastUpdateForMessage, bonusDropSource)
+        GameManagers.eventManager:AddFilterForEvent(moduleName .. "PowerUpdate", GameConstants.EVENT_POWER_UPDATE, REGISTER_FILTER_UNIT_TAG, "player")
+        GameManagers.eventManager:RegisterForEvent(moduleName .. "InventoryUpdate", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, function (_, bagId, slotIndex, isNewItem, itemSoundCategory, inventoryUpdateReason, stackCountChange, triggeredByCharacterName, triggeredByDisplayName, isLastUpdateForMessage, bonusDropSource)
             ActionBar.OnInventorySlotUpdate(bagId, slotIndex, isNewItem, itemSoundCategory, inventoryUpdateReason, stackCountChange, triggeredByCharacterName, triggeredByDisplayName, isLastUpdateForMessage, bonusDropSource)
         end)
-        eventManager:AddFilterForEvent(moduleName .. "InventoryUpdate", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_BAG_ID, BAG_WORN, REGISTER_FILTER_INVENTORY_UPDATE_REASON, INVENTORY_UPDATE_REASON_DEFAULT, REGISTER_FILTER_IS_NEW_ITEM, false)
+        GameManagers.eventManager:AddFilterForEvent(moduleName .. "InventoryUpdate", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_BAG_ID, BAG_WORN, REGISTER_FILTER_INVENTORY_UPDATE_REASON, INVENTORY_UPDATE_REASON_DEFAULT, REGISTER_FILTER_IS_NEW_ITEM, false)
     end
     if ActionBar.SV.UltimateLabelEnabled or ActionBar.SV.UltimatePctEnabled then
-        eventManager:RegisterForEvent(moduleName .. "CombatEvent2", EVENT_COMBAT_EVENT, function (_, result, isError, abilityName, abilityGraphic, abilityActionSlotType, sourceName, sourceType, targetName, targetType, hitValue, powerType, damageType, log, sourceUnitId, targetUnitId, abilityId, overflow)
+        GameManagers.eventManager:RegisterForEvent(moduleName .. "CombatEvent2", GameConstants.EVENT_COMBAT_EVENT, function (_, result, isError, abilityName, abilityGraphic, abilityActionSlotType, sourceName, sourceType, targetName, targetType, hitValue, powerType, damageType, log, sourceUnitId, targetUnitId, abilityId, overflow)
             ActionBar.OnCombatEvent(result, isError, abilityName, abilityGraphic, abilityActionSlotType, sourceName, sourceType, targetName, targetType, hitValue, powerType, damageType, log, sourceUnitId, targetUnitId, abilityId, overflow)
         end)
-        eventManager:AddFilterForEvent(moduleName .. "CombatEvent2", EVENT_COMBAT_EVENT, REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER, REGISTER_FILTER_IS_ERROR, false)
+        GameManagers.eventManager:AddFilterForEvent(moduleName .. "CombatEvent2", GameConstants.EVENT_COMBAT_EVENT, REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, GameConstants.COMBAT_UNIT_TYPE_PLAYER, REGISTER_FILTER_IS_ERROR, false)
     end
     CastBar.RegisterEvents()
     if ActionBar.SV.ShowToggled then
-        eventManager:RegisterForEvent(moduleName .. "SlotUsedStacks", EVENT_ACTION_SLOT_ABILITY_USED, function (_, actionSlotIndex)
+        GameManagers.eventManager:RegisterForEvent(moduleName .. "SlotUsedStacks", EVENT_ACTION_SLOT_ABILITY_USED, function (_, actionSlotIndex)
             ActionBar.OnAbilityUsed(actionSlotIndex)
         end)
     end
     if ActionBar.SV.ShowTriggered or ActionBar.SV.ShowToggled or ActionBar.SV.UltimateLabelEnabled or ActionBar.SV.UltimatePctEnabled then
-        eventManager:RegisterForEvent(moduleName, EVENT_ACTION_SLOTS_ACTIVE_HOTBAR_UPDATED, function (_, didActiveHotbarChange, shouldUpdateAbilityAssignments, activeHotbarCategory)
+        GameManagers.eventManager:RegisterForEvent(moduleName, EVENT_ACTION_SLOTS_ACTIVE_HOTBAR_UPDATED, function (_, didActiveHotbarChange, shouldUpdateAbilityAssignments, activeHotbarCategory)
             ActionBar.OnActiveHotbarUpdate(didActiveHotbarChange, shouldUpdateAbilityAssignments, activeHotbarCategory)
         end)
-        eventManager:RegisterForEvent(moduleName, EVENT_ACTION_SLOTS_ALL_HOTBARS_UPDATED, function (_)
+        GameManagers.eventManager:RegisterForEvent(moduleName, EVENT_ACTION_SLOTS_ALL_HOTBARS_UPDATED, function (_)
             ActionBar.OnSlotsFullUpdate()
         end)
-        eventManager:RegisterForEvent(moduleName, EVENT_ACTION_SLOT_UPDATED, function (_, actionSlotIndex)
+        GameManagers.eventManager:RegisterForEvent(moduleName, EVENT_ACTION_SLOT_UPDATED, function (_, actionSlotIndex)
             ActionBar.OnSlotUpdated(actionSlotIndex)
         end)
-        eventManager:RegisterForEvent(moduleName, EVENT_ACTIVE_WEAPON_PAIR_CHANGED, function (_, activeWeaponPair, locked)
+        GameManagers.eventManager:RegisterForEvent(moduleName, EVENT_ACTIVE_WEAPON_PAIR_CHANGED, function (_, activeWeaponPair, locked)
             ActionBar.OnActiveWeaponPairChanged(activeWeaponPair, locked)
         end)
     end
     if ActionBar.SV.ShowTriggered or ActionBar.SV.ShowToggled then
-        eventManager:RegisterForEvent(moduleName, EVENT_UNIT_DEATH_STATE_CHANGED, function (_, unitTag, isDead)
+        GameManagers.eventManager:RegisterForEvent(moduleName, EVENT_UNIT_DEATH_STATE_CHANGED, function (_, unitTag, isDead)
             ActionBar.OnDeath(unitTag, isDead)
         end)
-        eventManager:AddFilterForEvent(moduleName, EVENT_UNIT_DEATH_STATE_CHANGED, REGISTER_FILTER_UNIT_TAG, "player")
-        eventManager:RegisterForEvent(moduleName, EVENT_TARGET_CHANGED, function (_, unitTag)
+        GameManagers.eventManager:AddFilterForEvent(moduleName, EVENT_UNIT_DEATH_STATE_CHANGED, REGISTER_FILTER_UNIT_TAG, "player")
+        GameManagers.eventManager:RegisterForEvent(moduleName, EVENT_TARGET_CHANGED, function (_, unitTag)
             ActionBar.OnTargetChange(unitTag)
         end)
-        eventManager:AddFilterForEvent(moduleName, EVENT_TARGET_CHANGED, REGISTER_FILTER_UNIT_TAG, "player")
-        eventManager:RegisterForEvent(moduleName, EVENT_RETICLE_TARGET_CHANGED, function (_)
+        GameManagers.eventManager:AddFilterForEvent(moduleName, EVENT_TARGET_CHANGED, REGISTER_FILTER_UNIT_TAG, "player")
+        GameManagers.eventManager:RegisterForEvent(moduleName, EVENT_RETICLE_TARGET_CHANGED, function (_)
             ActionBar.OnReticleTargetChanged()
         end)
 
-        eventManager:RegisterForEvent(moduleName, EVENT_INVENTORY_ITEM_USED, function (_, itemSoundCategory)
+        GameManagers.eventManager:RegisterForEvent(moduleName, EVENT_INVENTORY_ITEM_USED, function (_, itemSoundCategory)
             ActionBar.InventoryItemUsed()
         end)
 
@@ -1221,20 +1259,20 @@ function ActionBar.RegisterEvents()
     end
     -- EVENT_EFFECT_CHANGED: bar highlights and vampire ultimate label (cast break is on CastBar)
     if ActionBar.SV.ShowTriggered or ActionBar.SV.ShowToggled or ActionBar.SV.UltimateLabelEnabled or ActionBar.SV.UltimatePctEnabled then
-        eventManager:RegisterForEvent(moduleName, EVENT_EFFECT_CHANGED, function (eventId, changeType, effectSlot, effectName, unitTag, beginTime, endTime, stackCount, iconName, deprecatedBuffType, effectType, abilityType, statusEffectType, unitName, unitId, abilityId, sourceType, passThrough, savedId)
+        GameManagers.eventManager:RegisterForEvent(moduleName, EVENT_EFFECT_CHANGED, function (eventId, changeType, effectSlot, effectName, unitTag, beginTime, endTime, stackCount, iconName, deprecatedBuffType, effectType, abilityType, statusEffectType, unitName, unitId, abilityId, sourceType, passThrough, savedId)
             ActionBar.OnEffectChanged(changeType, effectSlot, effectName, unitTag, beginTime, endTime, stackCount, iconName, deprecatedBuffType, effectType, abilityType, statusEffectType, unitName, unitId, abilityId, sourceType, passThrough, savedId)
         end)
-        eventManager:AddFilterForEvent(moduleName, EVENT_EFFECT_CHANGED, REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER)
+        GameManagers.eventManager:AddFilterForEvent(moduleName, EVENT_EFFECT_CHANGED, REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, GameConstants.COMBAT_UNIT_TYPE_PLAYER)
     end
     -- Register for ring slot changes - Oaken soul Ring (187658) equip/unequip toggles backbar visibility when BarShowBack
     Backbar.RegisterEvents()
     -- Drop callout handlers (mirrors ZOS: show valid/invalid slot highlight when dragging abilities)
-    eventManager:RegisterForEvent(moduleName .. "CursorPickup", EVENT_CURSOR_PICKUP, function (eventId, cursorType, param1, param2, param3, param4, param5, param6, itemSoundCategory)
+    GameManagers.eventManager:RegisterForEvent(moduleName .. "CursorPickup", EVENT_CURSOR_PICKUP, function (eventId, cursorType, param1, param2, param3, param4, param5, param6, itemSoundCategory)
         if cursorType == MOUSE_CONTENT_ACTION and DROP_CALLOUT_VALIDITY_BY_ACTION_TYPE[param1] then
             Backbar.ShowAppropriateAbilityActionButtonDropCallouts(param1, param3)
         end
     end)
-    eventManager:RegisterForEvent(moduleName .. "CursorDropped", EVENT_CURSOR_DROPPED, function (eventId, cursorType, param1, param2, param3, param4, param5, param6)
+    GameManagers.eventManager:RegisterForEvent(moduleName .. "CursorDropped", EVENT_CURSOR_DROPPED, function (eventId, cursorType, param1, param2, param3, param4, param5, param6)
         if cursorType == MOUSE_CONTENT_ACTION then
             Backbar.HideAllAbilityActionButtonDropCallouts()
         end
@@ -1242,47 +1280,47 @@ function ActionBar.RegisterEvents()
     -- Display default UI ultimate text if the LUIE option is enabled.
     if ActionBar.SV.UltimateLabelEnabled or ActionBar.SV.UltimatePctEnabled then
         if not ZO_IsConsoleOrGameCoreUI() then
-            SetSetting(SETTING_TYPE_UI, UI_SETTING_ULTIMATE_NUMBER, 0)
+            SetSetting(GameConstants.SETTING_TYPE_UI, UI_SETTING_ULTIMATE_NUMBER, 0)
         end
     end
 
     if ActionBar.SV.CompanionUltimateLabelEnabled or ActionBar.SV.CompanionUltimatePctEnabled then
-        eventManager:RegisterForEvent(moduleName .. "CompanionPower", EVENT_POWER_UPDATE, function (eventId, unitTag, powerIndex, powerType, powerValue, powerMax, powerEffectiveMax)
+        GameManagers.eventManager:RegisterForEvent(moduleName .. "CompanionPower", GameConstants.EVENT_POWER_UPDATE, function (eventId, unitTag, powerIndex, powerType, powerValue, powerMax, powerEffectiveMax)
             ActionBar.OnPowerUpdateCompanion(unitTag, powerIndex, powerType, powerValue, powerMax, powerEffectiveMax)
         end)
-        eventManager:AddFilterForEvent(moduleName .. "CompanionPower", EVENT_POWER_UPDATE, REGISTER_FILTER_POWER_TYPE, COMBAT_MECHANIC_FLAGS_ULTIMATE, REGISTER_FILTER_UNIT_TAG, "companion")
+        GameManagers.eventManager:AddFilterForEvent(moduleName .. "CompanionPower", GameConstants.EVENT_POWER_UPDATE, REGISTER_FILTER_POWER_TYPE, GameConstants.COMBAT_MECHANIC_FLAGS_ULTIMATE, REGISTER_FILTER_UNIT_TAG, "companion")
     end
     if ActionBar.SV.UltimateLabelEnabled or ActionBar.SV.UltimatePctEnabled or ActionBar.SV.CompanionUltimateLabelEnabled or ActionBar.SV.CompanionUltimatePctEnabled then
-        eventManager:RegisterForEvent(moduleName .. "UltCostChanged", EVENT_ULTIMATE_ABILITY_COST_CHANGED, function (eventId, cost, ultimateResource)
+        GameManagers.eventManager:RegisterForEvent(moduleName .. "UltCostChanged", EVENT_ULTIMATE_ABILITY_COST_CHANGED, function (eventId, cost, ultimateResource)
             ActionBar.UpdateUltimateLabel()
             ActionBar.UpdateCompanionUltimateLabel()
         end)
     end
 
-    eventManager:RegisterForEvent(moduleName .. "CompanionZone", EVENT_ZONE_CHANGED, function (eventId, zoneName, subZoneName, newSubzone, zoneId, subZoneId)
+    GameManagers.eventManager:RegisterForEvent(moduleName .. "CompanionZone", EVENT_ZONE_CHANGED, function (eventId, zoneName, subZoneName, newSubzone, zoneId, subZoneId)
         RefreshCompanionQuickslotAnchors()
     end)
-    eventManager:RegisterForEvent(moduleName .. "CompanionState", EVENT_ACTIVE_COMPANION_STATE_CHANGED, function (eventId, newState, oldState)
+    GameManagers.eventManager:RegisterForEvent(moduleName .. "CompanionState", EVENT_ACTIVE_COMPANION_STATE_CHANGED, function (eventId, newState, oldState)
         ActionBar.OnActiveCompanionStateChanged(newState)
     end)
-    eventManager:RegisterForEvent(moduleName .. "CompanionAnchorsWpn", EVENT_ACTIVE_WEAPON_PAIR_CHANGED, function (eventId, activeWeaponPair, locked)
+    GameManagers.eventManager:RegisterForEvent(moduleName .. "CompanionAnchorsWpn", EVENT_ACTIVE_WEAPON_PAIR_CHANGED, function (eventId, activeWeaponPair, locked)
         RefreshCompanionQuickslotAnchors()
     end)
 
-    eventManager:RegisterForEvent(moduleName .. "GamepadMode", EVENT_GAMEPAD_PREFERRED_MODE_CHANGED, function (eventId, gamepadPreferred)
+    GameManagers.eventManager:RegisterForEvent(moduleName .. "GamepadMode", EVENT_GAMEPAD_PREFERRED_MODE_CHANGED, function (eventId, gamepadPreferred)
         OnGamepadPreferredModeChanged()
     end)
 
-    eventManager:RegisterForEvent(moduleName, EVENT_RETICLE_HIDDEN_UPDATE, function (eventId, hidden)
+    GameManagers.eventManager:RegisterForEvent(moduleName, EVENT_RETICLE_HIDDEN_UPDATE, function (eventId, hidden)
         ActionBar.OnReticleHiddenUpdate(hidden)
     end)
 
     -- ZOS clears slot timers and stack counts here (EsoUI/Ingame/ActionBar/ActionBar.lua OnActionSlotEffectsCleared).
-    eventManager:RegisterForEvent(moduleName .. "GameFallbackEffectsCleared", EVENT_ACTION_SLOT_EFFECTS_CLEARED, function (eventId)
+    GameManagers.eventManager:RegisterForEvent(moduleName .. "GameFallbackEffectsCleared", EVENT_ACTION_SLOT_EFFECTS_CLEARED, function (eventId)
         ClearAllGameFallbackSlots()
     end)
     -- ZOS OnActionSlotEffectUpdated -> SetTimer. Capture the end time here instead of waiting for the 100ms poll.
-    eventManager:RegisterForEvent(moduleName .. "GameFallbackEffectUpdated", EVENT_ACTION_SLOT_EFFECT_UPDATE, function (_, hotbarCategory, actionSlotIndex)
+    GameManagers.eventManager:RegisterForEvent(moduleName .. "GameFallbackEffectUpdated", EVENT_ACTION_SLOT_EFFECT_UPDATE, function (_, hotbarCategory, actionSlotIndex)
         OnGameFallbackEffectUpdated(hotbarCategory, actionSlotIndex)
     end)
 end
@@ -1291,13 +1329,13 @@ end
 --- Clears all entries from a custom list (e.g. blacklist); prints to chat.
 --- @param list AB_CustomList
 function ActionBar.ClearCustomList(list)
-    local customListLabel = list == ActionBar.SV.blacklist and GetString(LUIE_STRING_CUSTOM_LIST_CASTBAR_BLACKLIST) or ""
-    for listKey, _ in pairs(list) do
+    local customListLabel = list == ActionBar.SV.blacklist and GameFunctions.GetString(LUIE_STRING_CUSTOM_LIST_CASTBAR_BLACKLIST) or ""
+    for listKey, _ in LuaFunctions.pairs(list) do
         list[listKey] = nil
     end
-    chatSystem:Maximize()
-    chatSystem.primaryContainer:FadeIn()
-    ChatOutput:Print(zo_strformat(GetString(LUIE_STRING_CUSTOM_LIST_CLEARED), customListLabel), true)
+    GameManagers.chatSystem:Maximize()
+    GameManagers.chatSystem.primaryContainer:FadeIn()
+    ChatOutput:Print(GameFunctions.zo_strformat(GameFunctions.GetString(LUIE_STRING_CUSTOM_LIST_CLEARED), customListLabel), true)
 end
 
 -- -----------------------------------------------------------------------------
@@ -1307,26 +1345,26 @@ end
 --- @param input any Ability id (number string) or name string
 function ActionBar.AddToCustomList(list, input)
     local abilityId = tonumber(input)
-    local customListLabel = list == ActionBar.SV.blacklist and GetString(LUIE_STRING_CUSTOM_LIST_CASTBAR_BLACKLIST) or ""
+    local customListLabel = list == ActionBar.SV.blacklist and GameFunctions.GetString(LUIE_STRING_CUSTOM_LIST_CASTBAR_BLACKLIST) or ""
     if abilityId and abilityId > 0 then
-        local abilityDisplayName = zo_strformat("<<C:1>>", GetAbilityName(abilityId))
+        local abilityDisplayName = GameFunctions.zo_strformat("<<C:1>>", GetAbilityName(abilityId))
         if abilityDisplayName ~= nil and abilityDisplayName ~= "" then
             local abilityListIcon = zo_iconFormat(GetAbilityIcon(abilityId), 16, 16)
             list[abilityId] = true
-            chatSystem:Maximize()
-            chatSystem.primaryContainer:FadeIn()
-            ChatOutput:Print(zo_strformat(GetString(LUIE_STRING_CUSTOM_LIST_ADDED_ID), abilityListIcon, abilityId, abilityDisplayName, customListLabel), true)
+            GameManagers.chatSystem:Maximize()
+            GameManagers.chatSystem.primaryContainer:FadeIn()
+            ChatOutput:Print(GameFunctions.zo_strformat(GameFunctions.GetString(LUIE_STRING_CUSTOM_LIST_ADDED_ID), abilityListIcon, abilityId, abilityDisplayName, customListLabel), true)
         else
-            chatSystem:Maximize()
-            chatSystem.primaryContainer:FadeIn()
-            ChatOutput:Print(zo_strformat(GetString(LUIE_STRING_CUSTOM_LIST_ADDED_FAILED), input, customListLabel), true)
+            GameManagers.chatSystem:Maximize()
+            GameManagers.chatSystem.primaryContainer:FadeIn()
+            ChatOutput:Print(GameFunctions.zo_strformat(GameFunctions.GetString(LUIE_STRING_CUSTOM_LIST_ADDED_FAILED), input, customListLabel), true)
         end
     else
         if input ~= "" then
             list[input] = true
-            chatSystem:Maximize()
-            chatSystem.primaryContainer:FadeIn()
-            ChatOutput:Print(zo_strformat(GetString(LUIE_STRING_CUSTOM_LIST_ADDED_NAME), input, customListLabel), true)
+            GameManagers.chatSystem:Maximize()
+            GameManagers.chatSystem.primaryContainer:FadeIn()
+            ChatOutput:Print(GameFunctions.zo_strformat(GameFunctions.GetString(LUIE_STRING_CUSTOM_LIST_ADDED_NAME), input, customListLabel), true)
         end
     end
 end
@@ -1338,20 +1376,20 @@ end
 --- @param input any Ability id (number string) or name string
 function ActionBar.RemoveFromCustomList(list, input)
     local abilityId = tonumber(input)
-    local customListLabel = list == ActionBar.SV.blacklist and GetString(LUIE_STRING_CUSTOM_LIST_CASTBAR_BLACKLIST) or ""
+    local customListLabel = list == ActionBar.SV.blacklist and GameFunctions.GetString(LUIE_STRING_CUSTOM_LIST_CASTBAR_BLACKLIST) or ""
     if abilityId and abilityId > 0 then
-        local abilityDisplayName = zo_strformat("<<C:1>>", GetAbilityName(abilityId))
+        local abilityDisplayName = GameFunctions.zo_strformat("<<C:1>>", GetAbilityName(abilityId))
         local abilityListIcon = zo_iconFormat(GetAbilityIcon(abilityId), 16, 16)
         list[abilityId] = nil
-        chatSystem:Maximize()
-        chatSystem.primaryContainer:FadeIn()
-        ChatOutput:Print(zo_strformat(GetString(LUIE_STRING_CUSTOM_LIST_REMOVED_ID), abilityListIcon, abilityId, abilityDisplayName, customListLabel), true)
+        GameManagers.chatSystem:Maximize()
+        GameManagers.chatSystem.primaryContainer:FadeIn()
+        ChatOutput:Print(GameFunctions.zo_strformat(GameFunctions.GetString(LUIE_STRING_CUSTOM_LIST_REMOVED_ID), abilityListIcon, abilityId, abilityDisplayName, customListLabel), true)
     else
         if input ~= "" then
             list[input] = nil
-            chatSystem:Maximize()
-            chatSystem.primaryContainer:FadeIn()
-            ChatOutput:Print(zo_strformat(GetString(LUIE_STRING_CUSTOM_LIST_REMOVED_NAME), input, customListLabel), true)
+            GameManagers.chatSystem:Maximize()
+            GameManagers.chatSystem.primaryContainer:FadeIn()
+            ChatOutput:Print(GameFunctions.zo_strformat(GameFunctions.GetString(LUIE_STRING_CUSTOM_LIST_REMOVED_NAME), input, customListLabel), true)
         end
     end
 end
@@ -1360,7 +1398,7 @@ end
 --- True when base game Ability Bar is set to Automatic (contextual HUD fade owns ZO_ActionBar1 alpha).
 --- @return boolean
 function ActionBar.IsAutomaticAbilityBarSetting()
-    return tonumber(GetSetting(SETTING_TYPE_UI, UI_SETTING_SHOW_ACTION_BAR)) == ACTION_BAR_SETTING_CHOICE_AUTOMATIC
+    return tonumber(GetSetting(GameConstants.SETTING_TYPE_UI, UI_SETTING_SHOW_ACTION_BAR)) == ACTION_BAR_SETTING_CHOICE_AUTOMATIC
 end
 
 -- -----------------------------------------------------------------------------
@@ -1413,13 +1451,13 @@ function ActionBar.OnPlayerActivated()
         ActionBar.BarSlotUpdate(i, true, false)
     end
     if ShouldShowCompanionUltimateButton() then
-        ActionBar.OnPowerUpdateCompanion("companion", nil, COMBAT_MECHANIC_FLAGS_ULTIMATE, GetUnitPower("companion", COMBAT_MECHANIC_FLAGS_ULTIMATE))
+        ActionBar.OnPowerUpdateCompanion("companion", nil, GameConstants.COMBAT_MECHANIC_FLAGS_ULTIMATE, GetUnitPower("companion", GameConstants.COMBAT_MECHANIC_FLAGS_ULTIMATE))
     end
     Backbar.HideAllAbilityActionButtonDropCallouts()
     Backbar.OnPlayerActivatedScan()
 
     ActionBar.ApplyDisplayAlpha()
-    UpdateGameFallbackTimers(GetGameTimeMilliseconds(), true)
+    UpdateGameFallbackTimers(GameFunctions.GetGameTimeMilliseconds(), true)
 end
 
 -- -----------------------------------------------------------------------------
@@ -1474,7 +1512,7 @@ end
 --- @param remainByAbilityId table<integer, integer>
 --- @param currentTimeMS integer
 local function MarkLiveRemainSlotsFromMap(slotByAbilityId, remainByAbilityId, currentTimeMS)
-    for abilityId, effectEndTimeMs in pairs(remainByAbilityId) do
+    for abilityId, effectEndTimeMs in LuaFunctions.pairs(remainByAbilityId) do
         if effectEndTimeMs and effectEndTimeMs > currentTimeMS then
             MarkSlotHasLiveLuiRemain(slotByAbilityId[abilityId])
         end
@@ -1534,7 +1572,7 @@ local function GetGameFallbackAbilityId(luiSlotNum, physicalSlotNum, hotbarCateg
     if luiSlotNum <= BACKBAR_INDEX_OFFSET then
         return abilityId
     end
-    local weaponSlot = hotbarCategory == HOTBAR_CATEGORY_BACKUP and EQUIP_SLOT_BACKUP_MAIN or EQUIP_SLOT_MAIN_HAND
+    local weaponSlot = hotbarCategory == GameConstants.HOTBAR_CATEGORY_BACKUP and EQUIP_SLOT_BACKUP_MAIN or EQUIP_SLOT_MAIN_HAND
     local weaponType = GetItemWeaponType(BAG_WORN, weaponSlot)
     if weaponType == WEAPONTYPE_FIRE_STAFF or weaponType == WEAPONTYPE_FROST_STAFF or weaponType == WEAPONTYPE_LIGHTNING_STAFF or weaponType == WEAPONTYPE_NONE then
         local destroFix = Effects.BarHighlightDestroFix[abilityId]
@@ -1567,7 +1605,7 @@ HideGameFallbackSlot = function (luiSlotNum, abilityId)
     end
     g_gameFallbackVisible[luiSlotNum] = nil
     g_gameFallbackAbilityId[luiSlotNum] = nil
-    if SlotHasLiveLuiRemain(luiSlotNum, GetGameTimeMilliseconds()) then
+    if SlotHasLiveLuiRemain(luiSlotNum, GameFunctions.GetGameTimeMilliseconds()) then
         return
     end
     local customToggleControl = GetCustomToggleControl(luiSlotNum)
@@ -1597,10 +1635,10 @@ end
 
 ClearAllGameFallbackSlots = function ()
     local slotsToHide = {}
-    for luiSlotNum, _ in pairs(g_gameFallbackVisible) do
+    for luiSlotNum, _ in LuaFunctions.pairs(g_gameFallbackVisible) do
         slotsToHide[#slotsToHide + 1] = luiSlotNum
     end
-    for luiSlotNum, _ in pairs(g_gameFallbackEndTimeMs) do
+    for luiSlotNum, _ in LuaFunctions.pairs(g_gameFallbackEndTimeMs) do
         if not g_gameFallbackVisible[luiSlotNum] then
             slotsToHide[#slotsToHide + 1] = luiSlotNum
         end
@@ -1695,7 +1733,7 @@ OnGameFallbackEffectUpdated = function (hotbarCategory, actionSlotIndex)
         return
     end
     CaptureGameFallbackEndTime(luiSlotNum, GetFrameTimeMilliseconds())
-    local currentTimeMS = GetGameTimeMilliseconds()
+    local currentTimeMS = GameFunctions.GetGameTimeMilliseconds()
     RebuildSlotHasLiveLuiRemainCache(currentTimeMS)
     UpdateGameFallbackSlot(luiSlotNum, currentTimeMS, false)
 end
@@ -1784,17 +1822,17 @@ local function RestoreNativeActionButtonTimer(actionButton)
     if not actionButton or not actionButton.timerText then
         return
     end
-    actionButton.showTimer = GetSetting_Bool(SETTING_TYPE_UI, UI_SETTING_SHOW_ACTION_BAR_TIMERS)
+    actionButton.showTimer = GetSetting_Bool(GameConstants.SETTING_TYPE_UI, UI_SETTING_SHOW_ACTION_BAR_TIMERS)
 end
 
 --- @param buttonCallback fun(actionButton: ActionButton|nil)
 local function ForEachNativeActionButton(buttonCallback)
     for slotNum = BAR_INDEX_START, BAR_INDEX_END do
-        buttonCallback(ZO_ActionBar_GetButton(slotNum))
+        buttonCallback(GameFunctions.ZO_ActionBar_GetButton(slotNum))
     end
     local backbarButtons = Backbar.GetButtons()
     if backbarButtons then
-        for _, actionButton in pairs(backbarButtons) do
+        for _, actionButton in LuaFunctions.pairs(backbarButtons) do
             buttonCallback(actionButton)
         end
     end
@@ -1866,7 +1904,7 @@ UpdateGameFallbackTimers = function (currentTimeMS, resnapshotFromApi, liveRemai
         UpdateGameFallbackSlot(luiSlotNum, currentTimeMS, resnapshotFromApi)
     end)
 
-    for luiSlotNum, _ in pairs(g_gameFallbackVisible) do
+    for luiSlotNum, _ in LuaFunctions.pairs(g_gameFallbackVisible) do
         if g_gameFallbackRefreshedStamp[luiSlotNum] ~= passStamp then
             HideGameFallbackSlot(luiSlotNum, g_gameFallbackAbilityId[luiSlotNum])
         end
@@ -1905,7 +1943,7 @@ function ActionBar.OnUpdate(currentTimeMS)
     BeginLiveLuiRemainStamp()
 
     -- Procs
-    for highlightAbilityId, effectEndTimeMs in pairs(g_triggeredSlotsRemain) do
+    for highlightAbilityId, effectEndTimeMs in LuaFunctions.pairs(g_triggeredSlotsRemain) do
         local remain = effectEndTimeMs - currentTimeMS
         local frontSlotNum = g_triggeredSlotsFront[highlightAbilityId]
         local backSlotNum = g_triggeredSlotsBack[highlightAbilityId]
@@ -1935,7 +1973,7 @@ function ActionBar.OnUpdate(currentTimeMS)
         end
     end
     -- Ability Highlight
-    for highlightAbilityId, effectEndTimeMs in pairs(g_toggledSlotsRemain) do
+    for highlightAbilityId, effectEndTimeMs in LuaFunctions.pairs(g_toggledSlotsRemain) do
         local remain = effectEndTimeMs - currentTimeMS
         local frontSlotNum = g_toggledSlotsFront[highlightAbilityId]
         local backSlotNum = g_toggledSlotsBack[highlightAbilityId]
@@ -1998,17 +2036,17 @@ function ActionBar.OnUpdate(currentTimeMS)
             end
             local text
             if remain > 86400000 then
-                text = zo_floor(remain / 86400000) .. " d"
+                text = GameFunctions.zo_floor(remain / 86400000) .. " d"
             elseif remain > 6000000 then
-                text = zo_floor(remain / 3600000) .. "h"
+                text = GameFunctions.zo_floor(remain / 3600000) .. "h"
             elseif remain > 600000 then
-                text = zo_floor(remain / 60000) .. "m"
+                text = GameFunctions.zo_floor(remain / 60000) .. "m"
             elseif remain > 60000 then
-                local minutesPart = zo_floor(remain / 60000)
+                local minutesPart = GameFunctions.zo_floor(remain / 60000)
                 local secondsPart = remain * 0.001 - 60 * minutesPart
-                text = minutesPart .. ":" .. string_format("%.2d", secondsPart)
+                text = minutesPart .. ":" .. LuaFunctions.string_format("%.2d", secondsPart)
             else
-                text = string_format(ActionBar.SV.PotionTimerMillis and "%.1f" or "%.1d", 0.001 * remain)
+                text = LuaFunctions.string_format(ActionBar.SV.PotionTimerMillis and "%.1f" or "%.1d", 0.001 * remain)
             end
             label:SetText(text)
         else
@@ -2068,10 +2106,10 @@ function ActionBar.ApplyFont()
     end
 
     g_barFont = buildModuleFontString("BarFontFace", "BarFontStyle", "BarFontSize", FONT_STYLE_OUTLINE, 17)
-    for slotNum, _ in pairs(g_uiProcAnimation) do
+    for slotNum, _ in LuaFunctions.pairs(g_uiProcAnimation) do
         g_uiProcAnimation[slotNum].procLoopTexture.label:SetFont(g_barFont)
     end
-    for slotNum, _ in pairs(g_uiCustomToggle) do
+    for slotNum, _ in LuaFunctions.pairs(g_uiCustomToggle) do
         if g_uiCustomToggle[slotNum] ~= true then
             g_uiCustomToggle[slotNum].label:SetFont(g_barFont)
             g_uiCustomToggle[slotNum].stack:SetFont(g_barFont)
@@ -2106,14 +2144,14 @@ end
 function ActionBar.ApplyProcSound(previewMenuContext)
     local barProcSound = LUIE.Sounds[ActionBar.SV.ProcSoundName]
     if not barProcSound or barProcSound == "" then
-        ChatOutput:Print(GetString(LUIE_STRING_ERROR_SOUND), true)
+        ChatOutput:Print(GameFunctions.GetString(LUIE_STRING_ERROR_SOUND), true)
         barProcSound = "DeathRecap_KillingBlowShown"
     end
 
     g_ProcSound = barProcSound
 
     if previewMenuContext then
-        PlaySound(g_ProcSound)
+        GameFunctions.PlaySound(g_ProcSound)
     end
 end
 
@@ -2122,10 +2160,10 @@ end
 --- Re-anchors ultimate percent label using SV UltimateLabelPosition.
 function ActionBar.ResetUltimateLabel()
     uiUltimate.LabelPct:ClearAnchors()
-    local ActionButton8 = ZO_ActionBar_GetButton(ACTION_BAR_ULTIMATE_SLOT_INDEX + 1)
+    local ActionButton8 = GameFunctions.ZO_ActionBar_GetButton(GameConstants.ACTION_BAR_ULTIMATE_SLOT_INDEX + 1)
     local ultimateActionButtonSlot = ActionButton8 and ActionButton8.slot
-    uiUltimate.LabelPct:SetAnchor(TOPLEFT, ultimateActionButtonSlot)
-    uiUltimate.LabelPct:SetAnchor(BOTTOMRIGHT, ultimateActionButtonSlot, nil, 0, -ActionBar.SV.UltimateLabelPosition)
+    uiUltimate.LabelPct:SetAnchor(GameConstants.TOPLEFT, ultimateActionButtonSlot)
+    uiUltimate.LabelPct:SetAnchor(GameConstants.BOTTOMRIGHT, ultimateActionButtonSlot, nil, 0, -ActionBar.SV.UltimateLabelPosition)
 end
 
 -- -----------------------------------------------------------------------------
@@ -2137,31 +2175,31 @@ function ActionBar.CreateCompanionUltimateLabels()
     if not ActionBar.SV.CompanionUltimateLabelEnabled and not ActionBar.SV.CompanionUltimatePctEnabled then
         return
     end
-    local companionBtn = ZO_ActionBar_GetButton(g_ultimateSlot, HOTBAR_CATEGORY_COMPANION)
+    local companionBtn = GameFunctions.ZO_ActionBar_GetButton(g_ultimateSlot, GameConstants.HOTBAR_CATEGORY_COMPANION)
     local companionButton = companionBtn and companionBtn.button
     if not companionButton then
         return
     end
 
-    local ultimateValueLabel = companionButton:CreateControl("$(parent)LUIECompanionLabelVal", CT_LABEL)
+    local ultimateValueLabel = companionButton:CreateControl("$(parent)LUIECompanionLabelVal", GameConstants.CT_LABEL)
     ultimateValueLabel:SetAnchor(BOTTOM, companionButton, TOP, 0, -3)
     ultimateValueLabel:SetFont("$(BOLD_FONT)|16|soft-shadow-thick")
     ultimateValueLabel:SetHorizontalAlignment(TEXT_ALIGN_LEFT)
     ultimateValueLabel:SetVerticalAlignment(TEXT_ALIGN_TOP)
-    ultimateValueLabel:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
+    ultimateValueLabel:SetWrapMode(GameConstants.TEXT_WRAP_MODE_ELLIPSIS)
     ultimateValueLabel:SetHidden(not ActionBar.SV.CompanionUltimateLabelEnabled)
     uiCompanionUltimate.LabelVal = ultimateValueLabel
 
-    local ultimatePctLabel = companionButton:CreateControl("$(parent)LUIECompanionLabelPct", CT_LABEL)
+    local ultimatePctLabel = companionButton:CreateControl("$(parent)LUIECompanionLabelPct", GameConstants.CT_LABEL)
     ultimatePctLabel:SetFont(g_companionUltimateFont or LUIE.Font.GetDefaultFont())
-    ultimatePctLabel:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
-    ultimatePctLabel:SetVerticalAlignment(TEXT_ALIGN_CENTER)
-    ultimatePctLabel:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
-    ultimatePctLabel:SetAnchor(TOPLEFT, companionButton)
-    ultimatePctLabel:SetAnchor(BOTTOMRIGHT, companionButton, nil, 0, -ActionBar.SV.CompanionUltimateLabelPosition)
+    ultimatePctLabel:SetHorizontalAlignment(GameConstants.TEXT_ALIGN_CENTER)
+    ultimatePctLabel:SetVerticalAlignment(GameConstants.TEXT_ALIGN_CENTER)
+    ultimatePctLabel:SetWrapMode(GameConstants.TEXT_WRAP_MODE_ELLIPSIS)
+    ultimatePctLabel:SetAnchor(GameConstants.TOPLEFT, companionButton)
+    ultimatePctLabel:SetAnchor(GameConstants.BOTTOMRIGHT, companionButton, nil, 0, -ActionBar.SV.CompanionUltimateLabelPosition)
     ultimatePctLabel:SetColor(unpack(ActionBar.SV.CompanionUltimateColorDefault))
     ultimatePctLabel:SetDrawLayer(DL_OVERLAY)
-    ultimatePctLabel:SetDrawTier(DT_HIGH)
+    ultimatePctLabel:SetDrawTier(GameConstants.DT_HIGH)
     ultimatePctLabel:SetHidden(not ActionBar.SV.CompanionUltimatePctEnabled)
     uiCompanionUltimate.LabelPct = ultimatePctLabel
 
@@ -2176,13 +2214,13 @@ function ActionBar.ResetCompanionUltimateLabel()
         return
     end
     uiCompanionUltimate.LabelPct:ClearAnchors()
-    local companionBtn = ZO_ActionBar_GetButton(g_ultimateSlot, HOTBAR_CATEGORY_COMPANION)
+    local companionBtn = GameFunctions.ZO_ActionBar_GetButton(g_ultimateSlot, GameConstants.HOTBAR_CATEGORY_COMPANION)
     local companionSlot = companionBtn and companionBtn.slot
     if not companionSlot then
         return
     end
-    uiCompanionUltimate.LabelPct:SetAnchor(TOPLEFT, companionSlot)
-    uiCompanionUltimate.LabelPct:SetAnchor(BOTTOMRIGHT, companionSlot, nil, 0, -ActionBar.SV.CompanionUltimateLabelPosition)
+    uiCompanionUltimate.LabelPct:SetAnchor(GameConstants.TOPLEFT, companionSlot)
+    uiCompanionUltimate.LabelPct:SetAnchor(GameConstants.BOTTOMRIGHT, companionSlot, nil, 0, -ActionBar.SV.CompanionUltimateLabelPosition)
 end
 
 --- Refreshes companion ultimate slot label (cost, percentage) from companion power and slot ability.
@@ -2214,11 +2252,11 @@ function ActionBar.UpdateCompanionUltimateLabel(optionalCurrentPower)
 
     local current = optionalCurrentPower
     if current == nil then
-        current = GetUnitPower("companion", COMBAT_MECHANIC_FLAGS_ULTIMATE)
+        current = GetUnitPower("companion", GameConstants.COMBAT_MECHANIC_FLAGS_ULTIMATE)
     end
-    local maxCost = GetSlotAbilityCost(g_ultimateSlot, COMBAT_MECHANIC_FLAGS_ULTIMATE, HOTBAR_CATEGORY_COMPANION)
+    local maxCost = GetSlotAbilityCost(g_ultimateSlot, GameConstants.COMBAT_MECHANIC_FLAGS_ULTIMATE, GameConstants.HOTBAR_CATEGORY_COMPANION)
 
-    if maxCost <= 0 or not IsSlotUsed(g_ultimateSlot, HOTBAR_CATEGORY_COMPANION) then
+    if maxCost <= 0 or not IsSlotUsed(g_ultimateSlot, GameConstants.HOTBAR_CATEGORY_COMPANION) then
         if uiCompanionUltimate.LabelVal then
             uiCompanionUltimate.LabelVal:SetHidden(true)
         end
@@ -2228,7 +2266,7 @@ function ActionBar.UpdateCompanionUltimateLabel(optionalCurrentPower)
         return
     end
 
-    local ultimatePercent = zo_floor((current / maxCost) * 100)
+    local ultimatePercent = GameFunctions.zo_floor((current / maxCost) * 100)
     if ultimatePercent > 100 then
         ultimatePercent = 100
     end
@@ -2292,11 +2330,11 @@ end
 -- Resets bar labels on menu option change
 --- Clears and re-anchors all bar highlight labels (proc + toggle) per SV BarLabelPosition.
 function ActionBar.ResetBarLabel()
-    for slotNum, _ in pairs(g_uiProcAnimation) do
+    for slotNum, _ in LuaFunctions.pairs(g_uiProcAnimation) do
         g_uiProcAnimation[slotNum].procLoopTexture.label:SetText("")
     end
 
-    for slotNum, _ in pairs(g_uiCustomToggle) do
+    for slotNum, _ in LuaFunctions.pairs(g_uiCustomToggle) do
         if g_uiCustomToggle[slotNum] ~= true then
             g_uiCustomToggle[slotNum].label:SetText("")
         end
@@ -2304,17 +2342,17 @@ function ActionBar.ResetBarLabel()
 
     for i = BAR_INDEX_START, BAR_INDEX_END do
         -- Clear base action bars
-        local actionButton = ZO_ActionBar_GetButton(i)
+        local actionButton = GameFunctions.ZO_ActionBar_GetButton(i)
         local actionButtonSlot = actionButton and actionButton.slot
         local customToggleControl = GetCustomToggleControl(i)
         if customToggleControl then
             customToggleControl.label:ClearAnchors()
-            customToggleControl.label:SetAnchor(TOPLEFT, actionButtonSlot)
-            customToggleControl.label:SetAnchor(BOTTOMRIGHT, actionButtonSlot, nil, 0, -ActionBar.SV.BarLabelPosition)
+            customToggleControl.label:SetAnchor(GameConstants.TOPLEFT, actionButtonSlot)
+            customToggleControl.label:SetAnchor(GameConstants.BOTTOMRIGHT, actionButtonSlot, nil, 0, -ActionBar.SV.BarLabelPosition)
         elseif g_uiProcAnimation[i] then
             g_uiProcAnimation[i].procLoopTexture.label:ClearAnchors()
-            g_uiProcAnimation[i].procLoopTexture.label:SetAnchor(TOPLEFT, actionButtonSlot)
-            g_uiProcAnimation[i].procLoopTexture.label:SetAnchor(BOTTOMRIGHT, actionButtonSlot, nil, 0, -ActionBar.SV.BarLabelPosition)
+            g_uiProcAnimation[i].procLoopTexture.label:SetAnchor(GameConstants.TOPLEFT, actionButtonSlot)
+            g_uiProcAnimation[i].procLoopTexture.label:SetAnchor(GameConstants.BOTTOMRIGHT, actionButtonSlot, nil, 0, -ActionBar.SV.BarLabelPosition)
         end
 
         local backIndex = i + BACKBAR_INDEX_OFFSET
@@ -2322,12 +2360,12 @@ function ActionBar.ResetBarLabel()
         local backbarCustomToggleControl = GetCustomToggleControl(backIndex)
         if backbarCustomToggleControl then
             backbarCustomToggleControl.label:ClearAnchors()
-            backbarCustomToggleControl.label:SetAnchor(TOPLEFT, actionButtonBB.slot)
-            backbarCustomToggleControl.label:SetAnchor(BOTTOMRIGHT, actionButtonBB.slot, nil, 0, -ActionBar.SV.BarLabelPosition)
+            backbarCustomToggleControl.label:SetAnchor(GameConstants.TOPLEFT, actionButtonBB.slot)
+            backbarCustomToggleControl.label:SetAnchor(GameConstants.BOTTOMRIGHT, actionButtonBB.slot, nil, 0, -ActionBar.SV.BarLabelPosition)
         elseif g_uiProcAnimation[backIndex] then
             g_uiProcAnimation[backIndex].procLoopTexture.label:ClearAnchors()
-            g_uiProcAnimation[backIndex].procLoopTexture.label:SetAnchor(TOPLEFT, actionButtonBB.slot)
-            g_uiProcAnimation[backIndex].procLoopTexture.label:SetAnchor(BOTTOMRIGHT, actionButtonBB.slot, nil, 0, -ActionBar.SV.BarLabelPosition)
+            g_uiProcAnimation[backIndex].procLoopTexture.label:SetAnchor(GameConstants.TOPLEFT, actionButtonBB.slot)
+            g_uiProcAnimation[backIndex].procLoopTexture.label:SetAnchor(GameConstants.BOTTOMRIGHT, actionButtonBB.slot, nil, 0, -ActionBar.SV.BarLabelPosition)
         end
     end
 end
@@ -2338,8 +2376,8 @@ end
 function ActionBar.ResetPotionTimerLabel()
     local QSB = ACTION_BAR:GetNamedChild("QuickslotButtonButton")
     uiQuickSlot.label:ClearAnchors()
-    uiQuickSlot.label:SetAnchor(TOPLEFT, QSB)
-    uiQuickSlot.label:SetAnchor(BOTTOMRIGHT, QSB, nil, 0, -ActionBar.SV.PotionTimerLabelPosition)
+    uiQuickSlot.label:SetAnchor(GameConstants.TOPLEFT, QSB)
+    uiQuickSlot.label:SetAnchor(GameConstants.BOTTOMRIGHT, QSB, nil, 0, -ActionBar.SV.PotionTimerLabelPosition)
 end
 
 -- -----------------------------------------------------------------------------
@@ -2376,7 +2414,7 @@ function ActionBar.OnReticleTargetChanged()
 
     local unitTag = "reticleover"
 
-    for highlightAbilityId, _effectEndTimeMs in pairs(g_toggledSlotsRemain) do
+    for highlightAbilityId, _effectEndTimeMs in LuaFunctions.pairs(g_toggledSlotsRemain) do
         if ((g_toggledSlotsFront[highlightAbilityId] and g_uiCustomToggle[g_toggledSlotsFront[highlightAbilityId]]) or (g_toggledSlotsBack[highlightAbilityId] and g_uiCustomToggle[g_toggledSlotsBack[highlightAbilityId]])) and not (g_toggledSlotsPlayer[highlightAbilityId] or g_barNoRemove[highlightAbilityId]) then
             if g_toggledSlotsFront[highlightAbilityId] and g_uiCustomToggle[g_toggledSlotsFront[highlightAbilityId]] then
                 local slotNum = g_toggledSlotsFront[highlightAbilityId]
@@ -2394,9 +2432,9 @@ function ActionBar.OnReticleTargetChanged()
         end
     end
 
-    if DoesUnitExist("reticleover") then
+    if GameFunctions.DoesUnitExist("reticleover") then
         -- Fill it again
-        for i = 1, GetNumBuffs(unitTag) do
+        for i = 1, GameFunctions.GetNumBuffs(unitTag) do
             local unitName = GetRawUnitName(unitTag)
             local buffName, timeStarted, timeEnding, buffSlot, stackCount, iconFilename, buffType, effectType, abilityType, statusEffectType, abilityId, canClickOff, castByPlayer
             buffName, timeStarted, timeEnding, buffSlot, stackCount, iconFilename, buffType, effectType, abilityType, statusEffectType, abilityId, canClickOff, castByPlayer = GetUnitBuffInfo(unitTag, i)
@@ -2450,7 +2488,7 @@ function ActionBar.BarHighlightSwap(abilityId)
     if not fadeCheckConfig then return end
 
     local unitTag = fadeCheckConfig.unitTag
-    if not DoesUnitExist(unitTag) then return end
+    if not GameFunctions.DoesUnitExist(unitTag) then return end
 
     -- Path 1: Fake duration. duration and durationMod are ability IDs; GetUpdatedAbilityDuration returns ms. Result: duration_ms - durationMod_ms.
     local duration = fadeCheckConfig.duration or 0
@@ -2459,7 +2497,7 @@ function ActionBar.BarHighlightSwap(abilityId)
         local fakeDuration = GetUpdatedAbilityDuration(duration) - GetUpdatedAbilityDuration(durationMod)
         local timeStarted = GetGameTimeSeconds()
         local timeEnding = timeStarted + (fakeDuration * 0.001)
-        ActionBar.OnEffectChanged(EFFECT_RESULT_GAINED, nil, nil, unitTag, timeStarted, timeEnding, 0, nil, nil, 1, ABILITY_TYPE_BONUS, 0, nil, nil, abilityId, 1, true, nil)
+        ActionBar.OnEffectChanged(GameConstants.EFFECT_RESULT_GAINED, nil, nil, unitTag, timeStarted, timeEnding, 0, nil, nil, 1, ABILITY_TYPE_BONUS, 0, nil, nil, abilityId, 1, true, nil)
         return
     end
 
@@ -2479,11 +2517,11 @@ function ActionBar.BarHighlightSwap(abilityId)
         checks[#checks + 1] = { abilityId = fallbackAbilityId3, unitTag = unitTag }
     end
 
-    for _, buffCheck in ipairs(checks) do
-        for i = 1, GetNumBuffs(buffCheck.unitTag) do
+    for _, buffCheck in LuaFunctions.ipairs(checks) do
+        for i = 1, GameFunctions.GetNumBuffs(buffCheck.unitTag) do
             local buffName, timeStarted, timeEnding, buffSlot, stackCount, iconFilename, buffType, effectType, abilityType, statusEffectType, abilityIdNew, canClickOff, castByPlayer = GetUnitBuffInfo(buffCheck.unitTag, i)
             if buffCheck.abilityId == abilityIdNew and castByPlayer then
-                ActionBar.OnEffectChanged(EFFECT_RESULT_GAINED, nil, nil, buffCheck.unitTag, timeStarted, timeEnding, stackCount, nil, buffType, effectType, abilityType, statusEffectType, nil, nil, abilityId, COMBAT_UNIT_TYPE_PLAYER, true, nil)
+                ActionBar.OnEffectChanged(GameConstants.EFFECT_RESULT_GAINED, nil, nil, buffCheck.unitTag, timeStarted, timeEnding, stackCount, nil, buffType, effectType, abilityType, statusEffectType, nil, nil, abilityId, GameConstants.COMBAT_UNIT_TYPE_PLAYER, true, nil)
                 return
             end
         end
@@ -2557,10 +2595,10 @@ local function ClearSkullChargeStacks(trackId)
 end
 
 local function ReadSkullChargeStackFromPlayerBuff(trackId)
-    if not DoesUnitExist("player") then
+    if not GameFunctions.DoesUnitExist("player") then
         return nil
     end
-    for i = 1, GetNumBuffs("player") do
+    for i = 1, GameFunctions.GetNumBuffs("player") do
         local _, _, _, _, stackCount, _, _, _, _, _, abilityIdNew, _, castByPlayer = GetUnitBuffInfo("player", i)
         if abilityIdNew == trackId and castByPlayer and stackCount and stackCount > 0 then
             return stackCount
@@ -2576,7 +2614,7 @@ local function ApplySkullChargeStacks(trackId, rawStack)
         return
     end
     g_toggledSlotsStack[trackId] = displayStack
-    local currentTimeMs = GetGameTimeMilliseconds()
+    local currentTimeMs = GameFunctions.GetGameTimeMilliseconds()
     if g_barCombatStackNoExpire[trackId] then
         g_toggledSlotsRemain[trackId] = currentTimeMs + BAR_COMBAT_STACK_PLACEHOLDER_REMAIN_MS
     end
@@ -2631,7 +2669,7 @@ end
 
 --- @param fn fun(slottedId: integer)
 local function ForEachSlottedTauntOnBar(fn)
-    for slottedId in pairs(g_barTauntSlotted) do
+    for slottedId in LuaFunctions.pairs(g_barTauntSlotted) do
         if g_toggledSlotsFront[slottedId] or g_toggledSlotsBack[slottedId] then
             fn(slottedId)
         end
@@ -2644,7 +2682,7 @@ local function ApplyTauntDebuffToSlottedHighlights(endTime)
     if not ActionBar.SV.ShowToggled then
         return
     end
-    local currentTime = GetGameTimeMilliseconds()
+    local currentTime = GameFunctions.GetGameTimeMilliseconds()
     local newRemain = 1000 * endTime
     ForEachSlottedTauntOnBar(function (slottedId)
         g_toggledSlotsRemain[slottedId] = newRemain
@@ -2675,7 +2713,7 @@ ClearBarHighlightCombatStacks = function (combatTrackAbilityId)
     if ActionBar.SV.BarShowLabel then
         SetToggledStackLabels(combatTrackAbilityId, nil)
     end
-    for slottedId, override in pairs(Effects.BarHighlightOverride) do
+    for slottedId, override in LuaFunctions.pairs(Effects.BarHighlightOverride) do
         if override.newId == combatTrackAbilityId then
             g_toggledSlotsStack[slottedId] = nil
             g_toggledSlotsRemain[slottedId] = nil
@@ -2696,7 +2734,7 @@ DecrementBarHighlightCombatStack = function (combatTrackAbilityId)
     stacks = stacks - 1
     g_toggledSlotsStack[combatTrackAbilityId] = stacks > 0 and stacks or nil
 
-    local currentTimeMs = GetGameTimeMilliseconds()
+    local currentTimeMs = GameFunctions.GetGameTimeMilliseconds()
     if not g_toggledSlotsStack[combatTrackAbilityId] then
         g_toggledSlotsRemain[combatTrackAbilityId] = nil
         HideToggledSlots(combatTrackAbilityId)
@@ -2706,7 +2744,7 @@ DecrementBarHighlightCombatStack = function (combatTrackAbilityId)
     if ActionBar.SV.BarShowLabel and g_barCombatStackMax[combatTrackAbilityId] then
         SetToggledStackLabels(combatTrackAbilityId, g_toggledSlotsStack[combatTrackAbilityId])
     end
-    for slottedId, override in pairs(Effects.BarHighlightOverride) do
+    for slottedId, override in LuaFunctions.pairs(Effects.BarHighlightOverride) do
         if override.newId == combatTrackAbilityId then
             g_toggledSlotsStack[slottedId] = g_toggledSlotsStack[combatTrackAbilityId]
             if ActionBar.SV.BarShowLabel then
@@ -2725,10 +2763,10 @@ end
 --- @param unitTag string
 --- @return integer|nil
 local function ReadPlayerBuffStacksForTrack(trackId, unitTag)
-    if unitTag ~= "player" or not DoesUnitExist(unitTag) then
+    if unitTag ~= "player" or not GameFunctions.DoesUnitExist(unitTag) then
         return nil
     end
-    for i = 1, GetNumBuffs(unitTag) do
+    for i = 1, GameFunctions.GetNumBuffs(unitTag) do
         local _, _, _, _, buffStacks, _, _, _, _, _, abilityIdNew, _, castByPlayer = GetUnitBuffInfo(unitTag, i)
         if abilityIdNew == trackId and castByPlayer and buffStacks and buffStacks > 0 then
             local maxStack = g_barCombatStackMax[trackId]
@@ -2761,8 +2799,8 @@ local function ApplyGrimFocusBarStacks(trackId, stackCount)
     if Effects.BarHighlightStackBuffOnly and Effects.BarHighlightStackBuffOnly[trackId] then
         stackCount = ReadPlayerBuffStacksForTrack(trackId, "player")
     elseif not stackCount or stackCount <= 0 then
-        if DoesUnitExist("player") then
-            for i = 1, GetNumBuffs("player") do
+        if GameFunctions.DoesUnitExist("player") then
+            for i = 1, GameFunctions.GetNumBuffs("player") do
                 local _, _, _, _, buffStacks, _, _, _, _, _, abilityIdNew, _, castByPlayer = GetUnitBuffInfo("player", i)
                 if abilityIdNew == trackId and castByPlayer and buffStacks and buffStacks > 0 then
                     stackCount = buffStacks
@@ -2774,10 +2812,10 @@ local function ApplyGrimFocusBarStacks(trackId, stackCount)
     if not stackCount or stackCount <= 0 then
         return
     end
-    local currentTimeMs = GetGameTimeMilliseconds()
+    local currentTimeMs = GameFunctions.GetGameTimeMilliseconds()
     g_toggledSlotsStack[trackId] = stackCount
     g_toggledSlotsRemain[trackId] = currentTimeMs + BAR_COMBAT_STACK_PLACEHOLDER_REMAIN_MS
-    for slottedId in pairs(isStackBaseAbility) do
+    for slottedId in LuaFunctions.pairs(isStackBaseAbility) do
         local override = Effects.BarHighlightOverride[slottedId]
         if override and override.newId == trackId then
             g_toggledSlotsStack[slottedId] = stackCount
@@ -2807,8 +2845,8 @@ local function PlayProcSoundAtStacks(abilityId, stackCount)
     end
     local t1, t2 = thresholds[1], thresholds[2]
     if (stackCount == t1 or stackCount == t2) and not g_boundArmamentsPlayed[abilityId][stackCount] then
-        PlaySound(g_ProcSound)
-        PlaySound(g_ProcSound)
+        GameFunctions.PlaySound(g_ProcSound)
+        GameFunctions.PlaySound(g_ProcSound)
         g_boundArmamentsPlayed[abilityId][stackCount] = true
     end
     if stackCount < t1 then
@@ -2829,7 +2867,7 @@ end
 --- Handle ground effect FADED: mine stack decrement, stack labels, HideSlot when stacks reach 0, or non-mine fade.
 local function OnGroundEffectFaded(abilityId)
     if abilityId == 32958 then return end -- Ignore Shifting Standard
-    local currentTime = GetGameTimeMilliseconds()
+    local currentTime = GameFunctions.GetGameTimeMilliseconds()
     if g_protectAbilityRemoval[abilityId] and g_protectAbilityRemoval[abilityId] >= currentTime then return end
 
     if Effects.IsGroundMineAura[abilityId] or Effects.IsGroundMineStack[abilityId] then
@@ -2857,7 +2895,7 @@ end
 --- Handle ground effect GAINED: mine stack init, ShowSlot.
 local function OnGroundEffectGained(abilityId, endTime, stackCount)
     if g_mineNoTurnOff[abilityId] then g_mineNoTurnOff[abilityId] = nil end
-    local currentTime = GetGameTimeMilliseconds()
+    local currentTime = GameFunctions.GetGameTimeMilliseconds()
     g_protectAbilityRemoval[abilityId] = currentTime + 150
 
     if Effects.IsGroundMineAura[abilityId] then
@@ -2881,10 +2919,10 @@ local BAR_SLOTTED_MAJOR_CAP_TOLERANCE_MS = 1000
 
 --- True when the player still has a player-cast buff with this ability id (shared majors refresh with FADE then GAIN).
 local function PlayerStillHasCastBuff(unitTag, buffAbilityId)
-    if not DoesUnitExist(unitTag) then
+    if not GameFunctions.DoesUnitExist(unitTag) then
         return false
     end
-    for buffIndex = 1, GetNumBuffs(unitTag) do
+    for buffIndex = 1, GameFunctions.GetNumBuffs(unitTag) do
         local _, _, _, _, _, _, _, _, _, _, abilityIdOnBuff, _, castByPlayer = GetUnitBuffInfo(unitTag, buffIndex)
         if abilityIdOnBuff == buffAbilityId and castByPlayer then
             return true
@@ -2899,7 +2937,7 @@ local function ClearSlottedMajorDisplayCap(majorDisplayAbilityId)
     if not capTable then
         return
     end
-    for slottedAbilityId in pairs(capTable) do
+    for slottedAbilityId in LuaFunctions.pairs(capTable) do
         if g_toggledSlotsRemain[slottedAbilityId] then
             g_toggledSlotsRemain[slottedAbilityId] = nil
             if not isStackBaseAbility[slottedAbilityId] then
@@ -2920,12 +2958,12 @@ local function ApplySlottedMajorDisplayCap(majorDisplayAbilityId, unitTag, endTi
         return
     end
     local remainEndMs = 1000 * endTime
-    local currentTimeMs = GetGameTimeMilliseconds()
+    local currentTimeMs = GameFunctions.GetGameTimeMilliseconds()
     local incomingRemainMs = remainEndMs - currentTimeMs
     if incomingRemainMs <= 0 then
         return
     end
-    for slottedAbilityId, capMs in pairs(capTable) do
+    for slottedAbilityId, capMs in LuaFunctions.pairs(capTable) do
         if incomingRemainMs <= capMs + BAR_SLOTTED_MAJOR_CAP_TOLERANCE_MS then
             if g_toggledSlotsFront[slottedAbilityId] or g_toggledSlotsBack[slottedAbilityId] then
                 g_toggledSlotsRemain[slottedAbilityId] = remainEndMs
@@ -2938,7 +2976,7 @@ end
 --- Handle non-ground effect FADED: Grim Focus stack clear, proc stop, toggle hide, BarHighlightSwap.
 local function OnEffectFaded(abilityId)
     if isStackCounter[abilityId] then
-        for stackBaseAbilityId in pairs(isStackBaseAbility) do
+        for stackBaseAbilityId in LuaFunctions.pairs(isStackBaseAbility) do
             local override = Effects.BarHighlightOverride[stackBaseAbilityId]
             if override and override.newId and IsGrimFocusTrack(override.newId) then
                 ApplyGrimFocusBarStacks(override.newId, nil)
@@ -2946,7 +2984,7 @@ local function OnEffectFaded(abilityId)
         end
     elseif IsGrimFocusTrack(abilityId) then
         g_toggledSlotsStack[abilityId] = nil
-        for slottedId in pairs(isStackBaseAbility) do
+        for slottedId in LuaFunctions.pairs(isStackBaseAbility) do
             local override = Effects.BarHighlightOverride[slottedId]
             if override and override.newId == abilityId then
                 g_toggledSlotsStack[slottedId] = nil
@@ -2999,14 +3037,14 @@ local function OnEffectGained(abilityId, unitTag, endTime, stackCount, changeTyp
 
     if g_triggeredSlotsFront[abilityId] or g_triggeredSlotsBack[abilityId] then
         if ActionBar.SV.ShowTriggered then
-            local currentTime = GetGameTimeMilliseconds()
+            local currentTime = GameFunctions.GetGameTimeMilliseconds()
             if ActionBar.SV.ProcEnableSound and unitTag == "player" and g_triggeredSlotsFront[abilityId] then
-                if abilityId == 46327 and changeType == EFFECT_RESULT_GAINED then
-                    PlaySound(g_ProcSound)
-                    PlaySound(g_ProcSound)
+                if abilityId == 46327 and changeType == GameConstants.EFFECT_RESULT_GAINED then
+                    GameFunctions.PlaySound(g_ProcSound)
+                    GameFunctions.PlaySound(g_ProcSound)
                 else
-                    PlaySound(g_ProcSound)
-                    PlaySound(g_ProcSound)
+                    GameFunctions.PlaySound(g_ProcSound)
+                    GameFunctions.PlaySound(g_ProcSound)
                 end
             end
             g_triggeredSlotsRemain[abilityId] = 1000 * endTime
@@ -3034,14 +3072,14 @@ local function OnEffectGained(abilityId, unitTag, endTime, stackCount, changeTyp
                     local skullSource = GetSkullChargeSource(abilityId)
                     if stackCount and stackCount > 0 then
                         ApplySkullChargeStacks(abilityId, stackCount)
-                    elseif skullSource == "trackBuff" and (passThrough or (changeType == EFFECT_RESULT_GAINED and unitTag == "player")) then
+                    elseif skullSource == "trackBuff" and (passThrough or (changeType == GameConstants.EFFECT_RESULT_GAINED and unitTag == "player")) then
                         local buffStacks = ReadSkullChargeStackFromPlayerBuff(abilityId)
                         if buffStacks and buffStacks > 0 then
                             ApplySkullChargeStacks(abilityId, buffStacks)
                         else
                             local keepStacks = g_toggledSlotsStack[abilityId] and g_toggledSlotsStack[abilityId] > 0
                             if keepStacks then
-                                ShowToggledSlots(abilityId, GetGameTimeMilliseconds())
+                                ShowToggledSlots(abilityId, GameFunctions.GetGameTimeMilliseconds())
                                 UpdateSkullProcState(abilityId)
                             end
                         end
@@ -3052,7 +3090,7 @@ local function OnEffectGained(abilityId, unitTag, endTime, stackCount, changeTyp
                         else
                             local keepStacks = g_toggledSlotsStack[abilityId] and g_toggledSlotsStack[abilityId] > 0
                             if keepStacks then
-                                ShowToggledSlots(abilityId, GetGameTimeMilliseconds())
+                                ShowToggledSlots(abilityId, GameFunctions.GetGameTimeMilliseconds())
                                 UpdateSkullProcState(abilityId)
                             end
                         end
@@ -3061,7 +3099,7 @@ local function OnEffectGained(abilityId, unitTag, endTime, stackCount, changeTyp
                     local zeroMode = g_barCombatStackZeroEffect[abilityId]
                     local keepStacks = g_toggledSlotsStack[abilityId] and g_toggledSlotsStack[abilityId] > 0
                     if zeroMode == "keep" and (g_toggledSlotsRemain[abilityId] or (g_barCombatStackNoExpire[abilityId] and keepStacks)) then
-                        ShowToggledSlots(abilityId, GetGameTimeMilliseconds())
+                        ShowToggledSlots(abilityId, GameFunctions.GetGameTimeMilliseconds())
                     elseif zeroMode == "clear" then
                         ClearBarHighlightCombatStacks(abilityId)
                     end
@@ -3074,7 +3112,7 @@ local function OnEffectGained(abilityId, unitTag, endTime, stackCount, changeTyp
                             ClearBarHighlightCombatStacks(abilityId)
                         end
                     else
-                        local currentTime = GetGameTimeMilliseconds()
+                        local currentTime = GameFunctions.GetGameTimeMilliseconds()
                         if g_barCombatStackNoExpire[abilityId] then
                             g_toggledSlotsRemain[abilityId] = currentTime + BAR_COMBAT_STACK_PLACEHOLDER_REMAIN_MS
                         else
@@ -3103,7 +3141,7 @@ local function OnEffectGained(abilityId, unitTag, endTime, stackCount, changeTyp
                     PlayProcSoundAtStacks(abilityId, stackCount)
                 end
             else
-                local currentTime = GetGameTimeMilliseconds()
+                local currentTime = GameFunctions.GetGameTimeMilliseconds()
                 local newRemain = 1000 * endTime
                 if g_barCombatTrackRemainOnSlotted[abilityId] and g_toggledSlotsRemain[abilityId] and g_toggledSlotsRemain[abilityId] > currentTime then
                     if newRemain > g_toggledSlotsRemain[abilityId] then
@@ -3131,12 +3169,12 @@ local function OnEffectGained(abilityId, unitTag, endTime, stackCount, changeTyp
             end
             return
         end
-        local currentTimeMs = GetGameTimeMilliseconds()
+        local currentTimeMs = GameFunctions.GetGameTimeMilliseconds()
         g_toggledSlotsStack[abilityId] = displayStacks
         if g_barCombatStackNoExpire[abilityId] then
             g_toggledSlotsRemain[abilityId] = currentTimeMs + BAR_COMBAT_STACK_PLACEHOLDER_REMAIN_MS
         end
-        for slottedId, override in pairs(Effects.BarHighlightOverride) do
+        for slottedId, override in LuaFunctions.pairs(Effects.BarHighlightOverride) do
             if override.newId == abilityId then
                 g_toggledSlotsStack[slottedId] = displayStacks
                 local slotNum = g_toggledSlotsFront[slottedId] or g_toggledSlotsBack[slottedId]
@@ -3186,7 +3224,7 @@ function ActionBar.OnEffectChanged(changeType, effectSlot, effectName, unitTag, 
         end
     end
     -- Bail out if this effect wasn't cast by the player.
-    if sourceType ~= COMBAT_UNIT_TYPE_PLAYER then
+    if sourceType ~= GameConstants.COMBAT_UNIT_TYPE_PLAYER then
         return
     end
 
@@ -3204,13 +3242,13 @@ function ActionBar.OnEffectChanged(changeType, effectSlot, effectName, unitTag, 
     end
 
     -- Update ultimate label on vampire stage change.
-    if Effects.IsVamp[abilityId] and changeType == EFFECT_RESULT_GAINED then
+    if Effects.IsVamp[abilityId] and changeType == GameConstants.EFFECT_RESULT_GAINED then
         ActionBar.UpdateUltimateLabel()
     end
 
     -- If this effect is on the player than as long as it remains it won't fade when we mouseover another target.
     if unitTag == "player" then
-        if changeType ~= EFFECT_RESULT_FADED then
+        if changeType ~= GameConstants.EFFECT_RESULT_FADED then
             g_toggledSlotsPlayer[abilityId] = true
         else
             g_toggledSlotsPlayer[abilityId] = nil
@@ -3219,7 +3257,7 @@ function ActionBar.OnEffectChanged(changeType, effectSlot, effectName, unitTag, 
 
     if (Effects.EffectGroundDisplay[abilityId] or Effects.LinkedGroundMine[abilityId]) and not passThrough then
         if Effects.LinkedGroundMine[abilityId] then abilityId = Effects.LinkedGroundMine[abilityId] end
-        if changeType == EFFECT_RESULT_FADED then
+        if changeType == GameConstants.EFFECT_RESULT_FADED then
             OnGroundEffectFaded(abilityId)
         else
             OnGroundEffectGained(abilityId, endTime, stackCount)
@@ -3242,7 +3280,7 @@ function ActionBar.OnEffectChanged(changeType, effectSlot, effectName, unitTag, 
     if unitTag ~= "player" and unitTag ~= "reticleover" then return end
 
     if g_barTauntDebuffId and abilityId == g_barTauntDebuffId and unitTag == "reticleover" then
-        if changeType == EFFECT_RESULT_FADED then
+        if changeType == GameConstants.EFFECT_RESULT_FADED then
             ClearTauntDebuffFromSlottedHighlights()
         else
             ApplyTauntDebuffToSlottedHighlights(endTime)
@@ -3251,11 +3289,11 @@ function ActionBar.OnEffectChanged(changeType, effectSlot, effectName, unitTag, 
     end
 
     if  Effects.BarHighlightIgnoreBarStackEvent and Effects.BarHighlightIgnoreBarStackEvent[abilityId]
-    and changeType ~= EFFECT_RESULT_FADED then
+    and changeType ~= GameConstants.EFFECT_RESULT_FADED then
         return
     end
 
-    if changeType == EFFECT_RESULT_FADED then
+    if changeType == GameConstants.EFFECT_RESULT_FADED then
         OnEffectFaded(abilityId)
     else
         OnEffectGained(abilityId, unitTag, endTime, stackCount, changeType, passThrough)
@@ -3352,9 +3390,9 @@ end
 
 --- - **EVENT_COMBAT_EVENT ** (ultimate generation, trap beast ground-mine handling)
 function ActionBar.OnCombatEvent(result, isError, abilityName, abilityGraphic, abilityActionSlotType, sourceName, sourceType, targetName, targetType, hitValue, powerType, damageType, log, sourceUnitId, targetUnitId, abilityId, overflow)
-    if ActionBar.SV.UltimateGeneration and uiUltimate.NotFull and ((result == ACTION_RESULT_BLOCKED_DAMAGE and targetType == COMBAT_UNIT_TYPE_PLAYER) or (Effects.IsWeaponAttack[abilityName] and sourceType == COMBAT_UNIT_TYPE_PLAYER and targetName ~= "")) then
+    if ActionBar.SV.UltimateGeneration and uiUltimate.NotFull and ((result == ACTION_RESULT_BLOCKED_DAMAGE and targetType == GameConstants.COMBAT_UNIT_TYPE_PLAYER) or (Effects.IsWeaponAttack[abilityName] and sourceType == GameConstants.COMBAT_UNIT_TYPE_PLAYER and targetName ~= "")) then
         uiUltimate.Texture:SetHidden(false)
-        uiUltimate.FadeTime = GetGameTimeMilliseconds() + 8000
+        uiUltimate.FadeTime = GameFunctions.GetGameTimeMilliseconds() + 8000
     end
 
     if Effects.IsGroundMineDamage[abilityId] then
@@ -3386,7 +3424,7 @@ local function GetCombatTrackToggleDurationMs(combatAbilityId, result, hitValue)
         return nil
     end
     if  (result == ACTION_RESULT_BEGIN or result == ACTION_RESULT_EFFECT_GAINED or result == ACTION_RESULT_EFFECT_GAINED_DURATION)
-    and type(hitValue) == "number" and hitValue >= 500 then
+    and LuaFunctions.type(hitValue) == "number" and hitValue >= 500 then
         return hitValue
     end
     return g_barDurationOverride[combatAbilityId] or g_barDurationOverride[combatTrackAbilityId]
@@ -3425,14 +3463,14 @@ end
 --- @param overflow integer
 function ActionBar.OnCombatEventBar(result, isError, abilityName, abilityGraphic, abilityActionSlotType, sourceName, sourceType, targetName, targetType, hitValue, powerType, damageType, log, sourceUnitId, targetUnitId, abilityId, overflow)
     -- If the source/target isn't the player then bail out now.
-    if sourceType ~= COMBAT_UNIT_TYPE_PLAYER and targetType ~= COMBAT_UNIT_TYPE_PLAYER then
+    if sourceType ~= GameConstants.COMBAT_UNIT_TYPE_PLAYER and targetType ~= GameConstants.COMBAT_UNIT_TYPE_PLAYER then
         return
     end
 
     local combatAbilityId = abilityId
     local barAbilityId = g_barCombatEventRemap[abilityId] or abilityId
 
-    if  not isError and sourceType == COMBAT_UNIT_TYPE_PLAYER
+    if  not isError and sourceType == GameConstants.COMBAT_UNIT_TYPE_PLAYER
     and (result == ACTION_RESULT_DAMAGE or result == ACTION_RESULT_CRITICAL_DAMAGE) then
         local chargeTrackAbilityId = g_barConsumeStackOnDamage[abilityId]
         if chargeTrackAbilityId then
@@ -3440,14 +3478,14 @@ function ActionBar.OnCombatEventBar(result, isError, abilityName, abilityGraphic
         end
     end
 
-    if sourceType == COMBAT_UNIT_TYPE_PLAYER and targetType == COMBAT_UNIT_TYPE_PLAYER then
+    if sourceType == GameConstants.COMBAT_UNIT_TYPE_PLAYER and targetType == GameConstants.COMBAT_UNIT_TYPE_PLAYER then
         g_toggledSlotsPlayer[barAbilityId] = true
     end
 
     -- Special handling for Crystallized Shield + Morphs
     if abilityId == 86135 or abilityId == 86139 or abilityId == 86143 then
         -- Make sure this event occured on the player only. If we hit another Warden's shield we don't want to change stack count.
-        if result == ACTION_RESULT_DAMAGE_SHIELDED and targetType == COMBAT_UNIT_TYPE_PLAYER then
+        if result == ACTION_RESULT_DAMAGE_SHIELDED and targetType == GameConstants.COMBAT_UNIT_TYPE_PLAYER then
             if g_toggledSlotsFront[abilityId] or g_toggledSlotsBack[abilityId] then
                 -- Reduce stack by one
                 if g_toggledSlotsStack[abilityId] then
@@ -3495,7 +3533,7 @@ function ActionBar.OnCombatEventBar(result, isError, abilityName, abilityGraphic
                 local skullStacksFromCombat = not (skullChargeSource == "trackBuff" and combatAbilityId ~= barAbilityId)
                 if maxStack then
                     -- combatTrack stack buff: hitValue = stack count (EFFECT_GAINED) or duration ms (EFFECT_GAINED_DURATION).
-                    if result == ACTION_RESULT_EFFECT_GAINED_DURATION and type(hitValue) == "number" and hitValue >= 500 then
+                    if result == ACTION_RESULT_EFFECT_GAINED_DURATION and LuaFunctions.type(hitValue) == "number" and hitValue >= 500 then
                         local buffOnlyTrack = Effects.BarHighlightStackBuffOnly and Effects.BarHighlightStackBuffOnly[barAbilityId]
                         local durationStacks = buffOnlyTrack and ResolveBarHighlightStacks(barAbilityId, "player", nil)
                         if not buffOnlyTrack or (durationStacks and durationStacks > 0) then
@@ -3512,7 +3550,7 @@ function ActionBar.OnCombatEventBar(result, isError, abilityName, abilityGraphic
                                 end
                             end
                         end
-                    elseif result == ACTION_RESULT_EFFECT_GAINED and type(hitValue) == "number" and hitValue > 0 and hitValue <= maxStack then
+                    elseif result == ACTION_RESULT_EFFECT_GAINED and LuaFunctions.type(hitValue) == "number" and hitValue > 0 and hitValue <= maxStack then
                         if isSkullChargeTrack and skullStacksFromCombat then
                             ApplySkullChargeStacks(barAbilityId, hitValue)
                             skipToggleShow = true
@@ -3561,7 +3599,7 @@ function ActionBar.OnCombatEventBar(result, isError, abilityName, abilityGraphic
                 else
                     local durationMs = GetCombatTrackToggleDurationMs(abilityId, result, hitValue)
                     if not durationMs or durationMs <= 0 then
-                        if result == ACTION_RESULT_EFFECT_GAINED_DURATION and type(hitValue) == "number" and hitValue >= 500 then
+                        if result == ACTION_RESULT_EFFECT_GAINED_DURATION and LuaFunctions.type(hitValue) == "number" and hitValue >= 500 then
                             durationMs = hitValue
                         else
                             durationMs = GetUpdatedAbilityDuration(barAbilityId)
@@ -3600,7 +3638,7 @@ function ActionBar.OnCombatEventBar(result, isError, abilityName, abilityGraphic
                     end
                 elseif Effects.BarHighlightStackBuffOnly and Effects.BarHighlightStackBuffOnly[barAbilityId] then
                     HideToggledSlots(barAbilityId)
-                    for slottedId, override in pairs(Effects.BarHighlightOverride) do
+                    for slottedId, override in LuaFunctions.pairs(Effects.BarHighlightOverride) do
                         if override.newId == barAbilityId then
                             HideToggledSlots(slottedId)
                         end
@@ -3629,7 +3667,7 @@ function ActionBar.OnCombatEventBar(result, isError, abilityName, abilityGraphic
             g_toggledSlotsRemain[barAbilityId] = nil
             g_toggledSlotsStack[barAbilityId] = nil
         end
-        if Effects.BarHighlightCheckOnFade[barAbilityId] and targetType == COMBAT_UNIT_TYPE_PLAYER then
+        if Effects.BarHighlightCheckOnFade[barAbilityId] and targetType == GameConstants.COMBAT_UNIT_TYPE_PLAYER then
             ActionBar.BarHighlightSwap(barAbilityId)
         end
     end
@@ -3679,12 +3717,12 @@ function ActionBar.BarSlotUpdate(slotNum, wasFullUpdate, onlyProc)
     end
 
     -- Remove saved triggered proc information
-    for abilityId, slot in pairs(g_triggeredSlotsFront) do
+    for abilityId, slot in LuaFunctions.pairs(g_triggeredSlotsFront) do
         if (slot == slotNum) then
             g_triggeredSlotsFront[abilityId] = nil
         end
     end
-    for abilityId, slot in pairs(g_triggeredSlotsBack) do
+    for abilityId, slot in LuaFunctions.pairs(g_triggeredSlotsBack) do
         if (slot == slotNum) then
             g_triggeredSlotsBack[abilityId] = nil
         end
@@ -3698,12 +3736,12 @@ function ActionBar.BarSlotUpdate(slotNum, wasFullUpdate, onlyProc)
 
     if onlyProc == false then
         -- Remove custom toggle information and custom highlight
-        for abilityId, slot in pairs(g_toggledSlotsFront) do
+        for abilityId, slot in LuaFunctions.pairs(g_toggledSlotsFront) do
             if (slot == slotNum) then
                 g_toggledSlotsFront[abilityId] = nil
             end
         end
-        for abilityId, slot in pairs(g_toggledSlotsBack) do
+        for abilityId, slot in LuaFunctions.pairs(g_toggledSlotsBack) do
             if (slot == slotNum) then
                 g_toggledSlotsBack[abilityId] = nil
             end
@@ -3719,7 +3757,7 @@ function ActionBar.BarSlotUpdate(slotNum, wasFullUpdate, onlyProc)
     local hotbarCategory
     if slotNum > BACKBAR_INDEX_OFFSET then
         physicalSlotNum = slotNum - BACKBAR_INDEX_OFFSET
-        hotbarCategory = g_hotbarCategory == HOTBAR_CATEGORY_BACKUP and HOTBAR_CATEGORY_PRIMARY or HOTBAR_CATEGORY_BACKUP
+        hotbarCategory = g_hotbarCategory == GameConstants.HOTBAR_CATEGORY_BACKUP and HOTBAR_CATEGORY_PRIMARY or GameConstants.HOTBAR_CATEGORY_BACKUP
     else
         physicalSlotNum = slotNum
         hotbarCategory = g_hotbarCategory
@@ -3737,7 +3775,7 @@ function ActionBar.BarSlotUpdate(slotNum, wasFullUpdate, onlyProc)
         local inactiveHotbarCategory = GetInactiveHotbarCategory(ActionBar.GetHotbarCategory())
         abilityId = GetSlotTrueBoundId(slotNum - BACKBAR_INDEX_OFFSET, inactiveHotbarCategory)
 
-        local weaponSlot = inactiveHotbarCategory == HOTBAR_CATEGORY_BACKUP and EQUIP_SLOT_BACKUP_MAIN or EQUIP_SLOT_MAIN_HAND
+        local weaponSlot = inactiveHotbarCategory == GameConstants.HOTBAR_CATEGORY_BACKUP and EQUIP_SLOT_BACKUP_MAIN or EQUIP_SLOT_MAIN_HAND
         local weaponType = GetItemWeaponType(BAG_WORN, weaponSlot)
 
         if weaponType == WEAPONTYPE_FIRE_STAFF or weaponType == WEAPONTYPE_FROST_STAFF or weaponType == WEAPONTYPE_LIGHTNING_STAFF or weaponType == WEAPONTYPE_NONE then
@@ -3784,7 +3822,7 @@ function ActionBar.BarSlotUpdate(slotNum, wasFullUpdate, onlyProc)
     local abilityName = Effects.EffectOverride[abilityId] and Effects.EffectOverride[abilityId].name or GetAbilityName(abilityId, "player") -- GetSlotName(slotNum)
     -- local _, _, channel = GetAbilityCastInfo(abilityId)
     local duration = g_barDurationOverride[slottedAbilityId] or GetUpdatedAbilityDuration(durationAbilityId)
-    local currentTime = GetGameTimeMilliseconds()
+    local currentTime = GameFunctions.GetGameTimeMilliseconds()
 
     local triggeredSlots
     if slotNum > BACKBAR_INDEX_OFFSET then
@@ -3800,8 +3838,8 @@ function ActionBar.BarSlotUpdate(slotNum, wasFullUpdate, onlyProc)
             ActionBar.PlayProcAnimations(slotNum)
             if ActionBar.SV.ProcEnableSound then
                 if not wasFullUpdate and not g_disableProcSound[slotNum] then
-                    PlaySound(g_ProcSound)
-                    PlaySound(g_ProcSound)
+                    GameFunctions.PlaySound(g_ProcSound)
+                    GameFunctions.PlaySound(g_ProcSound)
                     -- Only play a proc sound every 3 seconds (matches Power Lash cd)
                     g_disableProcSound[slotNum] = true
                     zo_callLater(function ()
@@ -3913,7 +3951,7 @@ end
 
 --- Mirrors ZOS UpdateAllSlotsForActiveHotbar timerSwapAnimation / stackCountSwapAnimation on LUIE bar labels.
 local function PlaySwapLabelFadeAnimations()
-    for _, customToggleControl in pairs(g_uiCustomToggle) do
+    for _, customToggleControl in LuaFunctions.pairs(g_uiCustomToggle) do
         if customToggleControl ~= true then
             if customToggleControl.labelSwapAnimation then
                 customToggleControl.labelSwapAnimation:PlayFromStart()
@@ -3923,7 +3961,7 @@ local function PlaySwapLabelFadeAnimations()
             end
         end
     end
-    for _, procAnimation in pairs(g_uiProcAnimation) do
+    for _, procAnimation in LuaFunctions.pairs(g_uiProcAnimation) do
         if procAnimation ~= true then
             local procLoopTexture = procAnimation.procLoopTexture
             if procLoopTexture and procLoopTexture.labelSwapAnimation then
@@ -3939,7 +3977,7 @@ end
 --- @param activeHotbarCategory HotBarCategory
 function ActionBar.OnActiveHotbarUpdate(didActiveHotbarChange, shouldUpdateAbilityAssignments, activeHotbarCategory)
     if didActiveHotbarChange == true or shouldUpdateAbilityAssignments == true then
-        for _, physicalSlot in pairs(Backbar.GetButtons()) do
+        for _, physicalSlot in LuaFunctions.pairs(Backbar.GetButtons()) do
             if physicalSlot.hotbarSwapAnimation then
                 physicalSlot.noUpdates = true
                 physicalSlot.hotbarSwapAnimation:PlayFromStart()
@@ -3952,7 +3990,7 @@ function ActionBar.OnActiveHotbarUpdate(didActiveHotbarChange, shouldUpdateAbili
     end
     g_activeWeaponSwapInProgress = false
     Backbar.RefreshAllActivationHighlights()
-    UpdateGameFallbackTimers(GetGameTimeMilliseconds(), true)
+    UpdateGameFallbackTimers(GameFunctions.GetGameTimeMilliseconds(), true)
 end
 
 --- - **EVENT_ACTION_SLOTS_ALL_HOTBARS_UPDATED**
@@ -3979,7 +4017,7 @@ function ActionBar.OnSlotsFullUpdate()
         Backbar.SetupBackBarIcons(button, nil)
         ActionBar.BarSlotUpdate(i, true, false)
     end
-    UpdateGameFallbackTimers(GetGameTimeMilliseconds(), true)
+    UpdateGameFallbackTimers(GameFunctions.GetGameTimeMilliseconds(), true)
 end
 
 --- Play proc/ready animation for an action slot<br>
@@ -4005,34 +4043,34 @@ function ActionBar.PlayProcAnimations(slotNum)
 
     -- Get action button
     local actionButton = slotNum < BACKBAR_INDEX_OFFSET
-        and ZO_ActionBar_GetButton(slotNum)
+        and GameFunctions.ZO_ActionBar_GetButton(slotNum)
         or Backbar.GetButton(slotNum)
 
     -- Create proc loop texture from virtual template
-    local procLoopTexture = windowManager:CreateControlFromVirtual("$(parent)Loop_LUIE", actionButton.slot, "ZO_PendingLoop_Glow")
-    procLoopTexture:SetAnchor(TOPLEFT, actionButton.slot:GetNamedChild("FlipCard"))
-    procLoopTexture:SetAnchor(BOTTOMRIGHT, actionButton.slot:GetNamedChild("FlipCard"))
+    local procLoopTexture = GameManagers.windowManager:CreateControlFromVirtual("$(parent)Loop_LUIE", actionButton.slot, "ZO_PendingLoop_Glow")
+    procLoopTexture:SetAnchor(GameConstants.TOPLEFT, actionButton.slot:GetNamedChild("FlipCard"))
+    procLoopTexture:SetAnchor(GameConstants.BOTTOMRIGHT, actionButton.slot:GetNamedChild("FlipCard"))
     procLoopTexture:SetDrawLayer(DL_OVERLAY)
-    procLoopTexture:SetDrawTier(DT_HIGH)
+    procLoopTexture:SetDrawTier(GameConstants.DT_HIGH)
     procLoopTexture:SetHidden(true)
 
     -- Create label control
-    local label = procLoopTexture:CreateControl("$(parent)Label", CT_LABEL)
+    local label = procLoopTexture:CreateControl("$(parent)Label", GameConstants.CT_LABEL)
     label:SetFont(g_barFont or LUIE.Font.GetDefaultFont())
-    label:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
-    label:SetVerticalAlignment(TEXT_ALIGN_CENTER)
-    label:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
-    label:SetAnchor(TOPLEFT, actionButton.slot)
-    label:SetAnchor(BOTTOMRIGHT, actionButton.slot, nil, 0, -ActionBar.SV.BarLabelPosition)
+    label:SetHorizontalAlignment(GameConstants.TEXT_ALIGN_CENTER)
+    label:SetVerticalAlignment(GameConstants.TEXT_ALIGN_CENTER)
+    label:SetWrapMode(GameConstants.TEXT_WRAP_MODE_ELLIPSIS)
+    label:SetAnchor(GameConstants.TOPLEFT, actionButton.slot)
+    label:SetAnchor(GameConstants.BOTTOMRIGHT, actionButton.slot, nil, 0, -ActionBar.SV.BarLabelPosition)
     label:SetDrawLayer(DL_OVERLAY)
-    label:SetDrawTier(DT_HIGH)
+    label:SetDrawTier(GameConstants.DT_HIGH)
     label:SetColor(1, 1, 1, 1)
     label:SetHidden(false)
     procLoopTexture.label = label
-    procLoopTexture.labelSwapAnimation = animationManager:CreateTimelineFromVirtual("TimerSwapAnimation", label)
+    procLoopTexture.labelSwapAnimation = GameManagers.animationManager:CreateTimelineFromVirtual("TimerSwapAnimation", label)
 
     -- Create timeline animation
-    local procLoopTimeline = animationManager:CreateTimelineFromVirtual("UltimateReadyLoop", procLoopTexture)
+    local procLoopTimeline = GameManagers.animationManager:CreateTimelineFromVirtual("UltimateReadyLoop", procLoopTexture)
     procLoopTimeline.procLoopTexture = procLoopTexture
     procLoopTimeline:SetHandler("OnPlay", function ()
         procLoopTexture:SetHidden(false)
@@ -4103,52 +4141,52 @@ function ActionBar.ShowCustomToggle(slotNum)
 
     -- Get action button
     local actionButton = slotNum < BACKBAR_INDEX_OFFSET
-        and ZO_ActionBar_GetButton(slotNum)
+        and GameFunctions.ZO_ActionBar_GetButton(slotNum)
         or Backbar.GetButton(slotNum)
 
     -- Create toggle frame
     local toggleFrame = actionButton.slot:CreateControl("$(parent)Toggle_LUIE", CT_TEXTURE)
-    toggleFrame:SetAnchor(TOPLEFT, actionButton.slot:GetNamedChild("FlipCard"))
-    toggleFrame:SetAnchor(BOTTOMRIGHT, actionButton.slot:GetNamedChild("FlipCard"))
+    toggleFrame:SetAnchor(GameConstants.TOPLEFT, actionButton.slot:GetNamedChild("FlipCard"))
+    toggleFrame:SetAnchor(GameConstants.BOTTOMRIGHT, actionButton.slot:GetNamedChild("FlipCard"))
     toggleFrame:SetTexture("/esoui/art/actionbar/actionslot_toggledon.dds")
     toggleFrame:SetBlendMode(TEX_BLEND_MODE_ADD)
     toggleFrame:SetDrawLayer(DL_BACKGROUND)
     toggleFrame:SetDrawLevel(actionButton.slot:GetDrawLevel() + 1)
-    toggleFrame:SetDrawTier(DT_HIGH)
+    toggleFrame:SetDrawTier(GameConstants.DT_HIGH)
     toggleFrame:SetColor(0.5, 1, 0.5, 1)
 
     -- Create label control
-    local label = toggleFrame:CreateControl("$(parent)Label", CT_LABEL)
+    local label = toggleFrame:CreateControl("$(parent)Label", GameConstants.CT_LABEL)
     label:SetFont(g_barFont or LUIE.Font.GetDefaultFont())
-    label:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
-    label:SetVerticalAlignment(TEXT_ALIGN_CENTER)
-    label:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
-    label:SetAnchor(TOPLEFT, actionButton.slot)
-    label:SetAnchor(BOTTOMRIGHT, actionButton.slot, nil, 0, -ActionBar.SV.BarLabelPosition)
+    label:SetHorizontalAlignment(GameConstants.TEXT_ALIGN_CENTER)
+    label:SetVerticalAlignment(GameConstants.TEXT_ALIGN_CENTER)
+    label:SetWrapMode(GameConstants.TEXT_WRAP_MODE_ELLIPSIS)
+    label:SetAnchor(GameConstants.TOPLEFT, actionButton.slot)
+    label:SetAnchor(GameConstants.BOTTOMRIGHT, actionButton.slot, nil, 0, -ActionBar.SV.BarLabelPosition)
     label:SetDrawLayer(DL_CONTROLS)
     label:SetDrawLevel(toggleFrame:GetDrawLevel() + 1)
-    label:SetDrawTier(DT_HIGH)
+    label:SetDrawTier(GameConstants.DT_HIGH)
     label:SetColor(1, 1, 1, 1)
     label:SetHidden(false)
     toggleFrame.label = label
 
     -- Create stack label control
-    local stack = toggleFrame:CreateControl("$(parent)Stack", CT_LABEL)
+    local stack = toggleFrame:CreateControl("$(parent)Stack", GameConstants.CT_LABEL)
     stack:SetFont(g_barFont or LUIE.Font.GetDefaultFont())
-    stack:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
-    stack:SetVerticalAlignment(TEXT_ALIGN_CENTER)
-    stack:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
-    stack:SetAnchor(CENTER, actionButton.slot, BOTTOMLEFT)
-    stack:SetAnchor(CENTER, actionButton.slot, TOPRIGHT, -12, 14)
+    stack:SetHorizontalAlignment(GameConstants.TEXT_ALIGN_CENTER)
+    stack:SetVerticalAlignment(GameConstants.TEXT_ALIGN_CENTER)
+    stack:SetWrapMode(GameConstants.TEXT_WRAP_MODE_ELLIPSIS)
+    stack:SetAnchor(GameConstants.CENTER, actionButton.slot, BOTTOMLEFT)
+    stack:SetAnchor(GameConstants.CENTER, actionButton.slot, TOPRIGHT, -12, 14)
     stack:SetDrawLayer(DL_CONTROLS)
     stack:SetDrawLevel(toggleFrame:GetDrawLevel() + 1)
-    stack:SetDrawTier(DT_HIGH)
+    stack:SetDrawTier(GameConstants.DT_HIGH)
     stack:SetColor(1, 1, 1, 1)
     stack:SetHidden(false)
     toggleFrame.stack = stack
     -- Labels anchor to the slot, not FlipCard, so they do not squash with the swap flip. Fade like ZOS timerText.
-    toggleFrame.labelSwapAnimation = animationManager:CreateTimelineFromVirtual("TimerSwapAnimation", label)
-    toggleFrame.stackSwapAnimation = animationManager:CreateTimelineFromVirtual("TimerSwapAnimation", stack)
+    toggleFrame.labelSwapAnimation = GameManagers.animationManager:CreateTimelineFromVirtual("TimerSwapAnimation", label)
+    toggleFrame.stackSwapAnimation = GameManagers.animationManager:CreateTimelineFromVirtual("TimerSwapAnimation", stack)
 
     -- Replace placeholder with actual frame and show it
     g_uiCustomToggle[slotNum] = toggleFrame
@@ -4180,11 +4218,11 @@ function ActionBar.OnPowerUpdatePlayer(unitTag, powerIndex, powerType, powerValu
     else
         local slot = g_ultimateSlot
         local hotbar = g_hotbarCategory
-        displayMax = GetSlotAbilityCost(slot, COMBAT_MECHANIC_FLAGS_ULTIMATE, hotbar)
+        displayMax = GetSlotAbilityCost(slot, GameConstants.COMBAT_MECHANIC_FLAGS_ULTIMATE, hotbar)
     end
 
 
-    local ultimatePercent = (displayMax > 0) and zo_floor((powerValue / displayMax) * 100) or 0
+    local ultimatePercent = (displayMax > 0) and GameFunctions.zo_floor((powerValue / displayMax) * 100) or 0
     if ultimatePercent > 100 then
         ultimatePercent = 100
     end

@@ -7,6 +7,20 @@ local LUIE = LUIE
 
 --- @class (partial) LUIE.ChatAnnouncements
 local ChatAnnouncements = LUIE.ChatAnnouncements
+local GetAllianceColor = GetAllianceColor
+local GetFinalGuildRankName = GetFinalGuildRankName
+local GetFinalGuildRankTextureSmall = GetFinalGuildRankTextureSmall
+local GetGuildAlliance = GetGuildAlliance
+local GetGuildName = GetGuildName
+local GetString = GetString
+local PlaySound = PlaySound
+local ZO_GetAllianceSymbolIcon = ZO_GetAllianceSymbolIcon
+local ZO_GuildHeraldryManager_Shared = ZO_GuildHeraldryManager_Shared
+local zo_iconFormatInheritColor = zo_iconFormatInheritColor
+local zo_iconTextFormat = zo_iconTextFormat
+local zo_strformat = zo_strformat
+local UI_ALERT_CATEGORY_ALERT = UI_ALERT_CATEGORY_ALERT
+local SOUNDS = SOUNDS
 
 local mailReadNoSubjectText = GetString(SI_MAIL_READ_NO_SUBJECT)
 local guildMailManagementRanksDropdownNoSelectionTextText = GetString(SI_GUILD_MAIL_MANAGEMENT_RANKS_DROPDOWN_NO_SELECTION_TEXT)

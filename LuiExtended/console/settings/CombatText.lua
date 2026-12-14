@@ -17,6 +17,9 @@ local LHAS = LibHarvensAddonSettings
 
 local type, pairs = type, pairs
 local zo_strformat = zo_strformat
+local GetString = GetString
+local ipairs = ipairs
+local zo_clamp = zo_clamp
 
 local animationTypeLabels =
 {

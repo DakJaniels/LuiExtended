@@ -7,6 +7,8 @@
 local LUIE = LUIE
 --- @class (partial) LUIE.MiniMap
 local MiniMap = LUIE.MiniMap
+local ZO_MapPin = ZO_MapPin
+local ZO_PostHook = ZO_PostHook
 
 local HARVEST_MAP_TOUR_PIN_TYPE_STRING = "MAP_PIN_TYPE_HARVEST_TOUR"
 local POLYGON_CENTER_ALPHA = 0.39  -- ZO_MapPin:UpdateSize (EsoUI/Ingame/Map/MapPin.lua:2870)
