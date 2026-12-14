@@ -22,12 +22,8 @@ src/Namespace.lua
 ## Clank Clank
 pc/AntiClankerAddonConsortiumUpdateChecker.lua
 
-# Addon Profiler
-;src/AddonProfiler.lua
-
 # Language Files
 lang/_RegisterStrings.lua
-;lang/_LocalizationCoverage_Dev.lua
 lang/Core/default.lua
 lang/Shared/default.lua
 lang/ActionBar/default.lua
