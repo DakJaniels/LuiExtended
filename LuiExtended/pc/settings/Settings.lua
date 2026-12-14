@@ -9,7 +9,6 @@ local LUIE = LUIE
 local pairs = pairs
 local ipairs = ipairs
 local type = type
-local table_concat = table.concat
 local table_sort = table.sort
 local wm = WINDOW_MANAGER
 
@@ -222,7 +221,7 @@ function LUIE.CreateSettings()
         end
         local aw = core[tgtProfile][tgtAcc]["$AccountWide"]
         local isChar = aw.CharacterSpecificSV
-        local tgtBucket = isChar and GetUnitName("player") or "$AccountWide"
+        local tgtBucket = isChar and LUIE.GetCharacterSavedVarsKey() or "$AccountWide"
         return tgtProfile, tgtAcc, tgtBucket, isChar
     end
 
@@ -235,6 +234,7 @@ function LUIE.CreateSettings()
         end
         local tgtP, tgtA, _, isCharSpec = ProfileCopyGetTargetTriple()
         local playerName = GetUnitName("player")
+        local currentCharacterId = LUIE.GetCharacterSavedVarsKey()
         local seen = {}
         for _, gn in ipairs(ProfileCopyEnumGlobalNames()) do
             local g = _G[gn]
@@ -243,10 +243,12 @@ function LUIE.CreateSettings()
                 if type(acctBranch) == "table" then
                     for bucketKey, vars in pairs(acctBranch) do
                         if type(bucketKey) == "string" and type(vars) == "table" and vars.version == LUIE.SVVer then
-                            if not (isCharSpec and tgtP and serverProfile == tgtP and accountName == tgtA and bucketKey == playerName) then
+                            if not (isCharSpec and tgtP and serverProfile == tgtP and accountName == tgtA and (bucketKey == playerName or bucketKey == currentCharacterId)) then
                                 if not seen[bucketKey] then
-                                    seen[bucketKey] = true
                                     values[#values + 1] = bucketKey
+                                end
+                                if not seen[bucketKey] or seen[bucketKey] == bucketKey then
+                                    seen[bucketKey] = LUIE.GetCharacterSavedVarsLabel(bucketKey, vars)
                                 end
                             end
                         end
@@ -261,14 +263,14 @@ function LUIE.CreateSettings()
             if b == "$AccountWide" then
                 return false
             end
-            return a < b
+            return seen[a] < seen[b]
         end)
         for i = 1, #values do
             local k = values[i]
             if k == "$AccountWide" then
                 labels[i] = zo_strformat("<<1>> (<<2>>)", GetString(LUIE_STRING_LAM_SVPROFILE_COPY_BUCKET_ACCOUNTWIDE), accountName)
             else
-                labels[i] = k
+                labels[i] = seen[k]
             end
         end
         return labels, values
@@ -283,6 +285,7 @@ function LUIE.CreateSettings()
         end
         local tgtP, tgtA, _, isCharSpec = ProfileCopyGetTargetTriple()
         local playerName = GetUnitName("player")
+        local currentCharacterId = LUIE.GetCharacterSavedVarsKey()
         local seen = {}
         for _, gn in ipairs(ProfileCopyEnumGlobalNames()) do
             local g = _G[gn]
@@ -291,10 +294,12 @@ function LUIE.CreateSettings()
                 if type(acctBranch) == "table" then
                     for bucketKey, vars in pairs(acctBranch) do
                         if bucketKey ~= "$AccountWide" and type(bucketKey) == "string" and type(vars) == "table" and vars.version == LUIE.SVVer then
-                            if not (isCharSpec and tgtP and serverProfile == tgtP and accountName == tgtA and bucketKey == playerName) then
+                            if not (isCharSpec and tgtP and serverProfile == tgtP and accountName == tgtA and (bucketKey == playerName or bucketKey == currentCharacterId)) then
                                 if not seen[bucketKey] then
-                                    seen[bucketKey] = true
                                     values[#values + 1] = bucketKey
+                                end
+                                if not seen[bucketKey] or seen[bucketKey] == bucketKey then
+                                    seen[bucketKey] = LUIE.GetCharacterSavedVarsLabel(bucketKey, vars)
                                 end
                             end
                         end
@@ -302,9 +307,11 @@ function LUIE.CreateSettings()
                 end
             end
         end
-        table_sort(values)
+        table_sort(values, function (a, b)
+            return seen[a] < seen[b]
+        end)
         for i = 1, #values do
-            labels[i] = values[i]
+            labels[i] = seen[values[i]]
         end
         return labels, values
     end
@@ -392,17 +399,24 @@ function LUIE.CreateSettings()
 
     -- Called from Menu by either reset current character or reset account wide settings button.
     local function DeleteCurrentProfile(account)
-        local deleteProfile
+        local profile = ProfileCopyCurrentProfile()
+        local displayName = GetDisplayName()
+        local bucketKey = account and "$AccountWide" or LUIE.GetCharacterSavedVarsKey()
+        local preservedCharacterSpecificSV
         if account then
-            deleteProfile = table_concat({ "$AccountWide (", GetDisplayName(), ")" })
-        else
-            deleteProfile = GetUnitName("player")
+            local core = _G[LUIE.SVName]
+            local accountWideTable = core and core[profile] and core[profile][displayName] and core[profile][displayName]["$AccountWide"]
+            preservedCharacterSpecificSV = accountWideTable and accountWideTable.CharacterSpecificSV
         end
-        for accountName, data in pairs(_G[LUIE.SVName][LUIE.SavedVarsProfile or LUIE.LegacySavedVarsProfile]) do
-            if data[deleteProfile] then
-                data[deleteProfile] = nil
-                break
+        for _, globalName in ipairs(ProfileCopyEnumGlobalNames()) do
+            local savedVarsGlobal = _G[globalName]
+            local accountBranch = type(savedVarsGlobal) == "table" and savedVarsGlobal[profile] and savedVarsGlobal[profile][displayName]
+            if type(accountBranch) == "table" then
+                accountBranch[bucketKey] = nil
             end
+        end
+        if preservedCharacterSpecificSV ~= nil then
+            _G[LUIE.SVName][profile][displayName]["$AccountWide"] = { version = LUIE.SVVer, CharacterSpecificSV = preservedCharacterSpecificSV }
         end
     end
 

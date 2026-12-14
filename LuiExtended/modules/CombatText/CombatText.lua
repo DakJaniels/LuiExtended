@@ -367,7 +367,7 @@ function CombatText.Initialize(enabled)
     -- Load settings
     local isCharacterSpecific = LUIE.IsCharacterSpecificSavedVarsEnabled()
     if isCharacterSpecific then
-        CombatText.SV = ZO_SavedVars:New(LUIE.ModuleSavedVarNames.CombatText, LUIE.SVVer, nil, CombatText.Defaults, LUIE.SavedVarsProfile)
+        CombatText.SV = LUIE.CreateCharacterSavedVars(LUIE.ModuleSavedVarNames.CombatText, CombatText.Defaults)
     else
         CombatText.SV = ZO_SavedVars:NewAccountWide(LUIE.ModuleSavedVarNames.CombatText, LUIE.SVVer, nil, CombatText.Defaults, LUIE.SavedVarsProfile)
     end

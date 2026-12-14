@@ -15,11 +15,51 @@ local ipairs = ipairs
 local type = type
 local tostring = tostring
 
+--- Written by `ZO_SavedVars` into every character-id keyed leaf (see `GetNewSavedVars` in ZO_SavedVars.lua); per-character metadata, never settings.
+local LAST_CHARACTER_NAME_KEY = "$LastCharacterName"
+
+--- Saved-variable key for the logged-in character (matches `ZO_SavedVars:NewCharacterIdSettings`).
+--- @return string
+function LUIE.GetCharacterSavedVarsKey()
+    return GetCurrentCharacterId()
+end
+
+--- Character-specific saved vars keyed by character id. `ZO_SavedVars` moves an existing name-keyed leaf to the id key on creation.
+--- @param globalName string
+--- @param defaults table
+--- @param profile string|nil Defaults to `LUIE.SavedVarsProfile`.
+--- @return table
+function LUIE.CreateCharacterSavedVars(globalName, defaults, profile)
+    return ZO_SavedVars:NewCharacterIdSettings(globalName, LUIE.SVVer, nil, defaults, profile or LUIE.SavedVarsProfile)
+end
+
+--- Display label for a saved-vars bucket key: last known character name for id keys, the key itself otherwise.
+--- @param bucketKey string
+--- @param bucketTable table|nil
+--- @return string
+function LUIE.GetCharacterSavedVarsLabel(bucketKey, bucketTable)
+    if type(bucketTable) == "table" and type(bucketTable[LAST_CHARACTER_NAME_KEY]) == "string" then
+        return bucketTable[LAST_CHARACTER_NAME_KEY]
+    end
+    return bucketKey
+end
+
+--- Character name (as returned by `GetUnitName("player")`) to character id for every character on this account and server.
+--- @return table<string, string>
+local function GetCharacterIdsByName()
+    local characterIdsByName = {}
+    for characterIndex = 1, GetNumCharacters() do
+        local characterName, _, _, _, _, _, characterId = GetCharacterInfo(characterIndex)
+        characterIdsByName[zo_strformat("<<1>>", characterName)] = characterId
+    end
+    return characterIdsByName
+end
+
 --- @param destinationTable table
 --- @param sourceTable table
 local function ShallowMergeTableSkipVersion(destinationTable, sourceTable)
     for key, value in pairs(sourceTable) do
-        if key ~= "version" then
+        if key ~= "version" and key ~= LAST_CHARACTER_NAME_KEY then
             if type(value) == "table" then
                 if destinationTable[key] == nil then
                     destinationTable[key] = {}
@@ -162,22 +202,25 @@ local function MigrateModuleNamespacesFromLuiESVProfile(coreSavedVarsRoot, profi
             if isCharacterSpecific then
                 local displayRoot = coreSavedVarsRoot and coreSavedVarsRoot[profile] and coreSavedVarsRoot[profile][displayName]
                 if displayRoot then
-                    local moduleSavedVars = ZO_SavedVars:New(globalName, savedVarsVersion, nil, defaults, profile)
+                    local moduleSavedVars = LUIE.CreateCharacterSavedVars(globalName, defaults, profile)
                     local playerName = GetUnitName("player")
+                    local currentCharacterId = LUIE.GetCharacterSavedVarsKey()
+                    local characterIdsByName = GetCharacterIdsByName()
                     for characterKey, characterBucket in pairs(displayRoot) do
                         if characterKey ~= "$AccountWide" and type(characterBucket) == "table" then
                             local legacyModuleTable = characterBucket[moduleKey]
                             if legacyModuleTable and type(legacyModuleTable) == "table" then
-                                if characterKey == playerName then
+                                if characterKey == playerName or characterKey == currentCharacterId then
                                     ShallowMergeTableSkipVersion(moduleSavedVars, legacyModuleTable)
                                 else
+                                    local destinationKey = characterIdsByName[characterKey] or characterKey
                                     local savedVarsGlobal = _G[globalName]
                                     savedVarsGlobal[profile] = savedVarsGlobal[profile] or {}
                                     savedVarsGlobal[profile][displayName] = savedVarsGlobal[profile][displayName] or {}
-                                    if not savedVarsGlobal[profile][displayName][characterKey] then
-                                        savedVarsGlobal[profile][displayName][characterKey] = {}
+                                    if not savedVarsGlobal[profile][displayName][destinationKey] then
+                                        savedVarsGlobal[profile][displayName][destinationKey] = {}
                                     end
-                                    local characterDestination = savedVarsGlobal[profile][displayName][characterKey]
+                                    local characterDestination = savedVarsGlobal[profile][displayName][destinationKey]
                                     if characterDestination.version == nil or characterDestination.version < savedVarsVersion then
                                         ZO_ClearTable(characterDestination)
                                         characterDestination.version = savedVarsVersion
@@ -320,7 +363,7 @@ function LUIE.SavedVarsRawLeafNonVersionKeyCount(leaf)
     end
     local nonVersionKeyCount = 0
     for key in pairs(leaf) do
-        if key ~= "version" then
+        if key ~= "version" and key ~= LAST_CHARACTER_NAME_KEY then
             nonVersionKeyCount = nonVersionKeyCount + 1
         end
     end
@@ -366,7 +409,7 @@ function LUIE.PrintSavedVariablesMigrationStatus()
         if globalName then
             local leaf
             if isCharacterSpecific then
-                leaf = GetRawCharacterLeaf(globalName, worldProfile, displayName, GetUnitName("player"))
+                leaf = GetRawCharacterLeaf(globalName, worldProfile, displayName, LUIE.GetCharacterSavedVarsKey())
             else
                 leaf = GetRawAccountWideLeaf(globalName, worldProfile, displayName)
             end
@@ -429,7 +472,7 @@ end
 --- @return table|nil
 function LUIE.GetRawModuleCharacterLeaf(globalName)
     local profile = LUIE.SavedVarsProfile or LUIE.LegacySavedVarsProfile
-    return GetRawCharacterLeaf(globalName, profile, GetDisplayName(), GetUnitName("player"))
+    return GetRawCharacterLeaf(globalName, profile, GetDisplayName(), LUIE.GetCharacterSavedVarsKey())
 end
 
 --- When character profiles were enabled but modules still bound account-wide, module data may only exist on `$AccountWide` split leaves. Seed the current character raw leaf from account-wide for keys not yet present (does not overwrite).
@@ -440,7 +483,7 @@ function LUIE.SeedCharacterModuleSavedVarsFromAccountWide()
 
     local profile = LUIE.SavedVarsProfile or LUIE.LegacySavedVarsProfile
     local displayName = GetDisplayName()
-    local characterKey = GetUnitName("player")
+    local characterKey = LUIE.GetCharacterSavedVarsKey()
 
     for _, moduleKey in ipairs(LUIE.ModuleSavedVarNamespaceKeys) do
         local globalName = LUIE.ModuleSavedVarNames[moduleKey]
@@ -542,7 +585,7 @@ function LUIE.MigrateTempSlashAlertsToChatAnnouncements()
     local defaults = LUIE.ChatAnnouncements.Defaults
     local chatAnnouncementsSavedVars
     if LUIE.IsCharacterSpecificSavedVarsEnabled() then
-        chatAnnouncementsSavedVars = ZO_SavedVars:New(globalName, LUIE.SVVer, nil, defaults, profile)
+        chatAnnouncementsSavedVars = LUIE.CreateCharacterSavedVars(globalName, defaults, profile)
     else
         chatAnnouncementsSavedVars = ZO_SavedVars:NewAccountWide(globalName, LUIE.SVVer, nil, defaults, profile)
     end

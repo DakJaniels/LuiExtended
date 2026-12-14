@@ -430,7 +430,7 @@ function SpellCastBuffs.Initialize(enabled)
     -- Load settings
     local isCharacterSpecific = LUIE.IsCharacterSpecificSavedVarsEnabled()
     if isCharacterSpecific then
-        SpellCastBuffs.SV = ZO_SavedVars:New(LUIE.ModuleSavedVarNames.SpellCastBuffs, LUIE.SVVer, nil, SpellCastBuffs.Defaults, LUIE.SavedVarsProfile)
+        SpellCastBuffs.SV = LUIE.CreateCharacterSavedVars(LUIE.ModuleSavedVarNames.SpellCastBuffs, SpellCastBuffs.Defaults)
     else
         SpellCastBuffs.SV = ZO_SavedVars:NewAccountWide(LUIE.ModuleSavedVarNames.SpellCastBuffs, LUIE.SVVer, nil, SpellCastBuffs.Defaults, LUIE.SavedVarsProfile)
     end
