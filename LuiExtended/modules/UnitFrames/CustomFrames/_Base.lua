@@ -596,4 +596,3 @@ end
 function ControlledSiegeCustomFrameData:BuildData()
     self:BuildStaticData()
 end
-

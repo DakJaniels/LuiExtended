@@ -160,540 +160,221 @@ function MiniMap.CreateSettings()
         registerForDefaults = true,
     }
     SettingsAPI.RegisterDeferredLamOptions(LUIE.name .. "MiniMapOptions", panelDataMiniMap, function ()
-    local optionsDataMiniMap = {}
+        local optionsDataMiniMap = {}
 
-    optionsDataMiniMap[#optionsDataMiniMap + 1] =
-    {
-        type = "description",
-        text = GetString(LUIE_STRING_LAM_MINIMAP_DESCRIPTION),
-        width = "full",
-    }
-
-    optionsDataMiniMap[#optionsDataMiniMap + 1] =
-    {
-        type = "button",
-        name = GetString(LUIE_STRING_LAM_RELOADUI),
-        tooltip = GetString(LUIE_STRING_LAM_RELOADUI_BUTTON),
-        func = function () ReloadUI("ingame") end,
-        width = "full",
-    }
-
-    -- Frame Layout -----------------------------------------------------------
-
-    local frameLayoutControls =
-    {
+        optionsDataMiniMap[#optionsDataMiniMap + 1] =
         {
-            type = "checkbox",
-            name = GetString(LUIE_STRING_LAM_MINIMAP_LOCK_POSITION),
-            tooltip = GetString(LUIE_STRING_LAM_MINIMAP_LOCK_POSITION_TP),
-            getFunc = function () return MiniMap.SV.lockPosition end,
-            setFunc = function (value)
-                MiniMap.SV.lockPosition = value
-                MiniMap.ApplySettings()
-                MiniMap.NotifySettingsLockChanged()
-            end,
-            width = "half",
-            default = Defaults.lockPosition,
-            disabled = disabled,
-        },
-        {
-            type = "checkbox",
-            name = GetString(LUIE_STRING_LAM_MINIMAP_LOCK_SIZE),
-            tooltip = GetString(LUIE_STRING_LAM_MINIMAP_LOCK_SIZE_TP),
-            getFunc = function () return MiniMap.SV.lockSize end,
-            setFunc = function (value)
-                MiniMap.SV.lockSize = value
-                MiniMap.ApplySettings()
-            end,
-            width = "half",
-            default = Defaults.lockSize,
-            disabled = disabled,
-        },
-        {
-            type = "checkbox",
-            name = GetString(LUIE_STRING_LAM_MINIMAP_CIRCULAR),
-            tooltip = GetString(LUIE_STRING_LAM_MINIMAP_CIRCULAR_TP),
-            getFunc = function () return MiniMap.SV.circularMap == true end,
-            setFunc = function (value)
-                MiniMap.SV.circularMap = value
-                MiniMap.ApplySettings()
-            end,
+            type = "description",
+            text = GetString(LUIE_STRING_LAM_MINIMAP_DESCRIPTION),
             width = "full",
-            default = Defaults.circularMap,
-            disabled = disabled,
-        },
+        }
+
+        optionsDataMiniMap[#optionsDataMiniMap + 1] =
         {
             type = "button",
-            name = GetString(LUIE_STRING_LAM_RESETPOSITION),
-            tooltip = GetString(LUIE_STRING_LAM_MINIMAP_RESETPOSITION_TP),
-            func = function () MiniMap.ResetPosition() end,
+            name = GetString(LUIE_STRING_LAM_RELOADUI),
+            tooltip = GetString(LUIE_STRING_LAM_RELOADUI_BUTTON),
+            func = function () ReloadUI("ingame") end,
             width = "full",
-            disabled = disabled,
-        },
-        {
-            type = "checkbox",
-            name = GetString(LUIE_STRING_LAM_MINIMAP_SHOW_ON_TOP),
-            tooltip = GetString(LUIE_STRING_LAM_MINIMAP_SHOW_ON_TOP_TP),
-            getFunc = function () return MiniMap.SV.preferElevatedDrawTier end,
-            setFunc = function (value)
-                MiniMap.SV.preferElevatedDrawTier = value
-                MiniMap.ApplySettings()
-            end,
-            width = "full",
-            default = Defaults.preferElevatedDrawTier,
-            disabled = disabled,
-        },
-        {
-            type = "checkbox",
-            name = GetString(LUIE_STRING_LAM_MINIMAP_ANCHOR_INFOPANEL),
-            tooltip = GetString(LUIE_STRING_LAM_MINIMAP_ANCHOR_INFOPANEL_TP),
-            getFunc = function () return MiniMap.SV.anchorInfoPanelToMiniMap == true end,
-            setFunc = function (value)
-                if value then
-                    MiniMap.SaveInfoPanelAnchor()
-                end
-                MiniMap.SV.anchorInfoPanelToMiniMap = value
-                MiniMap.ApplySettings()
-                if not value then
-                    MiniMap.RestoreInfoPanelAnchor()
-                end
-            end,
-            width = "full",
-            default = Defaults.anchorInfoPanelToMiniMap,
-            disabled = infoPanelModuleDisabled,
-        },
-    }
-
-    optionsDataMiniMap[#optionsDataMiniMap + 1] =
-    {
-        type = "submenu",
-        name = GetString(LUIE_STRING_LAM_MINIMAP_CONSOLE_LAYOUT_HEADER),
-        disabled = disabled,
-        controls = frameLayoutControls,
-    }
-
-    -- Zoom -------------------------------------------------------------------
-
-    local zoomControls =
-    {
-        {
-            type = "slider",
-            name = GetString(LUIE_STRING_LAM_MINIMAP_ZOOM),
-            tooltip = GetString(LUIE_STRING_LAM_MINIMAP_ZOOM_TP),
-            min = 10,
-            max = 180,
-            step = 1,
-            getFunc = function () return (MiniMap.SV.resetZoomLevel or Defaults.resetZoomLevel) * 100 end,
-            setFunc = function (value)
-                MiniMap.SV.resetZoomLevel = value * 0.01
-                MiniMap.ClampSavedDefaultZoom()
-                MiniMap.ApplyZoom(0)
-            end,
-            width = "full",
-            default = Defaults.resetZoomLevel * 100,
-            disabled = disabled,
-        },
-    }
-    for sliderIndex = 1, #miniMapRegionZoomSliders do
-        local slider = miniMapRegionZoomSliders[sliderIndex]
-        zoomControls[#zoomControls + 1] =
-        {
-            type = "slider",
-            name = GetString(slider.name),
-            tooltip = GetString(slider.tp),
-            min = slider.scale100 and 50 or 10,
-            max = slider.scale100 and 200 or 180,
-            step = 1,
-            getFunc = function ()
-                local value = MiniMap.SV[slider.key] or Defaults[slider.key]
-                return value * 100
-            end,
-            setFunc = function (value)
-                MiniMap.SV[slider.key] = value * 0.01
-                MiniMap.ApplyContextDefaultZoom()
-            end,
-            width = "full",
-            default = (Defaults[slider.key] or 0.5) * 100,
-            disabled = disabled,
         }
-    end
-    zoomControls[#zoomControls + 1] =
-    {
-        type = "checkbox",
-        name = GetString(LUIE_STRING_LAM_MINIMAP_AUTO_ZOOM_EDGE),
-        tooltip = GetString(LUIE_STRING_LAM_MINIMAP_AUTO_ZOOM_EDGE_TP),
-        getFunc = function () return MiniMap.SV.autoZoomOutAtEdge end,
-        setFunc = function (value) MiniMap.SV.autoZoomOutAtEdge = value end,
-        width = "full",
-        default = Defaults.autoZoomOutAtEdge,
-        disabled = disabled,
-    }
-    zoomControls[#zoomControls + 1] =
-    {
-        type = "checkbox",
-        name = GetString(LUIE_STRING_LAM_MINIMAP_SHOW_ZOOM_BUTTONS),
-        tooltip = GetString(LUIE_STRING_LAM_MINIMAP_SHOW_ZOOM_BUTTONS_TP),
-        getFunc = function () return MiniMap.SV.showZoomButtons end,
-        setFunc = function (value)
-            MiniMap.SV.showZoomButtons = value
-            MiniMap.ApplySettings()
-        end,
-        width = "full",
-        default = Defaults.showZoomButtons,
-        disabled = disabled,
-    }
 
-    optionsDataMiniMap[#optionsDataMiniMap + 1] =
-    {
-        type = "submenu",
-        name = GetString(LUIE_STRING_LAM_MINIMAP_ZOOM_CONTEXT_HEADER),
-        disabled = disabled,
-        controls = zoomControls,
-    }
+        -- Frame Layout -----------------------------------------------------------
 
-    -- Map --------------------------------------------------------------------
-
-    local mapControls =
-    {
-        {
-            type = "checkbox",
-            name = GetString(LUIE_STRING_LAM_MINIMAP_FOLLOW_PLAYER),
-            tooltip = GetString(LUIE_STRING_LAM_MINIMAP_FOLLOW_PLAYER_TP),
-            getFunc = function () return MiniMap.SV.followPlayer end,
-            setFunc = function (value)
-                MiniMap.SetFollowPlayer(value)
-            end,
-            width = "full",
-            default = Defaults.followPlayer,
-            disabled = disabled,
-        },
-        {
-            type = "checkbox",
-            name = GetString(LUIE_STRING_LAM_MINIMAP_WAYPOINT_SHIFT),
-            tooltip = GetString(LUIE_STRING_LAM_MINIMAP_WAYPOINT_SHIFT_TP),
-            getFunc = function () return MiniMap.SV.waypointClickRequiresShift end,
-            setFunc = function (value) MiniMap.SV.waypointClickRequiresShift = value end,
-            width = "full",
-            default = Defaults.waypointClickRequiresShift,
-            disabled = disabled,
-        },
-    }
-
-    optionsDataMiniMap[#optionsDataMiniMap + 1] =
-    {
-        type = "submenu",
-        name = GetString(LUIE_STRING_LAM_MINIMAP_CONSOLE_SECTION_GENERAL),
-        disabled = disabled,
-        controls = mapControls,
-    }
-
-    -- Pins -------------------------------------------------------------------
-
-    local pinControls =
-    {
-        {
-            type = "slider",
-            name = GetString(LUIE_STRING_LAM_MINIMAP_PINSCALE),
-            tooltip = GetString(LUIE_STRING_LAM_MINIMAP_PINSCALE_TP),
-            min = 10,
-            max = 200,
-            step = 1,
-            getFunc = function () return (MiniMap.SV.defaultPinScale or Defaults.defaultPinScale) * 100 end,
-            setFunc = function (value)
-                MiniMap.SV.defaultPinScale = value * 0.01
-                MiniMap.ApplySettings()
-            end,
-            width = "full",
-            default = Defaults.defaultPinScale * 100,
-            disabled = disabled,
-        },
-    }
-    for categoryIndex = 1, #miniMapPinCategoryScales do
-        local category = miniMapPinCategoryScales[categoryIndex]
-        pinControls[#pinControls + 1] =
-        {
-            type = "slider",
-            name = GetString(category.name),
-            min = 50,
-            max = 200,
-            step = 5,
-            getFunc = function () return (MiniMap.SV[category.key] or 1) * 100 end,
-            setFunc = function (value)
-                MiniMap.SV[category.key] = value * 0.01
-                MiniMap.ApplySettings()
-            end,
-            width = "half",
-            default = 100,
-            disabled = disabled,
-            tooltip = category.tooltip and GetString(category.tooltip),
-        }
-    end
-    pinControls[#pinControls + 1] =
-    {
-        type = "slider",
-        name = GetString(LUIE_STRING_LAM_MINIMAP_MOVING_PIN_REFRESH_MS),
-        tooltip = GetString(LUIE_STRING_LAM_MINIMAP_MOVING_PIN_REFRESH_MS_TP),
-        min = MiniMap.MINIMAP_PIN_REFRESH_MS_MIN,
-        max = MiniMap.MINIMAP_PIN_REFRESH_MS_MAX,
-        step = 1,
-        getFunc = function () return MiniMap.GetMovingPinRefreshMs() end,
-        setFunc = function (value)
-            MiniMap.SV.movingPinRefreshMs = zo_clamp(value, MiniMap.MINIMAP_PIN_REFRESH_MS_MIN, MiniMap.MINIMAP_PIN_REFRESH_MS_MAX)
-            MiniMap.RefreshUpdateRegistration()
-        end,
-        width = "full",
-        default = Defaults.movingPinRefreshMs,
-        disabled = disabled,
-    }
-
-    optionsDataMiniMap[#optionsDataMiniMap + 1] =
-    {
-        type = "submenu",
-        name = GetString(LUIE_STRING_LAM_MINIMAP_PIN_CATEGORY_HEADER),
-        disabled = disabled,
-        controls = pinControls,
-    }
-
-    -- Player Pip -------------------------------------------------------------
-
-    local playerPipControls =
-    {
-        {
-            type = "checkbox",
-            name = GetString(LUIE_STRING_LAM_MINIMAP_SHOW_PLAYER_PIP),
-            tooltip = GetString(LUIE_STRING_LAM_MINIMAP_SHOW_PLAYER_PIP_TP),
-            getFunc = function () return MiniMap.SV.showPlayerPip ~= false end,
-            setFunc = function (value)
-                MiniMap.SV.showPlayerPip = value
-                MiniMap.ApplySettings()
-            end,
-            width = "full",
-            default = Defaults.showPlayerPip,
-            disabled = disabled,
-        },
-        {
-            type = "slider",
-            name = GetString(LUIE_STRING_LAM_MINIMAP_PLAYERPINSCALE),
-            tooltip = GetString(LUIE_STRING_LAM_MINIMAP_PLAYERPINSCALE_TP),
-            min = 50,
-            max = 200,
-            step = 5,
-            getFunc = function () return (MiniMap.SV.playerPinScale or Defaults.playerPinScale) * 100 end,
-            setFunc = function (value)
-                MiniMap.SV.playerPinScale = value * 0.01
-                MiniMap.ApplySettings()
-            end,
-            width = "full",
-            default = Defaults.playerPinScale * 100,
-            disabled = disabled,
-        },
-        {
-            type = "colorpicker",
-            name = GetString(LUIE_STRING_LAM_MINIMAP_PLAYER_PIP_COLOR),
-            tooltip = GetString(LUIE_STRING_LAM_MINIMAP_PLAYER_PIP_COLOR_TP),
-            getFunc = function ()
-                local color = MiniMap.SV.playerPipColor or Defaults.playerPipColor
-                return color.r, color.g, color.b, color.a
-            end,
-            setFunc = function (red, green, blue, alpha)
-                MiniMap.SV.playerPipColor = { r = red, g = green, b = blue, a = alpha }
-                MiniMap.ApplySettings()
-            end,
-            width = "half",
-            disabled = disabled,
-            default =
-            {
-                r = Defaults.playerPipColor.r,
-                g = Defaults.playerPipColor.g,
-                b = Defaults.playerPipColor.b,
-                a = Defaults.playerPipColor.a,
-            },
-        },
-        {
-            type = "colorpicker",
-            name = GetString(LUIE_STRING_LAM_MINIMAP_CAMERA_WEDGE_COLOR),
-            tooltip = GetString(LUIE_STRING_LAM_MINIMAP_CAMERA_WEDGE_COLOR_TP),
-            getFunc = function ()
-                local color = MiniMap.SV.cameraWedgeColor or Defaults.cameraWedgeColor
-                return color.r, color.g, color.b, color.a
-            end,
-            setFunc = function (red, green, blue, alpha)
-                MiniMap.SV.cameraWedgeColor = { r = red, g = green, b = blue, a = alpha }
-                MiniMap.ApplySettings()
-            end,
-            width = "half",
-            disabled = playerCameraPipSettingsDisabled,
-            default =
-            {
-                r = Defaults.cameraWedgeColor.r,
-                g = Defaults.cameraWedgeColor.g,
-                b = Defaults.cameraWedgeColor.b,
-                a = Defaults.cameraWedgeColor.a,
-            },
-        },
-    }
-
-    optionsDataMiniMap[#optionsDataMiniMap + 1] =
-    {
-        type = "submenu",
-        name = GetString(LUIE_STRING_LAM_MINIMAP_PLAYER_PIP_HEADER),
-        disabled = disabled,
-        controls = playerPipControls,
-    }
-
-    -- Zone Name --------------------------------------------------------------
-
-    local zoneNameControls =
-    {
-        {
-            type = "checkbox",
-            name = GetString(LUIE_STRING_LAM_MINIMAP_SHOW_ZONE_NAME),
-            tooltip = GetString(LUIE_STRING_LAM_MINIMAP_SHOW_ZONE_NAME_TP),
-            getFunc = function () return MiniMap.SV.showZoneName ~= false end,
-            setFunc = function (value)
-                MiniMap.SV.showZoneName = value
-                MiniMap.ApplySettings()
-            end,
-            width = "full",
-            default = Defaults.showZoneName,
-            disabled = disabled,
-        },
-        {
-            type = "checkbox",
-            name = GetString(LUIE_STRING_LAM_MINIMAP_SHOW_SUBZONE),
-            tooltip = GetString(LUIE_STRING_LAM_MINIMAP_SHOW_SUBZONE_TP),
-            getFunc = function () return MiniMap.SV.showSubzoneName == true end,
-            setFunc = function (value)
-                MiniMap.SV.showSubzoneName = value
-                MiniMap.ApplySettings()
-            end,
-            width = "full",
-            default = Defaults.showSubzoneName,
-            disabled = zoneNameFontDisabled,
-        },
-        {
-            type = "checkbox",
-            name = GetString(LUIE_STRING_LAM_MINIMAP_ZONE_NAME_ABOVE),
-            tooltip = GetString(LUIE_STRING_LAM_MINIMAP_ZONE_NAME_ABOVE_TP),
-            getFunc = function () return MiniMap.SV.zoneNameAboveMap == true end,
-            setFunc = function (value)
-                MiniMap.SV.zoneNameAboveMap = value
-                MiniMap.ApplySettings()
-            end,
-            width = "full",
-            default = Defaults.zoneNameAboveMap,
-            disabled = zoneNameFontDisabled,
-        },
-        {
-            type = "fontable_dropdown",
-            name = GetString(LUIE_STRING_LAM_FONT),
-            tooltip = GetString(LUIE_STRING_LAM_MINIMAP_ZONE_NAME_FONT_TP),
-            choices = GetMiniMapFontChoicesList(),
-            sort = "name-up",
-            scrollable = 7,
-            getFunc = function () return MiniMap.SV.zoneNameFontFace end,
-            setFunc = function (var)
-                MiniMap.SV.zoneNameFontFace = var
-                MiniMap.ApplyZoneNameFont()
-            end,
-            itemFont = CreateMiniMapZoneNameFaceItemFont(function () return MiniMap.SV.zoneNameFontStyle end),
-            width = "full",
-            disabled = zoneNameFontDisabled,
-            default = Defaults.zoneNameFontFace,
-        },
-        {
-            type = "slider",
-            name = GetString(LUIE_STRING_LAM_FONT_SIZE),
-            tooltip = GetString(LUIE_STRING_LAM_MINIMAP_ZONE_NAME_FONT_SIZE_TP),
-            min = 10,
-            max = 30,
-            step = 1,
-            getFunc = function () return MiniMap.SV.zoneNameFontSize end,
-            setFunc = function (value)
-                MiniMap.SV.zoneNameFontSize = value
-                MiniMap.ApplyZoneNameFont()
-            end,
-            width = "full",
-            default = Defaults.zoneNameFontSize,
-            disabled = zoneNameFontDisabled,
-        },
-        {
-            type = "fontable_dropdown",
-            name = GetString(LUIE_STRING_LAM_FONT_STYLE),
-            tooltip = GetString(LUIE_STRING_LAM_MINIMAP_ZONE_NAME_FONT_STYLE_TP),
-            choices = LUIE.FONT_STYLE_CHOICES,
-            choicesValues = LUIE.FONT_STYLE_CHOICES_VALUES,
-            getFunc = function () return MiniMap.SV.zoneNameFontStyle end,
-            setFunc = function (var)
-                MiniMap.SV.zoneNameFontStyle = var
-                MiniMap.ApplyZoneNameFont()
-            end,
-            itemFont = CreateMiniMapZoneNameStyleItemFont(function () return MiniMap.SV.zoneNameFontFace end),
-            width = "full",
-            disabled = zoneNameFontDisabled,
-            default = Defaults.zoneNameFontStyle,
-        },
-    }
-
-    optionsDataMiniMap[#optionsDataMiniMap + 1] =
-    {
-        type = "submenu",
-        name = GetString(LUIE_STRING_LAM_MINIMAP_ZONE_NAME_HEADER),
-        disabled = disabled,
-        controls = zoneNameControls,
-    }
-
-    -- Visibility -------------------------------------------------------------
-
-    local visibilityControls = {}
-    for optionIndex = 1, #miniMapHudVisibilityOptions do
-        local option = miniMapHudVisibilityOptions[optionIndex]
-        local settingKey = option.key
-        visibilityControls[#visibilityControls + 1] =
-        {
-            type = "checkbox",
-            name = GetString(option.name),
-            tooltip = GetString(option.tp),
-            getFunc = function () return MiniMap.SV[settingKey] end,
-            setFunc = function (value)
-                MiniMap.SV[settingKey] = value
-                MiniMap.ApplySettings()
-            end,
-            width = "half",
-            default = Defaults[settingKey],
-            disabled = disabled,
-        }
-    end
-
-    optionsDataMiniMap[#optionsDataMiniMap + 1] =
-    {
-        type = "submenu",
-        name = GetString(LUIE_STRING_LAM_MINIMAP_VISIBILITY_HEADER),
-        disabled = disabled,
-        controls = visibilityControls,
-    }
-
-    -- Advanced (dev only) ----------------------------------------------------
-
-    if LUIE.IsDevDebugEnabled() then
-        local devAdvancedControls =
+        local frameLayoutControls =
         {
             {
-                type = "description",
-                text = GetString(LUIE_STRING_LAM_MINIMAP_ADVANCED_DESC),
-                width = "full",
+                type = "checkbox",
+                name = GetString(LUIE_STRING_LAM_MINIMAP_LOCK_POSITION),
+                tooltip = GetString(LUIE_STRING_LAM_MINIMAP_LOCK_POSITION_TP),
+                getFunc = function () return MiniMap.SV.lockPosition end,
+                setFunc = function (value)
+                    MiniMap.SV.lockPosition = value
+                    MiniMap.ApplySettings()
+                    MiniMap.NotifySettingsLockChanged()
+                end,
+                width = "half",
+                default = Defaults.lockPosition,
+                disabled = disabled,
             },
             {
                 type = "checkbox",
-                name = GetString(LUIE_STRING_LAM_MINIMAP_PIN_MIRROR_STATE_MACHINE_DEBUG),
-                tooltip = GetString(LUIE_STRING_LAM_MINIMAP_PIN_MIRROR_STATE_MACHINE_DEBUG_TP),
-                getFunc = function () return MiniMap.SV.pinMirrorStateMachineDebug end,
+                name = GetString(LUIE_STRING_LAM_MINIMAP_LOCK_SIZE),
+                tooltip = GetString(LUIE_STRING_LAM_MINIMAP_LOCK_SIZE_TP),
+                getFunc = function () return MiniMap.SV.lockSize end,
                 setFunc = function (value)
-                    MiniMap.SV.pinMirrorStateMachineDebug = value
-                    MiniMap.ApplyDebugLogging()
+                    MiniMap.SV.lockSize = value
+                    MiniMap.ApplySettings()
+                end,
+                width = "half",
+                default = Defaults.lockSize,
+                disabled = disabled,
+            },
+            {
+                type = "checkbox",
+                name = GetString(LUIE_STRING_LAM_MINIMAP_CIRCULAR),
+                tooltip = GetString(LUIE_STRING_LAM_MINIMAP_CIRCULAR_TP),
+                getFunc = function () return MiniMap.SV.circularMap == true end,
+                setFunc = function (value)
+                    MiniMap.SV.circularMap = value
+                    MiniMap.ApplySettings()
                 end,
                 width = "full",
-                default = Defaults.pinMirrorStateMachineDebug,
+                default = Defaults.circularMap,
+                disabled = disabled,
+            },
+            {
+                type = "button",
+                name = GetString(LUIE_STRING_LAM_RESETPOSITION),
+                tooltip = GetString(LUIE_STRING_LAM_MINIMAP_RESETPOSITION_TP),
+                func = function () MiniMap.ResetPosition() end,
+                width = "full",
+                disabled = disabled,
+            },
+            {
+                type = "checkbox",
+                name = GetString(LUIE_STRING_LAM_MINIMAP_SHOW_ON_TOP),
+                tooltip = GetString(LUIE_STRING_LAM_MINIMAP_SHOW_ON_TOP_TP),
+                getFunc = function () return MiniMap.SV.preferElevatedDrawTier end,
+                setFunc = function (value)
+                    MiniMap.SV.preferElevatedDrawTier = value
+                    MiniMap.ApplySettings()
+                end,
+                width = "full",
+                default = Defaults.preferElevatedDrawTier,
+                disabled = disabled,
+            },
+            {
+                type = "checkbox",
+                name = GetString(LUIE_STRING_LAM_MINIMAP_ANCHOR_INFOPANEL),
+                tooltip = GetString(LUIE_STRING_LAM_MINIMAP_ANCHOR_INFOPANEL_TP),
+                getFunc = function () return MiniMap.SV.anchorInfoPanelToMiniMap == true end,
+                setFunc = function (value)
+                    if value then
+                        MiniMap.SaveInfoPanelAnchor()
+                    end
+                    MiniMap.SV.anchorInfoPanelToMiniMap = value
+                    MiniMap.ApplySettings()
+                    if not value then
+                        MiniMap.RestoreInfoPanelAnchor()
+                    end
+                end,
+                width = "full",
+                default = Defaults.anchorInfoPanelToMiniMap,
+                disabled = infoPanelModuleDisabled,
+            },
+        }
+
+        optionsDataMiniMap[#optionsDataMiniMap + 1] =
+        {
+            type = "submenu",
+            name = GetString(LUIE_STRING_LAM_MINIMAP_CONSOLE_LAYOUT_HEADER),
+            disabled = disabled,
+            controls = frameLayoutControls,
+        }
+
+        -- Zoom -------------------------------------------------------------------
+
+        local zoomControls =
+        {
+            {
+                type = "slider",
+                name = GetString(LUIE_STRING_LAM_MINIMAP_ZOOM),
+                tooltip = GetString(LUIE_STRING_LAM_MINIMAP_ZOOM_TP),
+                min = 10,
+                max = 180,
+                step = 1,
+                getFunc = function () return (MiniMap.SV.resetZoomLevel or Defaults.resetZoomLevel) * 100 end,
+                setFunc = function (value)
+                    MiniMap.SV.resetZoomLevel = value * 0.01
+                    MiniMap.ClampSavedDefaultZoom()
+                    MiniMap.ApplyZoom(0)
+                end,
+                width = "full",
+                default = Defaults.resetZoomLevel * 100,
+                disabled = disabled,
+            },
+        }
+        for sliderIndex = 1, #miniMapRegionZoomSliders do
+            local slider = miniMapRegionZoomSliders[sliderIndex]
+            zoomControls[#zoomControls + 1] =
+            {
+                type = "slider",
+                name = GetString(slider.name),
+                tooltip = GetString(slider.tp),
+                min = slider.scale100 and 50 or 10,
+                max = slider.scale100 and 200 or 180,
+                step = 1,
+                getFunc = function ()
+                    local value = MiniMap.SV[slider.key] or Defaults[slider.key]
+                    return value * 100
+                end,
+                setFunc = function (value)
+                    MiniMap.SV[slider.key] = value * 0.01
+                    MiniMap.ApplyContextDefaultZoom()
+                end,
+                width = "full",
+                default = (Defaults[slider.key] or 0.5) * 100,
+                disabled = disabled,
+            }
+        end
+        zoomControls[#zoomControls + 1] =
+        {
+            type = "checkbox",
+            name = GetString(LUIE_STRING_LAM_MINIMAP_AUTO_ZOOM_EDGE),
+            tooltip = GetString(LUIE_STRING_LAM_MINIMAP_AUTO_ZOOM_EDGE_TP),
+            getFunc = function () return MiniMap.SV.autoZoomOutAtEdge end,
+            setFunc = function (value) MiniMap.SV.autoZoomOutAtEdge = value end,
+            width = "full",
+            default = Defaults.autoZoomOutAtEdge,
+            disabled = disabled,
+        }
+        zoomControls[#zoomControls + 1] =
+        {
+            type = "checkbox",
+            name = GetString(LUIE_STRING_LAM_MINIMAP_SHOW_ZOOM_BUTTONS),
+            tooltip = GetString(LUIE_STRING_LAM_MINIMAP_SHOW_ZOOM_BUTTONS_TP),
+            getFunc = function () return MiniMap.SV.showZoomButtons end,
+            setFunc = function (value)
+                MiniMap.SV.showZoomButtons = value
+                MiniMap.ApplySettings()
+            end,
+            width = "full",
+            default = Defaults.showZoomButtons,
+            disabled = disabled,
+        }
+
+        optionsDataMiniMap[#optionsDataMiniMap + 1] =
+        {
+            type = "submenu",
+            name = GetString(LUIE_STRING_LAM_MINIMAP_ZOOM_CONTEXT_HEADER),
+            disabled = disabled,
+            controls = zoomControls,
+        }
+
+        -- Map --------------------------------------------------------------------
+
+        local mapControls =
+        {
+            {
+                type = "checkbox",
+                name = GetString(LUIE_STRING_LAM_MINIMAP_FOLLOW_PLAYER),
+                tooltip = GetString(LUIE_STRING_LAM_MINIMAP_FOLLOW_PLAYER_TP),
+                getFunc = function () return MiniMap.SV.followPlayer end,
+                setFunc = function (value)
+                    MiniMap.SetFollowPlayer(value)
+                end,
+                width = "full",
+                default = Defaults.followPlayer,
+                disabled = disabled,
+            },
+            {
+                type = "checkbox",
+                name = GetString(LUIE_STRING_LAM_MINIMAP_WAYPOINT_SHIFT),
+                tooltip = GetString(LUIE_STRING_LAM_MINIMAP_WAYPOINT_SHIFT_TP),
+                getFunc = function () return MiniMap.SV.waypointClickRequiresShift end,
+                setFunc = function (value) MiniMap.SV.waypointClickRequiresShift = value end,
+                width = "full",
+                default = Defaults.waypointClickRequiresShift,
                 disabled = disabled,
             },
         }
@@ -701,12 +382,331 @@ function MiniMap.CreateSettings()
         optionsDataMiniMap[#optionsDataMiniMap + 1] =
         {
             type = "submenu",
-            name = GetString(LUIE_STRING_LAM_MINIMAP_ADVANCED_HEADER),
+            name = GetString(LUIE_STRING_LAM_MINIMAP_CONSOLE_SECTION_GENERAL),
             disabled = disabled,
-            controls = devAdvancedControls,
+            controls = mapControls,
         }
-    end
 
-    return optionsDataMiniMap
+        -- Pins -------------------------------------------------------------------
+
+        local pinControls =
+        {
+            {
+                type = "slider",
+                name = GetString(LUIE_STRING_LAM_MINIMAP_PINSCALE),
+                tooltip = GetString(LUIE_STRING_LAM_MINIMAP_PINSCALE_TP),
+                min = 10,
+                max = 200,
+                step = 1,
+                getFunc = function () return (MiniMap.SV.defaultPinScale or Defaults.defaultPinScale) * 100 end,
+                setFunc = function (value)
+                    MiniMap.SV.defaultPinScale = value * 0.01
+                    MiniMap.ApplySettings()
+                end,
+                width = "full",
+                default = Defaults.defaultPinScale * 100,
+                disabled = disabled,
+            },
+        }
+        for categoryIndex = 1, #miniMapPinCategoryScales do
+            local category = miniMapPinCategoryScales[categoryIndex]
+            pinControls[#pinControls + 1] =
+            {
+                type = "slider",
+                name = GetString(category.name),
+                min = 50,
+                max = 200,
+                step = 5,
+                getFunc = function () return (MiniMap.SV[category.key] or 1) * 100 end,
+                setFunc = function (value)
+                    MiniMap.SV[category.key] = value * 0.01
+                    MiniMap.ApplySettings()
+                end,
+                width = "half",
+                default = 100,
+                disabled = disabled,
+                tooltip = category.tooltip and GetString(category.tooltip),
+            }
+        end
+        pinControls[#pinControls + 1] =
+        {
+            type = "slider",
+            name = GetString(LUIE_STRING_LAM_MINIMAP_MOVING_PIN_REFRESH_MS),
+            tooltip = GetString(LUIE_STRING_LAM_MINIMAP_MOVING_PIN_REFRESH_MS_TP),
+            min = MiniMap.MINIMAP_PIN_REFRESH_MS_MIN,
+            max = MiniMap.MINIMAP_PIN_REFRESH_MS_MAX,
+            step = 1,
+            getFunc = function () return MiniMap.GetMovingPinRefreshMs() end,
+            setFunc = function (value)
+                MiniMap.SV.movingPinRefreshMs = zo_clamp(value, MiniMap.MINIMAP_PIN_REFRESH_MS_MIN, MiniMap.MINIMAP_PIN_REFRESH_MS_MAX)
+                MiniMap.RefreshUpdateRegistration()
+            end,
+            width = "full",
+            default = Defaults.movingPinRefreshMs,
+            disabled = disabled,
+        }
+
+        optionsDataMiniMap[#optionsDataMiniMap + 1] =
+        {
+            type = "submenu",
+            name = GetString(LUIE_STRING_LAM_MINIMAP_PIN_CATEGORY_HEADER),
+            disabled = disabled,
+            controls = pinControls,
+        }
+
+        -- Player Pip -------------------------------------------------------------
+
+        local playerPipControls =
+        {
+            {
+                type = "checkbox",
+                name = GetString(LUIE_STRING_LAM_MINIMAP_SHOW_PLAYER_PIP),
+                tooltip = GetString(LUIE_STRING_LAM_MINIMAP_SHOW_PLAYER_PIP_TP),
+                getFunc = function () return MiniMap.SV.showPlayerPip ~= false end,
+                setFunc = function (value)
+                    MiniMap.SV.showPlayerPip = value
+                    MiniMap.ApplySettings()
+                end,
+                width = "full",
+                default = Defaults.showPlayerPip,
+                disabled = disabled,
+            },
+            {
+                type = "slider",
+                name = GetString(LUIE_STRING_LAM_MINIMAP_PLAYERPINSCALE),
+                tooltip = GetString(LUIE_STRING_LAM_MINIMAP_PLAYERPINSCALE_TP),
+                min = 50,
+                max = 200,
+                step = 5,
+                getFunc = function () return (MiniMap.SV.playerPinScale or Defaults.playerPinScale) * 100 end,
+                setFunc = function (value)
+                    MiniMap.SV.playerPinScale = value * 0.01
+                    MiniMap.ApplySettings()
+                end,
+                width = "full",
+                default = Defaults.playerPinScale * 100,
+                disabled = disabled,
+            },
+            {
+                type = "colorpicker",
+                name = GetString(LUIE_STRING_LAM_MINIMAP_PLAYER_PIP_COLOR),
+                tooltip = GetString(LUIE_STRING_LAM_MINIMAP_PLAYER_PIP_COLOR_TP),
+                getFunc = function ()
+                    local color = MiniMap.SV.playerPipColor or Defaults.playerPipColor
+                    return color.r, color.g, color.b, color.a
+                end,
+                setFunc = function (red, green, blue, alpha)
+                    MiniMap.SV.playerPipColor = { r = red, g = green, b = blue, a = alpha }
+                    MiniMap.ApplySettings()
+                end,
+                width = "half",
+                disabled = disabled,
+                default =
+                {
+                    r = Defaults.playerPipColor.r,
+                    g = Defaults.playerPipColor.g,
+                    b = Defaults.playerPipColor.b,
+                    a = Defaults.playerPipColor.a,
+                },
+            },
+            {
+                type = "colorpicker",
+                name = GetString(LUIE_STRING_LAM_MINIMAP_CAMERA_WEDGE_COLOR),
+                tooltip = GetString(LUIE_STRING_LAM_MINIMAP_CAMERA_WEDGE_COLOR_TP),
+                getFunc = function ()
+                    local color = MiniMap.SV.cameraWedgeColor or Defaults.cameraWedgeColor
+                    return color.r, color.g, color.b, color.a
+                end,
+                setFunc = function (red, green, blue, alpha)
+                    MiniMap.SV.cameraWedgeColor = { r = red, g = green, b = blue, a = alpha }
+                    MiniMap.ApplySettings()
+                end,
+                width = "half",
+                disabled = playerCameraPipSettingsDisabled,
+                default =
+                {
+                    r = Defaults.cameraWedgeColor.r,
+                    g = Defaults.cameraWedgeColor.g,
+                    b = Defaults.cameraWedgeColor.b,
+                    a = Defaults.cameraWedgeColor.a,
+                },
+            },
+        }
+
+        optionsDataMiniMap[#optionsDataMiniMap + 1] =
+        {
+            type = "submenu",
+            name = GetString(LUIE_STRING_LAM_MINIMAP_PLAYER_PIP_HEADER),
+            disabled = disabled,
+            controls = playerPipControls,
+        }
+
+        -- Zone Name --------------------------------------------------------------
+
+        local zoneNameControls =
+        {
+            {
+                type = "checkbox",
+                name = GetString(LUIE_STRING_LAM_MINIMAP_SHOW_ZONE_NAME),
+                tooltip = GetString(LUIE_STRING_LAM_MINIMAP_SHOW_ZONE_NAME_TP),
+                getFunc = function () return MiniMap.SV.showZoneName ~= false end,
+                setFunc = function (value)
+                    MiniMap.SV.showZoneName = value
+                    MiniMap.ApplySettings()
+                end,
+                width = "full",
+                default = Defaults.showZoneName,
+                disabled = disabled,
+            },
+            {
+                type = "checkbox",
+                name = GetString(LUIE_STRING_LAM_MINIMAP_SHOW_SUBZONE),
+                tooltip = GetString(LUIE_STRING_LAM_MINIMAP_SHOW_SUBZONE_TP),
+                getFunc = function () return MiniMap.SV.showSubzoneName == true end,
+                setFunc = function (value)
+                    MiniMap.SV.showSubzoneName = value
+                    MiniMap.ApplySettings()
+                end,
+                width = "full",
+                default = Defaults.showSubzoneName,
+                disabled = zoneNameFontDisabled,
+            },
+            {
+                type = "checkbox",
+                name = GetString(LUIE_STRING_LAM_MINIMAP_ZONE_NAME_ABOVE),
+                tooltip = GetString(LUIE_STRING_LAM_MINIMAP_ZONE_NAME_ABOVE_TP),
+                getFunc = function () return MiniMap.SV.zoneNameAboveMap == true end,
+                setFunc = function (value)
+                    MiniMap.SV.zoneNameAboveMap = value
+                    MiniMap.ApplySettings()
+                end,
+                width = "full",
+                default = Defaults.zoneNameAboveMap,
+                disabled = zoneNameFontDisabled,
+            },
+            {
+                type = "fontable_dropdown",
+                name = GetString(LUIE_STRING_LAM_FONT),
+                tooltip = GetString(LUIE_STRING_LAM_MINIMAP_ZONE_NAME_FONT_TP),
+                choices = GetMiniMapFontChoicesList(),
+                sort = "name-up",
+                scrollable = 7,
+                getFunc = function () return MiniMap.SV.zoneNameFontFace end,
+                setFunc = function (var)
+                    MiniMap.SV.zoneNameFontFace = var
+                    MiniMap.ApplyZoneNameFont()
+                end,
+                itemFont = CreateMiniMapZoneNameFaceItemFont(function () return MiniMap.SV.zoneNameFontStyle end),
+                width = "full",
+                disabled = zoneNameFontDisabled,
+                default = Defaults.zoneNameFontFace,
+            },
+            {
+                type = "slider",
+                name = GetString(LUIE_STRING_LAM_FONT_SIZE),
+                tooltip = GetString(LUIE_STRING_LAM_MINIMAP_ZONE_NAME_FONT_SIZE_TP),
+                min = 10,
+                max = 30,
+                step = 1,
+                getFunc = function () return MiniMap.SV.zoneNameFontSize end,
+                setFunc = function (value)
+                    MiniMap.SV.zoneNameFontSize = value
+                    MiniMap.ApplyZoneNameFont()
+                end,
+                width = "full",
+                default = Defaults.zoneNameFontSize,
+                disabled = zoneNameFontDisabled,
+            },
+            {
+                type = "fontable_dropdown",
+                name = GetString(LUIE_STRING_LAM_FONT_STYLE),
+                tooltip = GetString(LUIE_STRING_LAM_MINIMAP_ZONE_NAME_FONT_STYLE_TP),
+                choices = LUIE.FONT_STYLE_CHOICES,
+                choicesValues = LUIE.FONT_STYLE_CHOICES_VALUES,
+                getFunc = function () return MiniMap.SV.zoneNameFontStyle end,
+                setFunc = function (var)
+                    MiniMap.SV.zoneNameFontStyle = var
+                    MiniMap.ApplyZoneNameFont()
+                end,
+                itemFont = CreateMiniMapZoneNameStyleItemFont(function () return MiniMap.SV.zoneNameFontFace end),
+                width = "full",
+                disabled = zoneNameFontDisabled,
+                default = Defaults.zoneNameFontStyle,
+            },
+        }
+
+        optionsDataMiniMap[#optionsDataMiniMap + 1] =
+        {
+            type = "submenu",
+            name = GetString(LUIE_STRING_LAM_MINIMAP_ZONE_NAME_HEADER),
+            disabled = disabled,
+            controls = zoneNameControls,
+        }
+
+        -- Visibility -------------------------------------------------------------
+
+        local visibilityControls = {}
+        for optionIndex = 1, #miniMapHudVisibilityOptions do
+            local option = miniMapHudVisibilityOptions[optionIndex]
+            local settingKey = option.key
+            visibilityControls[#visibilityControls + 1] =
+            {
+                type = "checkbox",
+                name = GetString(option.name),
+                tooltip = GetString(option.tp),
+                getFunc = function () return MiniMap.SV[settingKey] end,
+                setFunc = function (value)
+                    MiniMap.SV[settingKey] = value
+                    MiniMap.ApplySettings()
+                end,
+                width = "half",
+                default = Defaults[settingKey],
+                disabled = disabled,
+            }
+        end
+
+        optionsDataMiniMap[#optionsDataMiniMap + 1] =
+        {
+            type = "submenu",
+            name = GetString(LUIE_STRING_LAM_MINIMAP_VISIBILITY_HEADER),
+            disabled = disabled,
+            controls = visibilityControls,
+        }
+
+        -- Advanced (dev only) ----------------------------------------------------
+
+        if LUIE.IsDevDebugEnabled() then
+            local devAdvancedControls =
+            {
+                {
+                    type = "description",
+                    text = GetString(LUIE_STRING_LAM_MINIMAP_ADVANCED_DESC),
+                    width = "full",
+                },
+                {
+                    type = "checkbox",
+                    name = GetString(LUIE_STRING_LAM_MINIMAP_PIN_MIRROR_STATE_MACHINE_DEBUG),
+                    tooltip = GetString(LUIE_STRING_LAM_MINIMAP_PIN_MIRROR_STATE_MACHINE_DEBUG_TP),
+                    getFunc = function () return MiniMap.SV.pinMirrorStateMachineDebug end,
+                    setFunc = function (value)
+                        MiniMap.SV.pinMirrorStateMachineDebug = value
+                        MiniMap.ApplyDebugLogging()
+                    end,
+                    width = "full",
+                    default = Defaults.pinMirrorStateMachineDebug,
+                    disabled = disabled,
+                },
+            }
+
+            optionsDataMiniMap[#optionsDataMiniMap + 1] =
+            {
+                type = "submenu",
+                name = GetString(LUIE_STRING_LAM_MINIMAP_ADVANCED_HEADER),
+                disabled = disabled,
+                controls = devAdvancedControls,
+            }
+        end
+
+        return optionsDataMiniMap
     end)
 end

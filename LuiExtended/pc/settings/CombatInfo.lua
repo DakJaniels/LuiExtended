@@ -80,3220 +80,3220 @@ function CombatInfo.CreateSettings()
         registerForDefaults = true,
     }
     SettingsAPI.RegisterDeferredLamOptions(LUIE.name .. "CombatInfoOptions", panelDataCombatInfo, function ()
-    local optionsDataCombatInfo = {}
+        local optionsDataCombatInfo = {}
 
-    -- Combat Info Description
-    optionsDataCombatInfo[#optionsDataCombatInfo + 1] =
-    {
-        type = "description",
-        text = GetString(LUIE_STRING_LAM_CI_DESCRIPTION),
-    }
-
-    -- ReloadUI Button
-    optionsDataCombatInfo[#optionsDataCombatInfo + 1] =
-    {
-        type = "button",
-        name = GetString(LUIE_STRING_LAM_RELOADUI),
-        tooltip = GetString(LUIE_STRING_LAM_RELOADUI_BUTTON),
-        func = function ()
-            ReloadUI("ingame")
-        end,
-        width = "full",
-    }
-
-
-    -- Combat Info - Floating Markers Option Submenu
-    optionsDataCombatInfo[#optionsDataCombatInfo + 1] =
-    {
-        type = "submenu",
-        name = GetString(LUIE_STRING_LAM_CI_ENEMY_MARKER_HEADER),
-        controls =
+        -- Combat Info Description
+        optionsDataCombatInfo[#optionsDataCombatInfo + 1] =
         {
-            {
-                type = "checkbox",
-                name = GetString(LUIE_STRING_LAM_CI_ENEMY_MARKER),
-                tooltip = GetString(LUIE_STRING_LAM_CI_ENEMY_MARKER_TP),
-                default = Settings.showMarker,
-                getFunc = function ()
-                    return Settings.showMarker
-                end,
-                setFunc = function (value)
-                    Settings.showMarker = value
-                    CombatInfo.SetMarker(true)
-                end,
-                width = "half",
-            },
-            {
-                type = "slider",
-                name = GetString(LUIE_STRING_LAM_CI_ENEMY_MARKER_SIZE),
-                default = Settings.markerSize or 26,
-                min = 10,
-                max = 90,
-                getFunc = function ()
-                    return Settings.markerSize
-                end,
-                setFunc = function (value)
-                    Settings.markerSize = value
-                    CombatInfo.SetMarker()
-                end,
-                width = "half",
-            },
-        },
-    }
+            type = "description",
+            text = GetString(LUIE_STRING_LAM_CI_DESCRIPTION),
+        }
 
-    -- Active Combat Alerts
-    optionsDataCombatInfo[#optionsDataCombatInfo + 1] =
-    {
-        type = "submenu",
-        name = GetString(LUIE_STRING_LAM_CI_HEADER_ACTIVE_COMBAT_ALERT),
-        controls =
+        -- ReloadUI Button
+        optionsDataCombatInfo[#optionsDataCombatInfo + 1] =
         {
+            type = "button",
+            name = GetString(LUIE_STRING_LAM_RELOADUI),
+            tooltip = GetString(LUIE_STRING_LAM_RELOADUI_BUTTON),
+            func = function ()
+                ReloadUI("ingame")
+            end,
+            width = "full",
+        }
+
+
+        -- Combat Info - Floating Markers Option Submenu
+        optionsDataCombatInfo[#optionsDataCombatInfo + 1] =
+        {
+            type = "submenu",
+            name = GetString(LUIE_STRING_LAM_CI_ENEMY_MARKER_HEADER),
+            controls =
             {
-                type = "description",
-                text = GetString(LUIE_STRING_LAM_CI_ALERT_DESCRIPTION),
+                {
+                    type = "checkbox",
+                    name = GetString(LUIE_STRING_LAM_CI_ENEMY_MARKER),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_ENEMY_MARKER_TP),
+                    default = Settings.showMarker,
+                    getFunc = function ()
+                        return Settings.showMarker
+                    end,
+                    setFunc = function (value)
+                        Settings.showMarker = value
+                        CombatInfo.SetMarker(true)
+                    end,
+                    width = "half",
+                },
+                {
+                    type = "slider",
+                    name = GetString(LUIE_STRING_LAM_CI_ENEMY_MARKER_SIZE),
+                    default = Settings.markerSize or 26,
+                    min = 10,
+                    max = 90,
+                    getFunc = function ()
+                        return Settings.markerSize
+                    end,
+                    setFunc = function (value)
+                        Settings.markerSize = value
+                        CombatInfo.SetMarker()
+                    end,
+                    width = "half",
+                },
             },
+        }
+
+        -- Active Combat Alerts
+        optionsDataCombatInfo[#optionsDataCombatInfo + 1] =
+        {
+            type = "submenu",
+            name = GetString(LUIE_STRING_LAM_CI_HEADER_ACTIVE_COMBAT_ALERT),
+            controls =
             {
-                -- Unlock Alert Frame
-                type = "checkbox",
-                name = GetString(LUIE_STRING_LAM_CI_ALERT_UNLOCK),
-                tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_UNLOCK_TP),
-                getFunc = function ()
-                    return alertFrameMovingEnabled
-                end,
-                setFunc = AbilityAlerts.SetMovingStateAlert,
-                width = "half",
-                default = false,
-                resetFunc = AbilityAlerts.ResetAlertFramePosition,
-                disabled = function ()
-                    return not LUIE.SV.CombatInfo_Enabled
-                end,
-            },
-            {
-                -- Reset Alert Frame
-                type = "button",
-                name = GetString(LUIE_STRING_LAM_RESETPOSITION),
-                tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_RESET_TP),
-                func = AbilityAlerts.ResetAlertFramePosition,
-                width = "half",
-                disabled = function ()
-                    return not LUIE.SV.CombatInfo_Enabled
-                end,
-            },
-            {
-                -- Show Alerts
-                type = "checkbox",
-                name = GetString(LUIE_STRING_LAM_CI_ALERT_TOGGLE),
-                tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_TOGGLE_TP),
-                getFunc = function ()
-                    return Settings.alerts.toggles.alertEnable
-                end,
-                setFunc = function (v)
-                    Settings.alerts.toggles.alertEnable = v
-                end,
-                default = Defaults.alerts.toggles.alertEnable,
-            },
-            SettingsAPI.CreateFontableDropdownOption(
-                zo_strformat("\t\t\t\t\t<<1>>", GetString(LUIE_STRING_LAM_FONT)),
-                GetString(LUIE_STRING_LAM_CI_ALERT_FONTFACE_TP),
-                SettingsAPI.GetFontsList(),
-                function ()
-                    return Settings.alerts.toggles.alertFontFace
-                end,
-                function (var)
-                    Settings.alerts.toggles.alertFontFace = var
-                    AbilityAlerts.ApplyFontAlert()
-                    AbilityAlerts.ResetAlertSize()
-                end,
-                SettingsAPI.DropdownItemFontFacePreview(
+                {
+                    type = "description",
+                    text = GetString(LUIE_STRING_LAM_CI_ALERT_DESCRIPTION),
+                },
+                {
+                    -- Unlock Alert Frame
+                    type = "checkbox",
+                    name = GetString(LUIE_STRING_LAM_CI_ALERT_UNLOCK),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_UNLOCK_TP),
+                    getFunc = function ()
+                        return alertFrameMovingEnabled
+                    end,
+                    setFunc = AbilityAlerts.SetMovingStateAlert,
+                    width = "half",
+                    default = false,
+                    resetFunc = AbilityAlerts.ResetAlertFramePosition,
+                    disabled = function ()
+                        return not LUIE.SV.CombatInfo_Enabled
+                    end,
+                },
+                {
+                    -- Reset Alert Frame
+                    type = "button",
+                    name = GetString(LUIE_STRING_LAM_RESETPOSITION),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_RESET_TP),
+                    func = AbilityAlerts.ResetAlertFramePosition,
+                    width = "half",
+                    disabled = function ()
+                        return not LUIE.SV.CombatInfo_Enabled
+                    end,
+                },
+                {
+                    -- Show Alerts
+                    type = "checkbox",
+                    name = GetString(LUIE_STRING_LAM_CI_ALERT_TOGGLE),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_TOGGLE_TP),
+                    getFunc = function ()
+                        return Settings.alerts.toggles.alertEnable
+                    end,
+                    setFunc = function (v)
+                        Settings.alerts.toggles.alertEnable = v
+                    end,
+                    default = Defaults.alerts.toggles.alertEnable,
+                },
+                SettingsAPI.CreateFontableDropdownOption(
+                    zo_strformat("\t\t\t\t\t<<1>>", GetString(LUIE_STRING_LAM_FONT)),
+                    GetString(LUIE_STRING_LAM_CI_ALERT_FONTFACE_TP),
+                    SettingsAPI.GetFontsList(),
+                    function ()
+                        return Settings.alerts.toggles.alertFontFace
+                    end,
+                    function (var)
+                        Settings.alerts.toggles.alertFontFace = var
+                        AbilityAlerts.ApplyFontAlert()
+                        AbilityAlerts.ResetAlertSize()
+                    end,
+                    SettingsAPI.DropdownItemFontFacePreview(
+                        function () return Settings.alerts.toggles.alertFontFace end,
+                        function () return Settings.alerts.toggles.alertFontSize end,
+                        function () return Settings.alerts.toggles.alertFontStyle end),
+                    "full",
+                    function ()
+                        return not Settings.alerts.toggles.alertEnable
+                    end,
+                    Defaults.alerts.toggles.alertFontFace,
+                    nil,
+                    "name-up",
+                    nil,
+                    nil,
+                    7
+                ),
+                {
+                    -- Alert Font Size
+                    type = "slider",
+                    name = zo_strformat("\t\t\t\t\t<<1>>", GetString(LUIE_STRING_LAM_FONT_SIZE)),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_FONTSIZE_TP),
+                    min = 16,
+                    max = 64,
+                    step = 1,
+                    getFunc = function ()
+                        return Settings.alerts.toggles.alertFontSize
+                    end,
+                    setFunc = function (value)
+                        Settings.alerts.toggles.alertFontSize = value
+                        AbilityAlerts.ApplyFontAlert()
+                        AbilityAlerts.ResetAlertSize()
+                    end,
+                    width = "full",
+                    default = Defaults.alerts.toggles.alertFontSize,
+                    disabled = function ()
+                        return not Settings.alerts.toggles.alertEnable
+                    end,
+                },
+                SettingsAPI.CreateFontStyleDropdown(
+                    zo_strformat("\t\t\t\t\t<<1>>", GetString(LUIE_STRING_LAM_FONT_STYLE)),
+                    GetString(LUIE_STRING_LAM_CI_ALERT_FONTSTYLE_TP),
+                    function ()
+                        return Settings.alerts.toggles.alertFontStyle
+                    end,
+                    function (var)
+                        Settings.alerts.toggles.alertFontStyle = var
+                        AbilityAlerts.ApplyFontAlert()
+                        AbilityAlerts.ResetAlertSize()
+                    end,
                     function () return Settings.alerts.toggles.alertFontFace end,
                     function () return Settings.alerts.toggles.alertFontSize end,
-                    function () return Settings.alerts.toggles.alertFontStyle end),
-                "full",
-                function ()
-                    return not Settings.alerts.toggles.alertEnable
-                end,
-                Defaults.alerts.toggles.alertFontFace,
-                nil,
-                "name-up",
-                nil,
-                nil,
-                7
-            ),
-            {
-                -- Alert Font Size
-                type = "slider",
-                name = zo_strformat("\t\t\t\t\t<<1>>", GetString(LUIE_STRING_LAM_FONT_SIZE)),
-                tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_FONTSIZE_TP),
-                min = 16,
-                max = 64,
-                step = 1,
-                getFunc = function ()
-                    return Settings.alerts.toggles.alertFontSize
-                end,
-                setFunc = function (value)
-                    Settings.alerts.toggles.alertFontSize = value
-                    AbilityAlerts.ApplyFontAlert()
-                    AbilityAlerts.ResetAlertSize()
-                end,
-                width = "full",
-                default = Defaults.alerts.toggles.alertFontSize,
-                disabled = function ()
-                    return not Settings.alerts.toggles.alertEnable
-                end,
-            },
-            SettingsAPI.CreateFontStyleDropdown(
-                zo_strformat("\t\t\t\t\t<<1>>", GetString(LUIE_STRING_LAM_FONT_STYLE)),
-                GetString(LUIE_STRING_LAM_CI_ALERT_FONTSTYLE_TP),
-                function ()
-                    return Settings.alerts.toggles.alertFontStyle
-                end,
-                function (var)
-                    Settings.alerts.toggles.alertFontStyle = var
-                    AbilityAlerts.ApplyFontAlert()
-                    AbilityAlerts.ResetAlertSize()
-                end,
-                function () return Settings.alerts.toggles.alertFontFace end,
-                function () return Settings.alerts.toggles.alertFontSize end,
-                "full",
-                function ()
-                    return not Settings.alerts.toggles.alertEnable
-                end,
-                Defaults.alerts.toggles.alertFontStyle
-            ),
-            {
-                -- Alert Timer
-                type = "checkbox",
-                name = zo_strformat("\t\t\t\t\t<<1>>", GetString(LUIE_STRING_LAM_CI_ALERT_TIMER_TOGGLE)),
-                tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_TIMER_TOGGLE_TP),
-                getFunc = function ()
-                    return Settings.alerts.toggles.alertTimer
-                end,
-                setFunc = function (v)
-                    Settings.alerts.toggles.alertTimer = v
-                end,
-                disabled = function ()
-                    return not Settings.alerts.toggles.alertEnable
-                end,
-                default = Defaults.alerts.toggles.alertTimer,
-            },
-            {
-                -- Shared Timer Color
-                type = "colorpicker",
-                name = zo_strformat("\t\t\t\t\t\t\t\t\t\t<<1>>", GetString(LUIE_STRING_LAM_CI_ALERT_TIMER_COLOR)),
-                tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_TIMER_COLOR_TP),
-                getFunc = function ()
-                    return unpack(Settings.alerts.colors.alertTimer)
-                end,
-                setFunc = function (r, g, b, a)
-                    Settings.alerts.colors.alertTimer = { r, g, b, a }
-                    AbilityAlerts.SetAlertColors()
-                end,
-                disabled = function ()
-                    return not (Settings.alerts.toggles.alertEnable and Settings.alerts.toggles.alertTimer)
-                end,
-                default =
+                    "full",
+                    function ()
+                        return not Settings.alerts.toggles.alertEnable
+                    end,
+                    Defaults.alerts.toggles.alertFontStyle
+                ),
                 {
-                    r = Defaults.alerts.colors.alertTimer[1],
-                    g = Defaults.alerts.colors.alertTimer[2],
-                    b = Defaults.alerts.colors.alertTimer[3],
+                    -- Alert Timer
+                    type = "checkbox",
+                    name = zo_strformat("\t\t\t\t\t<<1>>", GetString(LUIE_STRING_LAM_CI_ALERT_TIMER_TOGGLE)),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_TIMER_TOGGLE_TP),
+                    getFunc = function ()
+                        return Settings.alerts.toggles.alertTimer
+                    end,
+                    setFunc = function (v)
+                        Settings.alerts.toggles.alertTimer = v
+                    end,
+                    disabled = function ()
+                        return not Settings.alerts.toggles.alertEnable
+                    end,
+                    default = Defaults.alerts.toggles.alertTimer,
                 },
-            },
-            {
-                -- Shared Label Color
-                type = "colorpicker",
-                name = zo_strformat("\t\t\t\t\t<<1>>", GetString(LUIE_STRING_LAM_CI_ALERT_COLOR_BASE)),
-                tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_COLOR_BASE_TP),
-                getFunc = function ()
-                    return unpack(Settings.alerts.colors.alertShared)
-                end,
-                setFunc = function (r, g, b, a)
-                    Settings.alerts.colors.alertShared = { r, g, b, a }
-                    AbilityAlerts.SetAlertColors()
-                end,
-                disabled = function ()
-                    return not Settings.alerts.toggles.alertEnable
-                end,
-                default =
                 {
-                    r = Defaults.alerts.colors.alertShared[1],
-                    g = Defaults.alerts.colors.alertShared[2],
-                    b = Defaults.alerts.colors.alertShared[3],
+                    -- Shared Timer Color
+                    type = "colorpicker",
+                    name = zo_strformat("\t\t\t\t\t\t\t\t\t\t<<1>>", GetString(LUIE_STRING_LAM_CI_ALERT_TIMER_COLOR)),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_TIMER_COLOR_TP),
+                    getFunc = function ()
+                        return unpack(Settings.alerts.colors.alertTimer)
+                    end,
+                    setFunc = function (r, g, b, a)
+                        Settings.alerts.colors.alertTimer = { r, g, b, a }
+                        AbilityAlerts.SetAlertColors()
+                    end,
+                    disabled = function ()
+                        return not (Settings.alerts.toggles.alertEnable and Settings.alerts.toggles.alertTimer)
+                    end,
+                    default =
+                    {
+                        r = Defaults.alerts.colors.alertTimer[1],
+                        g = Defaults.alerts.colors.alertTimer[2],
+                        b = Defaults.alerts.colors.alertTimer[3],
+                    },
                 },
-            },
+                {
+                    -- Shared Label Color
+                    type = "colorpicker",
+                    name = zo_strformat("\t\t\t\t\t<<1>>", GetString(LUIE_STRING_LAM_CI_ALERT_COLOR_BASE)),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_COLOR_BASE_TP),
+                    getFunc = function ()
+                        return unpack(Settings.alerts.colors.alertShared)
+                    end,
+                    setFunc = function (r, g, b, a)
+                        Settings.alerts.colors.alertShared = { r, g, b, a }
+                        AbilityAlerts.SetAlertColors()
+                    end,
+                    disabled = function ()
+                        return not Settings.alerts.toggles.alertEnable
+                    end,
+                    default =
+                    {
+                        r = Defaults.alerts.colors.alertShared[1],
+                        g = Defaults.alerts.colors.alertShared[2],
+                        b = Defaults.alerts.colors.alertShared[3],
+                    },
+                },
 
-            {
-                type = "header",
-                name = GetString(LUIE_STRING_LAM_CI_ALERT_HEADER_SHARED),
-                width = "full",
-            },
-            {
-                -- Mitigation Rank 3
-                type = "checkbox",
-                name = GetString(LUIE_STRING_LAM_CI_ALERT_RANK3),
-                tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_RANK3_TP),
-                getFunc = function ()
-                    return Settings.alerts.toggles.mitigationRank3
-                end,
-                setFunc = function (v)
-                    Settings.alerts.toggles.mitigationRank3 = v
-                end,
-                disabled = function ()
-                    return not Settings.alerts.toggles.alertEnable
-                end,
-                default = Defaults.alerts.toggles.mitigationRank3,
-            },
-            {
-                -- Mitigation Rank 2
-                type = "checkbox",
-                name = GetString(LUIE_STRING_LAM_CI_ALERT_RANK2),
-                tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_RANK2_TP),
-                getFunc = function ()
-                    return Settings.alerts.toggles.mitigationRank2
-                end,
-                setFunc = function (v)
-                    Settings.alerts.toggles.mitigationRank2 = v
-                end,
-                disabled = function ()
-                    return not Settings.alerts.toggles.alertEnable
-                end,
-                default = Defaults.alerts.toggles.mitigationRank2,
-            },
-            {
-                -- Mitigation Rank 1
-                type = "checkbox",
-                name = GetString(LUIE_STRING_LAM_CI_ALERT_RANK1),
-                tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_RANK1_TP),
-                getFunc = function ()
-                    return Settings.alerts.toggles.mitigationRank1
-                end,
-                setFunc = function (v)
-                    Settings.alerts.toggles.mitigationRank1 = v
-                end,
-                disabled = function ()
-                    return not Settings.alerts.toggles.alertEnable
-                end,
-                default = Defaults.alerts.toggles.mitigationRank1,
-            },
-            {
-                -- Mitigation Aura
-                type = "checkbox",
-                name = zo_strformat("\t\t\t\t\t<<1>>", GetString(LUIE_STRING_LAM_CI_ALERT_AURA)),
-                tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_AURA_TP),
-                getFunc = function ()
-                    return Settings.alerts.toggles.mitigationAura
-                end,
-                setFunc = function (v)
-                    Settings.alerts.toggles.mitigationAura = v
-                end,
-                disabled = function ()
-                    return not Settings.alerts.toggles.alertEnable or not (Settings.alerts.toggles.mitigationRank1 or Settings.alerts.toggles.mitigationRank2 or Settings.alerts.toggles.mitigationRank3)
-                end,
-                default = Defaults.alerts.toggles.mitigationAura,
-            },
-            {
-                -- Mitigation Dungeon
-                type = "checkbox",
-                name = zo_strformat("\t\t\t\t\t<<1>>", GetString(LUIE_STRING_LAM_CI_ALERT_DUNGEON)),
-                tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_DUNGEON_TP),
-                getFunc = function ()
-                    return Settings.alerts.toggles.mitigationDungeon
-                end,
-                setFunc = function (v)
-                    Settings.alerts.toggles.mitigationDungeon = v
-                end,
-                disabled = function ()
-                    return not Settings.alerts.toggles.alertEnable or not (Settings.alerts.toggles.mitigationRank1 or Settings.alerts.toggles.mitigationRank2 or Settings.alerts.toggles.mitigationRank3)
-                end,
-                default = Defaults.alerts.toggles.mitigationDungeon,
-            },
-            {
-                type = "header",
-                name = GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_HEADER),
-                width = "full",
-            },
-            {
-                type = "description",
-                text = GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_DESCRIPTION),
-            },
-            {
-                -- MITIGATION ENABLE
-                type = "checkbox",
-                name = GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_ENABLE),
-                tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_ENABLE_TP),
-                getFunc = function ()
-                    return Settings.alerts.toggles.showAlertMitigate
-                end,
-                setFunc = function (v)
-                    Settings.alerts.toggles.showAlertMitigate = v
-                end,
-                disabled = function ()
-                    return not Settings.alerts.toggles.alertEnable
-                end,
-                default = Defaults.alerts.toggles.showAlertMitigate,
-            },
-            {
-                -- Incoming Ability Filters
-                type = "dropdown",
-                name = zo_strformat("\t\t\t\t\t<<1>>", GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_FILTER)),
-                tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_FILTER_TP),
-                choices = globalAlertOptions,
-                choicesValues = globalAlertOptionValues,
-                getFunc = function ()
-                    return Settings.alerts.toggles.alertOptions
-                end,
-                setFunc = function (value)
-                    Settings.alerts.toggles.alertOptions = value
-                end,
-                width = "full",
-                disabled = function ()
-                    return not (Settings.alerts.toggles.showAlertMitigate and Settings.alerts.toggles.alertEnable)
-                end,
-                default = Defaults.alerts.toggles.alertOptions,
-            },
-            {
-                -- Show Mitigation Suffix
-                type = "checkbox",
-                name = zo_strformat("\t\t\t\t\t<<1>>", GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_SUFFIX)),
-                tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_SUFFIX_TP),
-                getFunc = function ()
-                    return Settings.alerts.toggles.showMitigation
-                end,
-                setFunc = function (v)
-                    Settings.alerts.toggles.showMitigation = v
-                end,
-                disabled = function ()
-                    return not (Settings.alerts.toggles.showAlertMitigate and Settings.alerts.toggles.alertEnable)
-                end,
-                default = Defaults.alerts.toggles.showMitigation,
-            },
-            {
-                -- Mitigation - Ability Name
-                type = "editbox",
-                name = zo_strformat("\t\t\t\t\t<<1>>", GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_FORMAT_ABILITY)),
-                tooltip = zo_strformat("<<1>>", GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_FORMAT_ABILITY_TP)),
-                getFunc = function ()
-                    return Settings.alerts.toggles.mitigationAbilityName
-                end,
-                setFunc = function (v)
-                    Settings.alerts.toggles.mitigationAbilityName = v
-                end,
-                disabled = function ()
-                    return not (Settings.alerts.toggles.showAlertMitigate and Settings.alerts.toggles.alertEnable)
-                end,
-                default = Defaults.alerts.toggles.mitigationAbilityName,
-            },
-            {
-                -- Mitigation - Enemy Name
-                type = "editbox",
-                name = zo_strformat("\t\t\t\t\t<<1>>", GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_FORMAT_NAME)),
-                tooltip = zo_strformat("<<1>>", GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_FORMAT_NAME_TP)),
-                getFunc = function ()
-                    return Settings.alerts.toggles.mitigationEnemyName
-                end,
-                setFunc = function (v)
-                    Settings.alerts.toggles.mitigationEnemyName = v
-                end,
-                disabled = function ()
-                    return not (Settings.alerts.toggles.showAlertMitigate and Settings.alerts.toggles.alertEnable)
-                end,
-                default = Defaults.alerts.toggles.mitigationEnemyName,
-            },
-            {
-                -- Show Crowd Control Border
-                type = "checkbox",
-                name = zo_strformat("\t\t\t\t\t<<1>>", GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_BORDER)),
-                tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_BORDER_TP),
-                getFunc = function ()
-                    return Settings.alerts.toggles.showCrowdControlBorder
-                end,
-                setFunc = function (v)
-                    Settings.alerts.toggles.showCrowdControlBorder = v
-                end,
-                disabled = function ()
-                    return not (Settings.alerts.toggles.showAlertMitigate and Settings.alerts.toggles.alertEnable)
-                end,
-                default = Defaults.alerts.toggles.showCrowdControlBorder,
-            },
-            {
-                -- Color Ability Name by CC Type
-                type = "checkbox",
-                name = zo_strformat("\t\t\t\t\t<<1>>", GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_LABEL_COLOR)),
-                tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_LABEL_COLOR_TP),
-                getFunc = function ()
-                    return Settings.alerts.toggles.ccLabelColor
-                end,
-                setFunc = function (v)
-                    Settings.alerts.toggles.ccLabelColor = v
-                end,
-                disabled = function ()
-                    return not (Settings.alerts.toggles.showAlertMitigate and Settings.alerts.toggles.alertEnable)
-                end,
-                default = Defaults.alerts.toggles.ccLabelColor,
-            },
-            {
-                -- Use Generic Icon for CC Type
-                type = "checkbox",
-                name = zo_strformat("\t\t\t\t\t<<1>>", GetString(LUIE_STRING_LAM_CI_CCT_DEFAULT_ICON)),
-                tooltip = GetString(LUIE_STRING_LAM_CI_CCT_DEFAULT_ICON_ALERT_TP),
-                getFunc = function ()
-                    return Settings.alerts.toggles.useDefaultIcon
-                end,
-                setFunc = function (newValue)
-                    Settings.alerts.toggles.useDefaultIcon = newValue
-                end,
-                disabled = function ()
-                    return not (Settings.alerts.toggles.showAlertMitigate and Settings.alerts.toggles.alertEnable)
-                end,
-                default = Defaults.alerts.toggles.useDefaultIcon,
-            },
-            {
-                -- Enable Modifiers
-                type = "checkbox",
-                name = zo_strformat("\t\t\t\t\t<<1>>", GetString(LUIE_STRING_LAM_CI_ALERT_ALLOW_MODIFIER)),
-                tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_ALLOW_MODIFIER_TP),
-                getFunc = function ()
-                    return Settings.alerts.toggles.modifierEnable
-                end,
-                setFunc = function (v)
-                    Settings.alerts.toggles.modifierEnable = v
-                end,
-                disabled = function ()
-                    return not (Settings.alerts.toggles.showAlertMitigate and Settings.alerts.toggles.alertEnable)
-                end,
-                default = Defaults.alerts.toggles.modifierEnable,
-            },
-            {
-                -- Modifier (Directed at you)
-                type = "editbox",
-                name = zo_strformat("\t\t\t\t\t\t\t\t\t\t<<1>>", GetString(LUIE_STRING_LAM_CI_ALERT_MODIFIER_DIRECT)),
-                tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_MODIFIER_DIRECT_TP),
-                getFunc = function ()
-                    return Settings.alerts.toggles.mitigationModifierOnYou
-                end,
-                setFunc = function (v)
-                    Settings.alerts.toggles.mitigationModifierOnYou = v
-                end,
-                disabled = function ()
-                    return not (Settings.alerts.toggles.showAlertMitigate and Settings.alerts.toggles.alertEnable and Settings.alerts.toggles.modifierEnable)
-                end,
-                default = Defaults.alerts.toggles.mitigationModifierOnYou,
-            },
-            {
-                -- Modifier (Spread Out)
-                type = "editbox",
-                name = zo_strformat("\t\t\t\t\t\t\t\t\t\t<<1>>", GetString(LUIE_STRING_LAM_CI_ALERT_MODIFIER_SPREAD)),
-                tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_MODIFIER_SPREAD_TP),
-                getFunc = function ()
-                    return Settings.alerts.toggles.mitigationModifierSpreadOut
-                end,
-                setFunc = function (v)
-                    Settings.alerts.toggles.mitigationModifierSpreadOut = v
-                end,
-                disabled = function ()
-                    return not (Settings.alerts.toggles.showAlertMitigate and Settings.alerts.toggles.alertEnable and Settings.alerts.toggles.modifierEnable)
-                end,
-                default = Defaults.alerts.toggles.mitigationModifierSpreadOut,
-            },
-            {
-                type = "header",
-                name = GetString(LUIE_STRING_LAM_CT_SHARED_ALERT_BLOCK),
-                width = "full",
-            },
-            {
-                -- Block Format
-                type = "editbox",
-                width = "half",
-                name = zo_strformat("<<1>> (<<2>>)", GetString(LUIE_STRING_LAM_CT_SHARED_FORMAT), GetString(LUIE_STRING_LAM_CT_SHARED_ALERT_BLOCK)),
-                tooltip = GetString(LUIE_STRING_LAM_CT_FORMAT_NOTIFICATION_BLOCK_TP),
-                getFunc = function ()
-                    return Settings.alerts.formats.alertBlock
-                end,
-                setFunc = function (v)
-                    Settings.alerts.formats.alertBlock = v
-                end,
-                isMultiline = false,
-                default = Defaults.alerts.formats.alertBlock,
-                disabled = function ()
-                    return not Settings.alerts.toggles.alertEnable
-                end,
-            },
-            {
-                -- Block Stagger Format
-                type = "editbox",
-                width = "half",
-                name = zo_strformat("<<1>> (<<2>>)", GetString(LUIE_STRING_LAM_CT_SHARED_FORMAT), GetString(LUIE_STRING_LAM_CT_SHARED_ALERT_BLOCK_S)),
-                tooltip = GetString(LUIE_STRING_LAM_CT_FORMAT_NOTIFICATION_BLOCK_S_TP),
-                getFunc = function ()
-                    return Settings.alerts.formats.alertBlockStagger
-                end,
-                setFunc = function (v)
-                    Settings.alerts.formats.alertBlockStagger = v
-                end,
-                isMultiline = false,
-                default = Defaults.alerts.formats.alertBlockStagger,
-                disabled = function ()
-                    return not Settings.alerts.toggles.alertEnable
-                end,
-            },
-            {
-                -- Block Color
-                type = "colorpicker",
-                name = GetString(LUIE_STRING_LAM_CT_SHARED_COLOR),
-                tooltip = GetString(LUIE_STRING_LAM_CT_COLOR_NOTIFICATION_BLOCK_TP),
-                getFunc = function ()
-                    return unpack(Settings.alerts.colors.alertBlockA)
-                end,
-                setFunc = function (r, g, b, a)
-                    Settings.alerts.colors.alertBlockA = { r, g, b, a }
-                    AbilityAlerts.SetAlertColors()
-                end,
-                default =
                 {
-                    r = Defaults.alerts.colors.alertBlockA[1],
-                    g = Defaults.alerts.colors.alertBlockA[2],
-                    b = Defaults.alerts.colors.alertBlockA[3],
+                    type = "header",
+                    name = GetString(LUIE_STRING_LAM_CI_ALERT_HEADER_SHARED),
+                    width = "full",
                 },
-                disabled = function ()
-                    return not Settings.alerts.toggles.alertEnable
-                end,
-            },
-            {
-                type = "header",
-                name = GetString(LUIE_STRING_LAM_CT_SHARED_ALERT_DODGE),
-                width = "full",
-            },
-            {
-                -- Dodge  Format
-                type = "editbox",
-                name = GetString(LUIE_STRING_LAM_CT_SHARED_FORMAT),
-                tooltip = GetString(LUIE_STRING_LAM_CT_FORMAT_NOTIFICATION_DODGE_TP),
-                getFunc = function ()
-                    return Settings.alerts.formats.alertDodge
-                end,
-                setFunc = function (v)
-                    Settings.alerts.formats.alertDodge = v
-                end,
-                isMultiline = false,
-                default = Defaults.alerts.formats.alertDodge,
-                disabled = function ()
-                    return not Settings.alerts.toggles.alertEnable
-                end,
-            },
-            {
-                -- Dodge Color
-                type = "colorpicker",
-                name = GetString(LUIE_STRING_LAM_CT_SHARED_COLOR),
-                tooltip = GetString(LUIE_STRING_LAM_CT_COLOR_NOTIFICATION_DODGE_TP),
-                getFunc = function ()
-                    return unpack(Settings.alerts.colors.alertDodgeA)
-                end,
-                setFunc = function (r, g, b, a)
-                    Settings.alerts.colors.alertDodgeA = { r, g, b, a }
-                    AbilityAlerts.SetAlertColors()
-                end,
-                default =
                 {
-                    r = Defaults.alerts.colors.alertDodgeA[1],
-                    g = Defaults.alerts.colors.alertDodgeA[2],
-                    b = Defaults.alerts.colors.alertDodgeA[3],
+                    -- Mitigation Rank 3
+                    type = "checkbox",
+                    name = GetString(LUIE_STRING_LAM_CI_ALERT_RANK3),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_RANK3_TP),
+                    getFunc = function ()
+                        return Settings.alerts.toggles.mitigationRank3
+                    end,
+                    setFunc = function (v)
+                        Settings.alerts.toggles.mitigationRank3 = v
+                    end,
+                    disabled = function ()
+                        return not Settings.alerts.toggles.alertEnable
+                    end,
+                    default = Defaults.alerts.toggles.mitigationRank3,
                 },
-                disabled = function ()
-                    return not Settings.alerts.toggles.alertEnable
-                end,
-            },
-            {
-                type = "header",
-                name = GetString(LUIE_STRING_LAM_CT_SHARED_ALERT_AVOID),
-                width = "full",
-            },
-            {
-                -- Avoid Format
-                type = "editbox",
-                name = GetString(LUIE_STRING_LAM_CT_SHARED_FORMAT),
-                tooltip = GetString(LUIE_STRING_LAM_CT_FORMAT_NOTIFICATION_AVOID_TP),
-                getFunc = function ()
-                    return Settings.alerts.formats.alertAvoid
-                end,
-                setFunc = function (v)
-                    Settings.alerts.formats.alertAvoid = v
-                end,
-                isMultiline = false,
-                default = Defaults.alerts.formats.alertAvoid,
-                disabled = function ()
-                    return not Settings.alerts.toggles.alertEnable
-                end,
-            },
-            {
-                -- Avoid Color
-                type = "colorpicker",
-                name = GetString(LUIE_STRING_LAM_CT_SHARED_COLOR),
-                tooltip = GetString(LUIE_STRING_LAM_CT_COLOR_NOTIFICATION_AVOID_TP),
-                getFunc = function ()
-                    return unpack(Settings.alerts.colors.alertAvoidB)
-                end,
-                setFunc = function (r, g, b, a)
-                    Settings.alerts.colors.alertAvoidB = { r, g, b, a }
-                    AbilityAlerts.SetAlertColors()
-                end,
-                default =
                 {
-                    r = Defaults.alerts.colors.alertAvoidB[1],
-                    g = Defaults.alerts.colors.alertAvoidB[2],
-                    b = Defaults.alerts.colors.alertAvoidB[3],
+                    -- Mitigation Rank 2
+                    type = "checkbox",
+                    name = GetString(LUIE_STRING_LAM_CI_ALERT_RANK2),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_RANK2_TP),
+                    getFunc = function ()
+                        return Settings.alerts.toggles.mitigationRank2
+                    end,
+                    setFunc = function (v)
+                        Settings.alerts.toggles.mitigationRank2 = v
+                    end,
+                    disabled = function ()
+                        return not Settings.alerts.toggles.alertEnable
+                    end,
+                    default = Defaults.alerts.toggles.mitigationRank2,
                 },
-                disabled = function ()
-                    return not Settings.alerts.toggles.alertEnable
-                end,
-            },
-            {
-                type = "header",
-                name = GetString(LUIE_STRING_LAM_CT_SHARED_ALERT_INTERRUPT),
-                width = "full",
-            },
-            {
-                -- Interrupt Format
-                type = "editbox",
-                name = GetString(LUIE_STRING_LAM_CT_SHARED_FORMAT),
-                tooltip = GetString(LUIE_STRING_LAM_CT_FORMAT_NOTIFICATION_INTERRUPT_TP),
-                getFunc = function ()
-                    return Settings.alerts.formats.alertInterrupt
-                end,
-                setFunc = function (v)
-                    Settings.alerts.formats.alertInterrupt = v
-                end,
-                isMultiline = false,
-                default = Defaults.alerts.formats.alertInterrupt,
-                disabled = function ()
-                    return not Settings.alerts.toggles.alertEnable
-                end,
-            },
-            {
-                -- Hard CC Format
-                type = "editbox",
-                name = GetString(LUIE_STRING_LAM_CT_FORMAT_NOTIFICATION_SHOULDUSECC),
-                tooltip = GetString(LUIE_STRING_LAM_CT_FORMAT_NOTIFICATION_SHOULDUSECC_TP),
-                getFunc = function ()
-                    return Settings.alerts.formats.alertShouldUseCC
-                end,
-                setFunc = function (v)
-                    Settings.alerts.formats.alertShouldUseCC = v
-                end,
-                isMultiline = false,
-                default = Defaults.alerts.formats.alertShouldUseCC,
-                disabled = function ()
-                    return not Settings.alerts.toggles.alertEnable
-                end,
-            },
-            {
-                -- Interrupt Color
-                type = "colorpicker",
-                name = GetString(LUIE_STRING_LAM_CT_SHARED_COLOR),
-                tooltip = GetString(LUIE_STRING_LAM_CT_COLOR_NOTIFICATION_INTERRUPT_TP),
-                getFunc = function ()
-                    return unpack(Settings.alerts.colors.alertInterruptC)
-                end,
-                setFunc = function (r, g, b, a)
-                    Settings.alerts.colors.alertInterruptC = { r, g, b, a }
-                    AbilityAlerts.SetAlertColors()
-                end,
-                default =
                 {
-                    r = Defaults.alerts.colors.alertInterruptC[1],
-                    g = Defaults.alerts.colors.alertInterruptC[2],
-                    b = Defaults.alerts.colors.alertInterruptC[3],
+                    -- Mitigation Rank 1
+                    type = "checkbox",
+                    name = GetString(LUIE_STRING_LAM_CI_ALERT_RANK1),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_RANK1_TP),
+                    getFunc = function ()
+                        return Settings.alerts.toggles.mitigationRank1
+                    end,
+                    setFunc = function (v)
+                        Settings.alerts.toggles.mitigationRank1 = v
+                    end,
+                    disabled = function ()
+                        return not Settings.alerts.toggles.alertEnable
+                    end,
+                    default = Defaults.alerts.toggles.mitigationRank1,
                 },
-                disabled = function ()
-                    return not Settings.alerts.toggles.alertEnable
-                end,
-            },
-            {
-                type = "header",
-                name = GetString(LUIE_STRING_LAM_CT_SHARED_ALERT_UNMIT),
-                width = "full",
-            },
-            {
-                -- Unmit Enable
-                type = "checkbox",
-                name = zo_strformat("<<1>> <<2>>", GetString(LUIE_STRING_LAM_CT_SHARED_DISPLAY), GetString(LUIE_STRING_LAM_CT_SHARED_ALERT_UNMIT)),
-                tooltip = GetString(LUIE_STRING_LAM_CT_NOTIFICATION_ALERT_UNMIT_TP),
-                getFunc = function ()
-                    return Settings.alerts.toggles.showAlertUnmit
-                end,
-                setFunc = function (v)
-                    Settings.alerts.toggles.showAlertUnmit = v
-                end,
-                default = Defaults.alerts.toggles.showAlertUnmit,
-                disabled = function ()
-                    return not Settings.alerts.toggles.alertEnable
-                end,
-            },
-            {
-                -- Unmit Format
-                type = "editbox",
-                name = zo_strformat("\t\t\t\t\t<<1>>", GetString(LUIE_STRING_LAM_CT_SHARED_FORMAT)),
-                tooltip = GetString(LUIE_STRING_LAM_CT_FORMAT_NOTIFICATION_UNMIT_TP),
-                getFunc = function ()
-                    return Settings.alerts.formats.alertUnmit
-                end,
-                setFunc = function (v)
-                    Settings.alerts.formats.alertUnmit = v
-                end,
-                isMultiline = false,
-                default = Defaults.alerts.formats.alertUnmit,
-                disabled = function ()
-                    return not (Settings.alerts.toggles.alertEnable and Settings.alerts.toggles.showAlertUnmit)
-                end,
-            },
-            {
-                -- Unmit Color
-                type = "colorpicker",
-                name = zo_strformat("\t\t\t\t\t<<1>>", GetString(LUIE_STRING_LAM_CT_SHARED_COLOR)),
-                tooltip = GetString(LUIE_STRING_LAM_CT_COLOR_NOTIFICATION_UNMIT_TP),
-                getFunc = function ()
-                    return unpack(Settings.alerts.colors.alertUnmit)
-                end,
-                setFunc = function (r, g, b, a)
-                    Settings.alerts.colors.alertUnmit = { r, g, b, a }
-                    AbilityAlerts.SetAlertColors()
-                end,
-                default =
                 {
-                    r = Defaults.alerts.colors.alertUnmit[1],
-                    g = Defaults.alerts.colors.alertUnmit[2],
-                    b = Defaults.alerts.colors.alertUnmit[3],
+                    -- Mitigation Aura
+                    type = "checkbox",
+                    name = zo_strformat("\t\t\t\t\t<<1>>", GetString(LUIE_STRING_LAM_CI_ALERT_AURA)),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_AURA_TP),
+                    getFunc = function ()
+                        return Settings.alerts.toggles.mitigationAura
+                    end,
+                    setFunc = function (v)
+                        Settings.alerts.toggles.mitigationAura = v
+                    end,
+                    disabled = function ()
+                        return not Settings.alerts.toggles.alertEnable or not (Settings.alerts.toggles.mitigationRank1 or Settings.alerts.toggles.mitigationRank2 or Settings.alerts.toggles.mitigationRank3)
+                    end,
+                    default = Defaults.alerts.toggles.mitigationAura,
                 },
-                disabled = function ()
-                    return not (Settings.alerts.toggles.alertEnable and Settings.alerts.toggles.showAlertUnmit)
-                end,
-            },
-            {
-                type = "header",
-                name = GetString(LUIE_STRING_LAM_CT_SHARED_ALERT_POWER),
-                width = "full",
-            },
-            {
-                -- Power Enable
-                type = "checkbox",
-                name = zo_strformat("<<1>> <<2>>", GetString(LUIE_STRING_LAM_CT_SHARED_DISPLAY), GetString(LUIE_STRING_LAM_CT_SHARED_ALERT_POWER)),
-                tooltip = GetString(LUIE_STRING_LAM_CT_NOTIFICATION_ALERT_POWER_TP),
-                getFunc = function ()
-                    return Settings.alerts.toggles.showAlertPower
-                end,
-                setFunc = function (v)
-                    Settings.alerts.toggles.showAlertPower = v
-                end,
-                default = Defaults.alerts.toggles.showAlertPower,
-                disabled = function ()
-                    return not Settings.alerts.toggles.alertEnable
-                end,
-            },
-            {
-                -- Power Format
-                type = "editbox",
-                name = zo_strformat("\t\t\t\t\t<<1>>", GetString(LUIE_STRING_LAM_CT_SHARED_FORMAT)),
-                tooltip = GetString(LUIE_STRING_LAM_CT_FORMAT_NOTIFICATION_POWER_TP),
-                getFunc = function ()
-                    return Settings.alerts.formats.alertPower
-                end,
-                setFunc = function (v)
-                    Settings.alerts.formats.alertPower = v
-                end,
-                isMultiline = false,
-                default = Defaults.alerts.formats.alertPower,
-                disabled = function ()
-                    return not (Settings.alerts.toggles.alertEnable and Settings.alerts.toggles.showAlertPower)
-                end,
-            },
-            {
-                -- Prefix Power (No Name)
-                type = "editbox",
-                name = zo_strformat("\t\t\t\t\t<<1>> <<2>>", GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_FORMAT_P), GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_NO_NAME)),
-                tooltip = zo_strformat("<<1>> <<2>>", GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_FORMAT_P_TP), GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_NO_NAME_TP)),
-                getFunc = function ()
-                    return Settings.alerts.toggles.mitigationPowerPrefix2
-                end,
-                setFunc = function (v)
-                    Settings.alerts.toggles.mitigationPowerPrefix2 = v
-                end,
-                disabled = function ()
-                    return not (Settings.alerts.toggles.alertEnable and Settings.alerts.toggles.showAlertPower)
-                end,
-                default = Defaults.alerts.toggles.mitigationPowerPrefix2,
-            },
-            {
-                -- Prefix Power (Name)
-                type = "editbox",
-                name = zo_strformat("\t\t\t\t\t<<1>> <<2>>", GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_FORMAT_P), GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_NAME)),
-                tooltip = zo_strformat("<<1>> <<2>>", GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_FORMAT_P_TP), GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_NAME_TP)),
-                getFunc = function ()
-                    return Settings.alerts.toggles.mitigationPowerPrefixN2
-                end,
-                setFunc = function (v)
-                    Settings.alerts.toggles.mitigationPowerPrefixN2 = v
-                end,
-                disabled = function ()
-                    return not (Settings.alerts.toggles.alertEnable and Settings.alerts.toggles.showAlertPower)
-                end,
-                default = Defaults.alerts.toggles.mitigationPowerPrefixN2,
-            },
-            {
-                -- Power Color
-                type = "colorpicker",
-                name = zo_strformat("\t\t\t\t\t<<1>>", GetString(LUIE_STRING_LAM_CT_SHARED_COLOR)),
-                tooltip = GetString(LUIE_STRING_LAM_CT_COLOR_NOTIFICATION_POWER_TP),
-                getFunc = function ()
-                    return unpack(Settings.alerts.colors.alertPower)
-                end,
-                setFunc = function (r, g, b, a)
-                    Settings.alerts.colors.alertPower = { r, g, b, a }
-                    AbilityAlerts.SetAlertColors()
-                end,
-                default =
                 {
-                    r = Defaults.alerts.colors.alertPower[1],
-                    g = Defaults.alerts.colors.alertPower[2],
-                    b = Defaults.alerts.colors.alertPower[3],
+                    -- Mitigation Dungeon
+                    type = "checkbox",
+                    name = zo_strformat("\t\t\t\t\t<<1>>", GetString(LUIE_STRING_LAM_CI_ALERT_DUNGEON)),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_DUNGEON_TP),
+                    getFunc = function ()
+                        return Settings.alerts.toggles.mitigationDungeon
+                    end,
+                    setFunc = function (v)
+                        Settings.alerts.toggles.mitigationDungeon = v
+                    end,
+                    disabled = function ()
+                        return not Settings.alerts.toggles.alertEnable or not (Settings.alerts.toggles.mitigationRank1 or Settings.alerts.toggles.mitigationRank2 or Settings.alerts.toggles.mitigationRank3)
+                    end,
+                    default = Defaults.alerts.toggles.mitigationDungeon,
                 },
-                disabled = function ()
-                    return not (Settings.alerts.toggles.alertEnable and Settings.alerts.toggles.showAlertPower)
-                end,
-            },
-            {
-                type = "header",
-                name = GetString(LUIE_STRING_LAM_CT_SHARED_ALERT_DESTROY),
-                width = "full",
-            },
-            {
-                -- Destroy Enable
-                type = "checkbox",
-                name = zo_strformat("<<1>> <<2>>", GetString(LUIE_STRING_LAM_CT_SHARED_DISPLAY), GetString(LUIE_STRING_LAM_CT_SHARED_ALERT_DESTROY)),
-                tooltip = GetString(LUIE_STRING_LAM_CT_NOTIFICATION_ALERT_DESTROY_TP),
-                getFunc = function ()
-                    return Settings.alerts.toggles.showAlertDestroy
-                end,
-                setFunc = function (v)
-                    Settings.alerts.toggles.showAlertDestroy = v
-                end,
-                disabled = function ()
-                    return not Settings.alerts.toggles.alertEnable
-                end,
-                default = Defaults.alerts.toggles.showAlertDestroy,
-            },
-            {
-                -- Destroy Format
-                type = "editbox",
-                name = zo_strformat("\t\t\t\t\t<<1>>", GetString(LUIE_STRING_LAM_CT_SHARED_FORMAT)),
-                tooltip = GetString(LUIE_STRING_LAM_CT_FORMAT_NOTIFICATION_DESTROY_TP),
-                getFunc = function ()
-                    return Settings.alerts.formats.alertDestroy
-                end,
-                setFunc = function (v)
-                    Settings.alerts.formats.alertDestroy = v
-                end,
-                isMultiline = false,
-                default = Defaults.alerts.formats.alertDestroy,
-                disabled = function ()
-                    return not (Settings.alerts.toggles.alertEnable and Settings.alerts.toggles.showAlertDestroy)
-                end,
-            },
-            {
-                -- Prefix Destroy (No Name)
-                type = "editbox",
-                name = zo_strformat("\t\t\t\t\t<<1>> <<2>>", GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_FORMAT_D), GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_NO_NAME)),
-                tooltip = zo_strformat("<<1>> <<2>>", GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_FORMAT_D_TP), GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_NO_NAME_TP)),
-                getFunc = function ()
-                    return Settings.alerts.toggles.mitigationDestroyPrefix2
-                end,
-                setFunc = function (v)
-                    Settings.alerts.toggles.mitigationDestroyPrefix2 = v
-                end,
-                disabled = function ()
-                    return not (Settings.alerts.toggles.alertEnable and Settings.alerts.toggles.showAlertDestroy)
-                end,
-                default = Defaults.alerts.toggles.mitigationDestroyPrefix2,
-            },
-            {
-                -- Prefix Destroy (Name)
-                type = "editbox",
-                name = zo_strformat("\t\t\t\t\t<<1>> <<2>>", GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_FORMAT_D), GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_NAME)),
-                tooltip = zo_strformat("<<1>> <<2>>", GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_FORMAT_D_TP), GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_NAME_TP)),
-                getFunc = function ()
-                    return Settings.alerts.toggles.mitigationDestroyPrefixN2
-                end,
-                setFunc = function (v)
-                    Settings.alerts.toggles.mitigationDestroyPrefixN2 = v
-                end,
-                disabled = function ()
-                    return not (Settings.alerts.toggles.alertEnable and Settings.alerts.toggles.showAlertDestroy)
-                end,
-                default = Defaults.alerts.toggles.mitigationDestroyPrefixN2,
-            },
-            {
-                -- Destroy Color
-                type = "colorpicker",
-                name = zo_strformat("\t\t\t\t\t<<1>>", GetString(LUIE_STRING_LAM_CT_SHARED_COLOR)),
-                tooltip = GetString(LUIE_STRING_LAM_CT_COLOR_NOTIFICATION_DESTROY_TP),
-                getFunc = function ()
-                    return unpack(Settings.alerts.colors.alertDestroy)
-                end,
-                setFunc = function (r, g, b, a)
-                    Settings.alerts.colors.alertDestroy = { r, g, b, a }
-                    AbilityAlerts.SetAlertColors()
-                end,
-                default =
                 {
-                    r = Defaults.alerts.colors.alertDestroy[1],
-                    g = Defaults.alerts.colors.alertDestroy[2],
-                    b = Defaults.alerts.colors.alertDestroy[3],
+                    type = "header",
+                    name = GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_HEADER),
+                    width = "full",
                 },
-                disabled = function ()
-                    return not (Settings.alerts.toggles.alertEnable and Settings.alerts.toggles.showAlertDestroy)
-                end,
-            },
-            {
-                type = "header",
-                name = GetString(LUIE_STRING_LAM_CT_SHARED_ALERT_SUMMON),
-                width = "full",
-            },
-            {
-                -- Summon Enable
-                type = "checkbox",
-                name = zo_strformat("\t\t\t\t\t<<1>> <<2>>", GetString(LUIE_STRING_LAM_CT_SHARED_DISPLAY), GetString(LUIE_STRING_LAM_CT_SHARED_ALERT_SUMMON)),
-                tooltip = GetString(LUIE_STRING_LAM_CT_NOTIFICATION_ALERT_SUMMON_TP),
-                getFunc = function ()
-                    return Settings.alerts.toggles.showAlertSummon
-                end,
-                setFunc = function (v)
-                    Settings.alerts.toggles.showAlertSummon = v
-                end,
-                disabled = function ()
-                    return not Settings.alerts.toggles.alertEnable
-                end,
-                default = Defaults.alerts.toggles.showAlertSummon,
-            },
-            {
-                -- Summon Format
-                type = "editbox",
-                name = zo_strformat("\t\t\t\t\t<<1>>", GetString(LUIE_STRING_LAM_CT_SHARED_FORMAT)),
-                tooltip = GetString(LUIE_STRING_LAM_CT_FORMAT_NOTIFICATION_SUMMON_TP),
-                getFunc = function ()
-                    return Settings.alerts.formats.alertSummon
-                end,
-                setFunc = function (v)
-                    Settings.alerts.formats.alertSummon = v
-                end,
-                isMultiline = false,
-                default = Defaults.alerts.formats.alertSummon,
-                disabled = function ()
-                    return not (Settings.alerts.toggles.alertEnable and Settings.alerts.toggles.showAlertSummon)
-                end,
-            },
-            {
-                -- Prefix Summon (No Name)
-                type = "editbox",
-                name = zo_strformat("\t\t\t\t\t<<1>> <<2>>", GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_FORMAT_S), GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_NO_NAME)),
-                tooltip = zo_strformat("<<1>> <<2>>", GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_FORMAT_S_TP), GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_NO_NAME_TP)),
-                getFunc = function ()
-                    return Settings.alerts.toggles.mitigationSummonPrefix2
-                end,
-                setFunc = function (v)
-                    Settings.alerts.toggles.mitigationSummonPrefix2 = v
-                end,
-                disabled = function ()
-                    return not (Settings.alerts.toggles.alertEnable and Settings.alerts.toggles.showAlertSummon)
-                end,
-                default = Defaults.alerts.toggles.mitigationSummonPrefix2,
-            },
-            {
-                -- Prefix Summon (Name)
-                type = "editbox",
-                name = zo_strformat("\t\t\t\t\t<<1>> <<2>>", GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_FORMAT_S), GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_NAME)),
-                tooltip = zo_strformat("<<1>> <<2>>", GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_FORMAT_S_TP), GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_NAME_TP)),
-                getFunc = function ()
-                    return Settings.alerts.toggles.mitigationSummonPrefixN2
-                end,
-                setFunc = function (v)
-                    Settings.alerts.toggles.mitigationSummonPrefixN2 = v
-                end,
-                default = Defaults.alerts.toggles.mitigationSummonPrefixN2,
-                disabled = function ()
-                    return not (Settings.alerts.toggles.alertEnable and Settings.alerts.toggles.showAlertSummon)
-                end,
-            },
-            {
-                -- Summon Color
-                type = "colorpicker",
-                name = zo_strformat("\t\t\t\t\t<<1>>", GetString(LUIE_STRING_LAM_CT_SHARED_COLOR)),
-                tooltip = GetString(LUIE_STRING_LAM_CT_COLOR_NOTIFICATION_SUMMON_TP),
-                getFunc = function ()
-                    return unpack(Settings.alerts.colors.alertSummon)
-                end,
-                setFunc = function (r, g, b, a)
-                    Settings.alerts.colors.alertSummon = { r, g, b, a }
-                    AbilityAlerts.SetAlertColors()
-                end,
-                default =
                 {
-                    r = Defaults.alerts.colors.alertSummon[1],
-                    g = Defaults.alerts.colors.alertSummon[2],
-                    b = Defaults.alerts.colors.alertSummon[3],
+                    type = "description",
+                    text = GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_DESCRIPTION),
                 },
-                disabled = function ()
-                    return not (Settings.alerts.toggles.alertEnable and Settings.alerts.toggles.showAlertSummon)
-                end,
-            },
+                {
+                    -- MITIGATION ENABLE
+                    type = "checkbox",
+                    name = GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_ENABLE),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_ENABLE_TP),
+                    getFunc = function ()
+                        return Settings.alerts.toggles.showAlertMitigate
+                    end,
+                    setFunc = function (v)
+                        Settings.alerts.toggles.showAlertMitigate = v
+                    end,
+                    disabled = function ()
+                        return not Settings.alerts.toggles.alertEnable
+                    end,
+                    default = Defaults.alerts.toggles.showAlertMitigate,
+                },
+                {
+                    -- Incoming Ability Filters
+                    type = "dropdown",
+                    name = zo_strformat("\t\t\t\t\t<<1>>", GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_FILTER)),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_FILTER_TP),
+                    choices = globalAlertOptions,
+                    choicesValues = globalAlertOptionValues,
+                    getFunc = function ()
+                        return Settings.alerts.toggles.alertOptions
+                    end,
+                    setFunc = function (value)
+                        Settings.alerts.toggles.alertOptions = value
+                    end,
+                    width = "full",
+                    disabled = function ()
+                        return not (Settings.alerts.toggles.showAlertMitigate and Settings.alerts.toggles.alertEnable)
+                    end,
+                    default = Defaults.alerts.toggles.alertOptions,
+                },
+                {
+                    -- Show Mitigation Suffix
+                    type = "checkbox",
+                    name = zo_strformat("\t\t\t\t\t<<1>>", GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_SUFFIX)),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_SUFFIX_TP),
+                    getFunc = function ()
+                        return Settings.alerts.toggles.showMitigation
+                    end,
+                    setFunc = function (v)
+                        Settings.alerts.toggles.showMitigation = v
+                    end,
+                    disabled = function ()
+                        return not (Settings.alerts.toggles.showAlertMitigate and Settings.alerts.toggles.alertEnable)
+                    end,
+                    default = Defaults.alerts.toggles.showMitigation,
+                },
+                {
+                    -- Mitigation - Ability Name
+                    type = "editbox",
+                    name = zo_strformat("\t\t\t\t\t<<1>>", GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_FORMAT_ABILITY)),
+                    tooltip = zo_strformat("<<1>>", GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_FORMAT_ABILITY_TP)),
+                    getFunc = function ()
+                        return Settings.alerts.toggles.mitigationAbilityName
+                    end,
+                    setFunc = function (v)
+                        Settings.alerts.toggles.mitigationAbilityName = v
+                    end,
+                    disabled = function ()
+                        return not (Settings.alerts.toggles.showAlertMitigate and Settings.alerts.toggles.alertEnable)
+                    end,
+                    default = Defaults.alerts.toggles.mitigationAbilityName,
+                },
+                {
+                    -- Mitigation - Enemy Name
+                    type = "editbox",
+                    name = zo_strformat("\t\t\t\t\t<<1>>", GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_FORMAT_NAME)),
+                    tooltip = zo_strformat("<<1>>", GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_FORMAT_NAME_TP)),
+                    getFunc = function ()
+                        return Settings.alerts.toggles.mitigationEnemyName
+                    end,
+                    setFunc = function (v)
+                        Settings.alerts.toggles.mitigationEnemyName = v
+                    end,
+                    disabled = function ()
+                        return not (Settings.alerts.toggles.showAlertMitigate and Settings.alerts.toggles.alertEnable)
+                    end,
+                    default = Defaults.alerts.toggles.mitigationEnemyName,
+                },
+                {
+                    -- Show Crowd Control Border
+                    type = "checkbox",
+                    name = zo_strformat("\t\t\t\t\t<<1>>", GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_BORDER)),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_BORDER_TP),
+                    getFunc = function ()
+                        return Settings.alerts.toggles.showCrowdControlBorder
+                    end,
+                    setFunc = function (v)
+                        Settings.alerts.toggles.showCrowdControlBorder = v
+                    end,
+                    disabled = function ()
+                        return not (Settings.alerts.toggles.showAlertMitigate and Settings.alerts.toggles.alertEnable)
+                    end,
+                    default = Defaults.alerts.toggles.showCrowdControlBorder,
+                },
+                {
+                    -- Color Ability Name by CC Type
+                    type = "checkbox",
+                    name = zo_strformat("\t\t\t\t\t<<1>>", GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_LABEL_COLOR)),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_LABEL_COLOR_TP),
+                    getFunc = function ()
+                        return Settings.alerts.toggles.ccLabelColor
+                    end,
+                    setFunc = function (v)
+                        Settings.alerts.toggles.ccLabelColor = v
+                    end,
+                    disabled = function ()
+                        return not (Settings.alerts.toggles.showAlertMitigate and Settings.alerts.toggles.alertEnable)
+                    end,
+                    default = Defaults.alerts.toggles.ccLabelColor,
+                },
+                {
+                    -- Use Generic Icon for CC Type
+                    type = "checkbox",
+                    name = zo_strformat("\t\t\t\t\t<<1>>", GetString(LUIE_STRING_LAM_CI_CCT_DEFAULT_ICON)),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_CCT_DEFAULT_ICON_ALERT_TP),
+                    getFunc = function ()
+                        return Settings.alerts.toggles.useDefaultIcon
+                    end,
+                    setFunc = function (newValue)
+                        Settings.alerts.toggles.useDefaultIcon = newValue
+                    end,
+                    disabled = function ()
+                        return not (Settings.alerts.toggles.showAlertMitigate and Settings.alerts.toggles.alertEnable)
+                    end,
+                    default = Defaults.alerts.toggles.useDefaultIcon,
+                },
+                {
+                    -- Enable Modifiers
+                    type = "checkbox",
+                    name = zo_strformat("\t\t\t\t\t<<1>>", GetString(LUIE_STRING_LAM_CI_ALERT_ALLOW_MODIFIER)),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_ALLOW_MODIFIER_TP),
+                    getFunc = function ()
+                        return Settings.alerts.toggles.modifierEnable
+                    end,
+                    setFunc = function (v)
+                        Settings.alerts.toggles.modifierEnable = v
+                    end,
+                    disabled = function ()
+                        return not (Settings.alerts.toggles.showAlertMitigate and Settings.alerts.toggles.alertEnable)
+                    end,
+                    default = Defaults.alerts.toggles.modifierEnable,
+                },
+                {
+                    -- Modifier (Directed at you)
+                    type = "editbox",
+                    name = zo_strformat("\t\t\t\t\t\t\t\t\t\t<<1>>", GetString(LUIE_STRING_LAM_CI_ALERT_MODIFIER_DIRECT)),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_MODIFIER_DIRECT_TP),
+                    getFunc = function ()
+                        return Settings.alerts.toggles.mitigationModifierOnYou
+                    end,
+                    setFunc = function (v)
+                        Settings.alerts.toggles.mitigationModifierOnYou = v
+                    end,
+                    disabled = function ()
+                        return not (Settings.alerts.toggles.showAlertMitigate and Settings.alerts.toggles.alertEnable and Settings.alerts.toggles.modifierEnable)
+                    end,
+                    default = Defaults.alerts.toggles.mitigationModifierOnYou,
+                },
+                {
+                    -- Modifier (Spread Out)
+                    type = "editbox",
+                    name = zo_strformat("\t\t\t\t\t\t\t\t\t\t<<1>>", GetString(LUIE_STRING_LAM_CI_ALERT_MODIFIER_SPREAD)),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_MODIFIER_SPREAD_TP),
+                    getFunc = function ()
+                        return Settings.alerts.toggles.mitigationModifierSpreadOut
+                    end,
+                    setFunc = function (v)
+                        Settings.alerts.toggles.mitigationModifierSpreadOut = v
+                    end,
+                    disabled = function ()
+                        return not (Settings.alerts.toggles.showAlertMitigate and Settings.alerts.toggles.alertEnable and Settings.alerts.toggles.modifierEnable)
+                    end,
+                    default = Defaults.alerts.toggles.mitigationModifierSpreadOut,
+                },
+                {
+                    type = "header",
+                    name = GetString(LUIE_STRING_LAM_CT_SHARED_ALERT_BLOCK),
+                    width = "full",
+                },
+                {
+                    -- Block Format
+                    type = "editbox",
+                    width = "half",
+                    name = zo_strformat("<<1>> (<<2>>)", GetString(LUIE_STRING_LAM_CT_SHARED_FORMAT), GetString(LUIE_STRING_LAM_CT_SHARED_ALERT_BLOCK)),
+                    tooltip = GetString(LUIE_STRING_LAM_CT_FORMAT_NOTIFICATION_BLOCK_TP),
+                    getFunc = function ()
+                        return Settings.alerts.formats.alertBlock
+                    end,
+                    setFunc = function (v)
+                        Settings.alerts.formats.alertBlock = v
+                    end,
+                    isMultiline = false,
+                    default = Defaults.alerts.formats.alertBlock,
+                    disabled = function ()
+                        return not Settings.alerts.toggles.alertEnable
+                    end,
+                },
+                {
+                    -- Block Stagger Format
+                    type = "editbox",
+                    width = "half",
+                    name = zo_strformat("<<1>> (<<2>>)", GetString(LUIE_STRING_LAM_CT_SHARED_FORMAT), GetString(LUIE_STRING_LAM_CT_SHARED_ALERT_BLOCK_S)),
+                    tooltip = GetString(LUIE_STRING_LAM_CT_FORMAT_NOTIFICATION_BLOCK_S_TP),
+                    getFunc = function ()
+                        return Settings.alerts.formats.alertBlockStagger
+                    end,
+                    setFunc = function (v)
+                        Settings.alerts.formats.alertBlockStagger = v
+                    end,
+                    isMultiline = false,
+                    default = Defaults.alerts.formats.alertBlockStagger,
+                    disabled = function ()
+                        return not Settings.alerts.toggles.alertEnable
+                    end,
+                },
+                {
+                    -- Block Color
+                    type = "colorpicker",
+                    name = GetString(LUIE_STRING_LAM_CT_SHARED_COLOR),
+                    tooltip = GetString(LUIE_STRING_LAM_CT_COLOR_NOTIFICATION_BLOCK_TP),
+                    getFunc = function ()
+                        return unpack(Settings.alerts.colors.alertBlockA)
+                    end,
+                    setFunc = function (r, g, b, a)
+                        Settings.alerts.colors.alertBlockA = { r, g, b, a }
+                        AbilityAlerts.SetAlertColors()
+                    end,
+                    default =
+                    {
+                        r = Defaults.alerts.colors.alertBlockA[1],
+                        g = Defaults.alerts.colors.alertBlockA[2],
+                        b = Defaults.alerts.colors.alertBlockA[3],
+                    },
+                    disabled = function ()
+                        return not Settings.alerts.toggles.alertEnable
+                    end,
+                },
+                {
+                    type = "header",
+                    name = GetString(LUIE_STRING_LAM_CT_SHARED_ALERT_DODGE),
+                    width = "full",
+                },
+                {
+                    -- Dodge  Format
+                    type = "editbox",
+                    name = GetString(LUIE_STRING_LAM_CT_SHARED_FORMAT),
+                    tooltip = GetString(LUIE_STRING_LAM_CT_FORMAT_NOTIFICATION_DODGE_TP),
+                    getFunc = function ()
+                        return Settings.alerts.formats.alertDodge
+                    end,
+                    setFunc = function (v)
+                        Settings.alerts.formats.alertDodge = v
+                    end,
+                    isMultiline = false,
+                    default = Defaults.alerts.formats.alertDodge,
+                    disabled = function ()
+                        return not Settings.alerts.toggles.alertEnable
+                    end,
+                },
+                {
+                    -- Dodge Color
+                    type = "colorpicker",
+                    name = GetString(LUIE_STRING_LAM_CT_SHARED_COLOR),
+                    tooltip = GetString(LUIE_STRING_LAM_CT_COLOR_NOTIFICATION_DODGE_TP),
+                    getFunc = function ()
+                        return unpack(Settings.alerts.colors.alertDodgeA)
+                    end,
+                    setFunc = function (r, g, b, a)
+                        Settings.alerts.colors.alertDodgeA = { r, g, b, a }
+                        AbilityAlerts.SetAlertColors()
+                    end,
+                    default =
+                    {
+                        r = Defaults.alerts.colors.alertDodgeA[1],
+                        g = Defaults.alerts.colors.alertDodgeA[2],
+                        b = Defaults.alerts.colors.alertDodgeA[3],
+                    },
+                    disabled = function ()
+                        return not Settings.alerts.toggles.alertEnable
+                    end,
+                },
+                {
+                    type = "header",
+                    name = GetString(LUIE_STRING_LAM_CT_SHARED_ALERT_AVOID),
+                    width = "full",
+                },
+                {
+                    -- Avoid Format
+                    type = "editbox",
+                    name = GetString(LUIE_STRING_LAM_CT_SHARED_FORMAT),
+                    tooltip = GetString(LUIE_STRING_LAM_CT_FORMAT_NOTIFICATION_AVOID_TP),
+                    getFunc = function ()
+                        return Settings.alerts.formats.alertAvoid
+                    end,
+                    setFunc = function (v)
+                        Settings.alerts.formats.alertAvoid = v
+                    end,
+                    isMultiline = false,
+                    default = Defaults.alerts.formats.alertAvoid,
+                    disabled = function ()
+                        return not Settings.alerts.toggles.alertEnable
+                    end,
+                },
+                {
+                    -- Avoid Color
+                    type = "colorpicker",
+                    name = GetString(LUIE_STRING_LAM_CT_SHARED_COLOR),
+                    tooltip = GetString(LUIE_STRING_LAM_CT_COLOR_NOTIFICATION_AVOID_TP),
+                    getFunc = function ()
+                        return unpack(Settings.alerts.colors.alertAvoidB)
+                    end,
+                    setFunc = function (r, g, b, a)
+                        Settings.alerts.colors.alertAvoidB = { r, g, b, a }
+                        AbilityAlerts.SetAlertColors()
+                    end,
+                    default =
+                    {
+                        r = Defaults.alerts.colors.alertAvoidB[1],
+                        g = Defaults.alerts.colors.alertAvoidB[2],
+                        b = Defaults.alerts.colors.alertAvoidB[3],
+                    },
+                    disabled = function ()
+                        return not Settings.alerts.toggles.alertEnable
+                    end,
+                },
+                {
+                    type = "header",
+                    name = GetString(LUIE_STRING_LAM_CT_SHARED_ALERT_INTERRUPT),
+                    width = "full",
+                },
+                {
+                    -- Interrupt Format
+                    type = "editbox",
+                    name = GetString(LUIE_STRING_LAM_CT_SHARED_FORMAT),
+                    tooltip = GetString(LUIE_STRING_LAM_CT_FORMAT_NOTIFICATION_INTERRUPT_TP),
+                    getFunc = function ()
+                        return Settings.alerts.formats.alertInterrupt
+                    end,
+                    setFunc = function (v)
+                        Settings.alerts.formats.alertInterrupt = v
+                    end,
+                    isMultiline = false,
+                    default = Defaults.alerts.formats.alertInterrupt,
+                    disabled = function ()
+                        return not Settings.alerts.toggles.alertEnable
+                    end,
+                },
+                {
+                    -- Hard CC Format
+                    type = "editbox",
+                    name = GetString(LUIE_STRING_LAM_CT_FORMAT_NOTIFICATION_SHOULDUSECC),
+                    tooltip = GetString(LUIE_STRING_LAM_CT_FORMAT_NOTIFICATION_SHOULDUSECC_TP),
+                    getFunc = function ()
+                        return Settings.alerts.formats.alertShouldUseCC
+                    end,
+                    setFunc = function (v)
+                        Settings.alerts.formats.alertShouldUseCC = v
+                    end,
+                    isMultiline = false,
+                    default = Defaults.alerts.formats.alertShouldUseCC,
+                    disabled = function ()
+                        return not Settings.alerts.toggles.alertEnable
+                    end,
+                },
+                {
+                    -- Interrupt Color
+                    type = "colorpicker",
+                    name = GetString(LUIE_STRING_LAM_CT_SHARED_COLOR),
+                    tooltip = GetString(LUIE_STRING_LAM_CT_COLOR_NOTIFICATION_INTERRUPT_TP),
+                    getFunc = function ()
+                        return unpack(Settings.alerts.colors.alertInterruptC)
+                    end,
+                    setFunc = function (r, g, b, a)
+                        Settings.alerts.colors.alertInterruptC = { r, g, b, a }
+                        AbilityAlerts.SetAlertColors()
+                    end,
+                    default =
+                    {
+                        r = Defaults.alerts.colors.alertInterruptC[1],
+                        g = Defaults.alerts.colors.alertInterruptC[2],
+                        b = Defaults.alerts.colors.alertInterruptC[3],
+                    },
+                    disabled = function ()
+                        return not Settings.alerts.toggles.alertEnable
+                    end,
+                },
+                {
+                    type = "header",
+                    name = GetString(LUIE_STRING_LAM_CT_SHARED_ALERT_UNMIT),
+                    width = "full",
+                },
+                {
+                    -- Unmit Enable
+                    type = "checkbox",
+                    name = zo_strformat("<<1>> <<2>>", GetString(LUIE_STRING_LAM_CT_SHARED_DISPLAY), GetString(LUIE_STRING_LAM_CT_SHARED_ALERT_UNMIT)),
+                    tooltip = GetString(LUIE_STRING_LAM_CT_NOTIFICATION_ALERT_UNMIT_TP),
+                    getFunc = function ()
+                        return Settings.alerts.toggles.showAlertUnmit
+                    end,
+                    setFunc = function (v)
+                        Settings.alerts.toggles.showAlertUnmit = v
+                    end,
+                    default = Defaults.alerts.toggles.showAlertUnmit,
+                    disabled = function ()
+                        return not Settings.alerts.toggles.alertEnable
+                    end,
+                },
+                {
+                    -- Unmit Format
+                    type = "editbox",
+                    name = zo_strformat("\t\t\t\t\t<<1>>", GetString(LUIE_STRING_LAM_CT_SHARED_FORMAT)),
+                    tooltip = GetString(LUIE_STRING_LAM_CT_FORMAT_NOTIFICATION_UNMIT_TP),
+                    getFunc = function ()
+                        return Settings.alerts.formats.alertUnmit
+                    end,
+                    setFunc = function (v)
+                        Settings.alerts.formats.alertUnmit = v
+                    end,
+                    isMultiline = false,
+                    default = Defaults.alerts.formats.alertUnmit,
+                    disabled = function ()
+                        return not (Settings.alerts.toggles.alertEnable and Settings.alerts.toggles.showAlertUnmit)
+                    end,
+                },
+                {
+                    -- Unmit Color
+                    type = "colorpicker",
+                    name = zo_strformat("\t\t\t\t\t<<1>>", GetString(LUIE_STRING_LAM_CT_SHARED_COLOR)),
+                    tooltip = GetString(LUIE_STRING_LAM_CT_COLOR_NOTIFICATION_UNMIT_TP),
+                    getFunc = function ()
+                        return unpack(Settings.alerts.colors.alertUnmit)
+                    end,
+                    setFunc = function (r, g, b, a)
+                        Settings.alerts.colors.alertUnmit = { r, g, b, a }
+                        AbilityAlerts.SetAlertColors()
+                    end,
+                    default =
+                    {
+                        r = Defaults.alerts.colors.alertUnmit[1],
+                        g = Defaults.alerts.colors.alertUnmit[2],
+                        b = Defaults.alerts.colors.alertUnmit[3],
+                    },
+                    disabled = function ()
+                        return not (Settings.alerts.toggles.alertEnable and Settings.alerts.toggles.showAlertUnmit)
+                    end,
+                },
+                {
+                    type = "header",
+                    name = GetString(LUIE_STRING_LAM_CT_SHARED_ALERT_POWER),
+                    width = "full",
+                },
+                {
+                    -- Power Enable
+                    type = "checkbox",
+                    name = zo_strformat("<<1>> <<2>>", GetString(LUIE_STRING_LAM_CT_SHARED_DISPLAY), GetString(LUIE_STRING_LAM_CT_SHARED_ALERT_POWER)),
+                    tooltip = GetString(LUIE_STRING_LAM_CT_NOTIFICATION_ALERT_POWER_TP),
+                    getFunc = function ()
+                        return Settings.alerts.toggles.showAlertPower
+                    end,
+                    setFunc = function (v)
+                        Settings.alerts.toggles.showAlertPower = v
+                    end,
+                    default = Defaults.alerts.toggles.showAlertPower,
+                    disabled = function ()
+                        return not Settings.alerts.toggles.alertEnable
+                    end,
+                },
+                {
+                    -- Power Format
+                    type = "editbox",
+                    name = zo_strformat("\t\t\t\t\t<<1>>", GetString(LUIE_STRING_LAM_CT_SHARED_FORMAT)),
+                    tooltip = GetString(LUIE_STRING_LAM_CT_FORMAT_NOTIFICATION_POWER_TP),
+                    getFunc = function ()
+                        return Settings.alerts.formats.alertPower
+                    end,
+                    setFunc = function (v)
+                        Settings.alerts.formats.alertPower = v
+                    end,
+                    isMultiline = false,
+                    default = Defaults.alerts.formats.alertPower,
+                    disabled = function ()
+                        return not (Settings.alerts.toggles.alertEnable and Settings.alerts.toggles.showAlertPower)
+                    end,
+                },
+                {
+                    -- Prefix Power (No Name)
+                    type = "editbox",
+                    name = zo_strformat("\t\t\t\t\t<<1>> <<2>>", GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_FORMAT_P), GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_NO_NAME)),
+                    tooltip = zo_strformat("<<1>> <<2>>", GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_FORMAT_P_TP), GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_NO_NAME_TP)),
+                    getFunc = function ()
+                        return Settings.alerts.toggles.mitigationPowerPrefix2
+                    end,
+                    setFunc = function (v)
+                        Settings.alerts.toggles.mitigationPowerPrefix2 = v
+                    end,
+                    disabled = function ()
+                        return not (Settings.alerts.toggles.alertEnable and Settings.alerts.toggles.showAlertPower)
+                    end,
+                    default = Defaults.alerts.toggles.mitigationPowerPrefix2,
+                },
+                {
+                    -- Prefix Power (Name)
+                    type = "editbox",
+                    name = zo_strformat("\t\t\t\t\t<<1>> <<2>>", GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_FORMAT_P), GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_NAME)),
+                    tooltip = zo_strformat("<<1>> <<2>>", GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_FORMAT_P_TP), GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_NAME_TP)),
+                    getFunc = function ()
+                        return Settings.alerts.toggles.mitigationPowerPrefixN2
+                    end,
+                    setFunc = function (v)
+                        Settings.alerts.toggles.mitigationPowerPrefixN2 = v
+                    end,
+                    disabled = function ()
+                        return not (Settings.alerts.toggles.alertEnable and Settings.alerts.toggles.showAlertPower)
+                    end,
+                    default = Defaults.alerts.toggles.mitigationPowerPrefixN2,
+                },
+                {
+                    -- Power Color
+                    type = "colorpicker",
+                    name = zo_strformat("\t\t\t\t\t<<1>>", GetString(LUIE_STRING_LAM_CT_SHARED_COLOR)),
+                    tooltip = GetString(LUIE_STRING_LAM_CT_COLOR_NOTIFICATION_POWER_TP),
+                    getFunc = function ()
+                        return unpack(Settings.alerts.colors.alertPower)
+                    end,
+                    setFunc = function (r, g, b, a)
+                        Settings.alerts.colors.alertPower = { r, g, b, a }
+                        AbilityAlerts.SetAlertColors()
+                    end,
+                    default =
+                    {
+                        r = Defaults.alerts.colors.alertPower[1],
+                        g = Defaults.alerts.colors.alertPower[2],
+                        b = Defaults.alerts.colors.alertPower[3],
+                    },
+                    disabled = function ()
+                        return not (Settings.alerts.toggles.alertEnable and Settings.alerts.toggles.showAlertPower)
+                    end,
+                },
+                {
+                    type = "header",
+                    name = GetString(LUIE_STRING_LAM_CT_SHARED_ALERT_DESTROY),
+                    width = "full",
+                },
+                {
+                    -- Destroy Enable
+                    type = "checkbox",
+                    name = zo_strformat("<<1>> <<2>>", GetString(LUIE_STRING_LAM_CT_SHARED_DISPLAY), GetString(LUIE_STRING_LAM_CT_SHARED_ALERT_DESTROY)),
+                    tooltip = GetString(LUIE_STRING_LAM_CT_NOTIFICATION_ALERT_DESTROY_TP),
+                    getFunc = function ()
+                        return Settings.alerts.toggles.showAlertDestroy
+                    end,
+                    setFunc = function (v)
+                        Settings.alerts.toggles.showAlertDestroy = v
+                    end,
+                    disabled = function ()
+                        return not Settings.alerts.toggles.alertEnable
+                    end,
+                    default = Defaults.alerts.toggles.showAlertDestroy,
+                },
+                {
+                    -- Destroy Format
+                    type = "editbox",
+                    name = zo_strformat("\t\t\t\t\t<<1>>", GetString(LUIE_STRING_LAM_CT_SHARED_FORMAT)),
+                    tooltip = GetString(LUIE_STRING_LAM_CT_FORMAT_NOTIFICATION_DESTROY_TP),
+                    getFunc = function ()
+                        return Settings.alerts.formats.alertDestroy
+                    end,
+                    setFunc = function (v)
+                        Settings.alerts.formats.alertDestroy = v
+                    end,
+                    isMultiline = false,
+                    default = Defaults.alerts.formats.alertDestroy,
+                    disabled = function ()
+                        return not (Settings.alerts.toggles.alertEnable and Settings.alerts.toggles.showAlertDestroy)
+                    end,
+                },
+                {
+                    -- Prefix Destroy (No Name)
+                    type = "editbox",
+                    name = zo_strformat("\t\t\t\t\t<<1>> <<2>>", GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_FORMAT_D), GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_NO_NAME)),
+                    tooltip = zo_strformat("<<1>> <<2>>", GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_FORMAT_D_TP), GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_NO_NAME_TP)),
+                    getFunc = function ()
+                        return Settings.alerts.toggles.mitigationDestroyPrefix2
+                    end,
+                    setFunc = function (v)
+                        Settings.alerts.toggles.mitigationDestroyPrefix2 = v
+                    end,
+                    disabled = function ()
+                        return not (Settings.alerts.toggles.alertEnable and Settings.alerts.toggles.showAlertDestroy)
+                    end,
+                    default = Defaults.alerts.toggles.mitigationDestroyPrefix2,
+                },
+                {
+                    -- Prefix Destroy (Name)
+                    type = "editbox",
+                    name = zo_strformat("\t\t\t\t\t<<1>> <<2>>", GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_FORMAT_D), GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_NAME)),
+                    tooltip = zo_strformat("<<1>> <<2>>", GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_FORMAT_D_TP), GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_NAME_TP)),
+                    getFunc = function ()
+                        return Settings.alerts.toggles.mitigationDestroyPrefixN2
+                    end,
+                    setFunc = function (v)
+                        Settings.alerts.toggles.mitigationDestroyPrefixN2 = v
+                    end,
+                    disabled = function ()
+                        return not (Settings.alerts.toggles.alertEnable and Settings.alerts.toggles.showAlertDestroy)
+                    end,
+                    default = Defaults.alerts.toggles.mitigationDestroyPrefixN2,
+                },
+                {
+                    -- Destroy Color
+                    type = "colorpicker",
+                    name = zo_strformat("\t\t\t\t\t<<1>>", GetString(LUIE_STRING_LAM_CT_SHARED_COLOR)),
+                    tooltip = GetString(LUIE_STRING_LAM_CT_COLOR_NOTIFICATION_DESTROY_TP),
+                    getFunc = function ()
+                        return unpack(Settings.alerts.colors.alertDestroy)
+                    end,
+                    setFunc = function (r, g, b, a)
+                        Settings.alerts.colors.alertDestroy = { r, g, b, a }
+                        AbilityAlerts.SetAlertColors()
+                    end,
+                    default =
+                    {
+                        r = Defaults.alerts.colors.alertDestroy[1],
+                        g = Defaults.alerts.colors.alertDestroy[2],
+                        b = Defaults.alerts.colors.alertDestroy[3],
+                    },
+                    disabled = function ()
+                        return not (Settings.alerts.toggles.alertEnable and Settings.alerts.toggles.showAlertDestroy)
+                    end,
+                },
+                {
+                    type = "header",
+                    name = GetString(LUIE_STRING_LAM_CT_SHARED_ALERT_SUMMON),
+                    width = "full",
+                },
+                {
+                    -- Summon Enable
+                    type = "checkbox",
+                    name = zo_strformat("\t\t\t\t\t<<1>> <<2>>", GetString(LUIE_STRING_LAM_CT_SHARED_DISPLAY), GetString(LUIE_STRING_LAM_CT_SHARED_ALERT_SUMMON)),
+                    tooltip = GetString(LUIE_STRING_LAM_CT_NOTIFICATION_ALERT_SUMMON_TP),
+                    getFunc = function ()
+                        return Settings.alerts.toggles.showAlertSummon
+                    end,
+                    setFunc = function (v)
+                        Settings.alerts.toggles.showAlertSummon = v
+                    end,
+                    disabled = function ()
+                        return not Settings.alerts.toggles.alertEnable
+                    end,
+                    default = Defaults.alerts.toggles.showAlertSummon,
+                },
+                {
+                    -- Summon Format
+                    type = "editbox",
+                    name = zo_strformat("\t\t\t\t\t<<1>>", GetString(LUIE_STRING_LAM_CT_SHARED_FORMAT)),
+                    tooltip = GetString(LUIE_STRING_LAM_CT_FORMAT_NOTIFICATION_SUMMON_TP),
+                    getFunc = function ()
+                        return Settings.alerts.formats.alertSummon
+                    end,
+                    setFunc = function (v)
+                        Settings.alerts.formats.alertSummon = v
+                    end,
+                    isMultiline = false,
+                    default = Defaults.alerts.formats.alertSummon,
+                    disabled = function ()
+                        return not (Settings.alerts.toggles.alertEnable and Settings.alerts.toggles.showAlertSummon)
+                    end,
+                },
+                {
+                    -- Prefix Summon (No Name)
+                    type = "editbox",
+                    name = zo_strformat("\t\t\t\t\t<<1>> <<2>>", GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_FORMAT_S), GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_NO_NAME)),
+                    tooltip = zo_strformat("<<1>> <<2>>", GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_FORMAT_S_TP), GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_NO_NAME_TP)),
+                    getFunc = function ()
+                        return Settings.alerts.toggles.mitigationSummonPrefix2
+                    end,
+                    setFunc = function (v)
+                        Settings.alerts.toggles.mitigationSummonPrefix2 = v
+                    end,
+                    disabled = function ()
+                        return not (Settings.alerts.toggles.alertEnable and Settings.alerts.toggles.showAlertSummon)
+                    end,
+                    default = Defaults.alerts.toggles.mitigationSummonPrefix2,
+                },
+                {
+                    -- Prefix Summon (Name)
+                    type = "editbox",
+                    name = zo_strformat("\t\t\t\t\t<<1>> <<2>>", GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_FORMAT_S), GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_NAME)),
+                    tooltip = zo_strformat("<<1>> <<2>>", GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_FORMAT_S_TP), GetString(LUIE_STRING_LAM_CI_ALERT_MITIGATION_NAME_TP)),
+                    getFunc = function ()
+                        return Settings.alerts.toggles.mitigationSummonPrefixN2
+                    end,
+                    setFunc = function (v)
+                        Settings.alerts.toggles.mitigationSummonPrefixN2 = v
+                    end,
+                    default = Defaults.alerts.toggles.mitigationSummonPrefixN2,
+                    disabled = function ()
+                        return not (Settings.alerts.toggles.alertEnable and Settings.alerts.toggles.showAlertSummon)
+                    end,
+                },
+                {
+                    -- Summon Color
+                    type = "colorpicker",
+                    name = zo_strformat("\t\t\t\t\t<<1>>", GetString(LUIE_STRING_LAM_CT_SHARED_COLOR)),
+                    tooltip = GetString(LUIE_STRING_LAM_CT_COLOR_NOTIFICATION_SUMMON_TP),
+                    getFunc = function ()
+                        return unpack(Settings.alerts.colors.alertSummon)
+                    end,
+                    setFunc = function (r, g, b, a)
+                        Settings.alerts.colors.alertSummon = { r, g, b, a }
+                        AbilityAlerts.SetAlertColors()
+                    end,
+                    default =
+                    {
+                        r = Defaults.alerts.colors.alertSummon[1],
+                        g = Defaults.alerts.colors.alertSummon[2],
+                        b = Defaults.alerts.colors.alertSummon[3],
+                    },
+                    disabled = function ()
+                        return not (Settings.alerts.toggles.alertEnable and Settings.alerts.toggles.showAlertSummon)
+                    end,
+                },
 
-            {
-                type = "header",
-                name = GetString(LUIE_STRING_LAM_CI_ALERT_HEADER_CC_COLOR),
-                width = "full",
-            },
-            {
-                -- Stun
-                type = "colorpicker",
-                name = GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_STUN),
-                tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_STUN_TP),
-                getFunc = function ()
-                    return unpack(Settings.alerts.colors.stunColor)
-                end,
-                setFunc = function (r, g, b, a)
-                    Settings.alerts.colors.stunColor = { r, g, b, a }
-                    AbilityAlerts.SetAlertColors()
-                end,
-                default =
                 {
-                    r = Defaults.alerts.colors.stunColor[1],
-                    g = Defaults.alerts.colors.stunColor[2],
-                    b = Defaults.alerts.colors.stunColor[3],
+                    type = "header",
+                    name = GetString(LUIE_STRING_LAM_CI_ALERT_HEADER_CC_COLOR),
+                    width = "full",
                 },
-                disabled = function ()
-                    return not Settings.alerts.toggles.alertEnable
-                end,
-            },
-            {
-                -- Knockback
-                type = "colorpicker",
-                name = GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_KNOCKBACK),
-                tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_KNOCKBACK_TP),
-                getFunc = function ()
-                    return unpack(Settings.alerts.colors.knockbackColor)
-                end,
-                setFunc = function (r, g, b, a)
-                    Settings.alerts.colors.knockbackColor = { r, g, b, a }
-                    AbilityAlerts.SetAlertColors()
-                end,
-                default =
                 {
-                    r = Defaults.alerts.colors.knockbackColor[1],
-                    g = Defaults.alerts.colors.knockbackColor[2],
-                    b = Defaults.alerts.colors.knockbackColor[3],
+                    -- Stun
+                    type = "colorpicker",
+                    name = GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_STUN),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_STUN_TP),
+                    getFunc = function ()
+                        return unpack(Settings.alerts.colors.stunColor)
+                    end,
+                    setFunc = function (r, g, b, a)
+                        Settings.alerts.colors.stunColor = { r, g, b, a }
+                        AbilityAlerts.SetAlertColors()
+                    end,
+                    default =
+                    {
+                        r = Defaults.alerts.colors.stunColor[1],
+                        g = Defaults.alerts.colors.stunColor[2],
+                        b = Defaults.alerts.colors.stunColor[3],
+                    },
+                    disabled = function ()
+                        return not Settings.alerts.toggles.alertEnable
+                    end,
                 },
-                disabled = function ()
-                    return not Settings.alerts.toggles.alertEnable
-                end,
-            },
-            {
-                -- Levitate/Pull
-                type = "colorpicker",
-                name = GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_LEVITATE),
-                tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_LEVITATE_TP),
-                getFunc = function ()
-                    return unpack(Settings.alerts.colors.levitateColor)
-                end,
-                setFunc = function (r, g, b, a)
-                    Settings.alerts.colors.levitateColor = { r, g, b, a }
-                    AbilityAlerts.SetAlertColors()
-                end,
-                default =
                 {
-                    r = Defaults.alerts.colors.levitateColor[1],
-                    g = Defaults.alerts.colors.levitateColor[2],
-                    b = Defaults.alerts.colors.levitateColor[3],
+                    -- Knockback
+                    type = "colorpicker",
+                    name = GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_KNOCKBACK),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_KNOCKBACK_TP),
+                    getFunc = function ()
+                        return unpack(Settings.alerts.colors.knockbackColor)
+                    end,
+                    setFunc = function (r, g, b, a)
+                        Settings.alerts.colors.knockbackColor = { r, g, b, a }
+                        AbilityAlerts.SetAlertColors()
+                    end,
+                    default =
+                    {
+                        r = Defaults.alerts.colors.knockbackColor[1],
+                        g = Defaults.alerts.colors.knockbackColor[2],
+                        b = Defaults.alerts.colors.knockbackColor[3],
+                    },
+                    disabled = function ()
+                        return not Settings.alerts.toggles.alertEnable
+                    end,
                 },
-                disabled = function ()
-                    return not Settings.alerts.toggles.alertEnable
-                end,
-            },
-            {
-                -- Disorient
-                type = "colorpicker",
-                name = GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_DISORIENT),
-                tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_DISORIENT_TP),
-                getFunc = function ()
-                    return unpack(Settings.alerts.colors.disorientColor)
-                end,
-                setFunc = function (r, g, b, a)
-                    Settings.alerts.colors.disorientColor = { r, g, b, a }
-                    AbilityAlerts.SetAlertColors()
-                end,
-                default =
                 {
-                    r = Defaults.alerts.colors.disorientColor[1],
-                    g = Defaults.alerts.colors.disorientColor[2],
-                    b = Defaults.alerts.colors.disorientColor[3],
+                    -- Levitate/Pull
+                    type = "colorpicker",
+                    name = GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_LEVITATE),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_LEVITATE_TP),
+                    getFunc = function ()
+                        return unpack(Settings.alerts.colors.levitateColor)
+                    end,
+                    setFunc = function (r, g, b, a)
+                        Settings.alerts.colors.levitateColor = { r, g, b, a }
+                        AbilityAlerts.SetAlertColors()
+                    end,
+                    default =
+                    {
+                        r = Defaults.alerts.colors.levitateColor[1],
+                        g = Defaults.alerts.colors.levitateColor[2],
+                        b = Defaults.alerts.colors.levitateColor[3],
+                    },
+                    disabled = function ()
+                        return not Settings.alerts.toggles.alertEnable
+                    end,
                 },
-                disabled = function ()
-                    return not Settings.alerts.toggles.alertEnable
-                end,
-            },
-            {
-                -- Fear
-                type = "colorpicker",
-                name = GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_FEAR),
-                tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_FEAR_TP),
-                getFunc = function ()
-                    return unpack(Settings.alerts.colors.fearColor)
-                end,
-                setFunc = function (r, g, b, a)
-                    Settings.alerts.colors.fearColor = { r, g, b, a }
-                    AbilityAlerts.SetAlertColors()
-                end,
-                default =
                 {
-                    r = Defaults.alerts.colors.fearColor[1],
-                    g = Defaults.alerts.colors.fearColor[2],
-                    b = Defaults.alerts.colors.fearColor[3],
+                    -- Disorient
+                    type = "colorpicker",
+                    name = GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_DISORIENT),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_DISORIENT_TP),
+                    getFunc = function ()
+                        return unpack(Settings.alerts.colors.disorientColor)
+                    end,
+                    setFunc = function (r, g, b, a)
+                        Settings.alerts.colors.disorientColor = { r, g, b, a }
+                        AbilityAlerts.SetAlertColors()
+                    end,
+                    default =
+                    {
+                        r = Defaults.alerts.colors.disorientColor[1],
+                        g = Defaults.alerts.colors.disorientColor[2],
+                        b = Defaults.alerts.colors.disorientColor[3],
+                    },
+                    disabled = function ()
+                        return not Settings.alerts.toggles.alertEnable
+                    end,
                 },
-                disabled = function ()
-                    return not Settings.alerts.toggles.alertEnable
-                end,
-            },
-            {
-                -- Charm
-                type = "colorpicker",
-                name = GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_CHARM),
-                tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_CHARM_TP),
-                getFunc = function ()
-                    return unpack(Settings.alerts.colors.charmColor)
-                end,
-                setFunc = function (r, g, b, a)
-                    Settings.alerts.colors.charmColor = { r, g, b, a }
-                    AbilityAlerts.SetAlertColors()
-                end,
-                default =
                 {
-                    r = Defaults.alerts.colors.charmColor[1],
-                    g = Defaults.alerts.colors.charmColor[2],
-                    b = Defaults.alerts.colors.charmColor[3],
+                    -- Fear
+                    type = "colorpicker",
+                    name = GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_FEAR),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_FEAR_TP),
+                    getFunc = function ()
+                        return unpack(Settings.alerts.colors.fearColor)
+                    end,
+                    setFunc = function (r, g, b, a)
+                        Settings.alerts.colors.fearColor = { r, g, b, a }
+                        AbilityAlerts.SetAlertColors()
+                    end,
+                    default =
+                    {
+                        r = Defaults.alerts.colors.fearColor[1],
+                        g = Defaults.alerts.colors.fearColor[2],
+                        b = Defaults.alerts.colors.fearColor[3],
+                    },
+                    disabled = function ()
+                        return not Settings.alerts.toggles.alertEnable
+                    end,
                 },
-                disabled = function ()
-                    return not Settings.alerts.toggles.alertEnable
-                end,
-            },
-            {
-                -- Silence
-                type = "colorpicker",
-                name = GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_SILENCE),
-                tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_SILENCE_TP),
-                getFunc = function ()
-                    return unpack(Settings.alerts.colors.silenceColor)
-                end,
-                setFunc = function (r, g, b, a)
-                    Settings.alerts.colors.silenceColor = { r, g, b, a }
-                    AbilityAlerts.SetAlertColors()
-                end,
-                default =
                 {
-                    r = Defaults.alerts.colors.silenceColor[1],
-                    g = Defaults.alerts.colors.silenceColor[2],
-                    b = Defaults.alerts.colors.silenceColor[3],
+                    -- Charm
+                    type = "colorpicker",
+                    name = GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_CHARM),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_CHARM_TP),
+                    getFunc = function ()
+                        return unpack(Settings.alerts.colors.charmColor)
+                    end,
+                    setFunc = function (r, g, b, a)
+                        Settings.alerts.colors.charmColor = { r, g, b, a }
+                        AbilityAlerts.SetAlertColors()
+                    end,
+                    default =
+                    {
+                        r = Defaults.alerts.colors.charmColor[1],
+                        g = Defaults.alerts.colors.charmColor[2],
+                        b = Defaults.alerts.colors.charmColor[3],
+                    },
+                    disabled = function ()
+                        return not Settings.alerts.toggles.alertEnable
+                    end,
                 },
-                disabled = function ()
-                    return not Settings.alerts.toggles.alertEnable
-                end,
-            },
-            {
-                -- Stagger
-                type = "colorpicker",
-                name = GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_STAGGER),
-                tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_STAGGER_TP),
-                getFunc = function ()
-                    return unpack(Settings.alerts.colors.staggerColor)
-                end,
-                setFunc = function (r, g, b, a)
-                    Settings.alerts.colors.staggerColor = { r, g, b, a }
-                    AbilityAlerts.SetAlertColors()
-                end,
-                default =
                 {
-                    r = Defaults.alerts.colors.staggerColor[1],
-                    g = Defaults.alerts.colors.staggerColor[2],
-                    b = Defaults.alerts.colors.staggerColor[3],
+                    -- Silence
+                    type = "colorpicker",
+                    name = GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_SILENCE),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_SILENCE_TP),
+                    getFunc = function ()
+                        return unpack(Settings.alerts.colors.silenceColor)
+                    end,
+                    setFunc = function (r, g, b, a)
+                        Settings.alerts.colors.silenceColor = { r, g, b, a }
+                        AbilityAlerts.SetAlertColors()
+                    end,
+                    default =
+                    {
+                        r = Defaults.alerts.colors.silenceColor[1],
+                        g = Defaults.alerts.colors.silenceColor[2],
+                        b = Defaults.alerts.colors.silenceColor[3],
+                    },
+                    disabled = function ()
+                        return not Settings.alerts.toggles.alertEnable
+                    end,
                 },
-                disabled = function ()
-                    return not Settings.alerts.toggles.alertEnable
-                end,
-            },
-            {
-                -- Unbreakable
-                type = "colorpicker",
-                name = GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_UNBREAKABLE),
-                tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_UNBREAKABLE_TP),
-                getFunc = function ()
-                    return unpack(Settings.alerts.colors.unbreakableColor)
-                end,
-                setFunc = function (r, g, b, a)
-                    Settings.alerts.colors.unbreakableColor = { r, g, b, a }
-                    AbilityAlerts.SetAlertColors()
-                end,
-                default =
                 {
-                    r = Defaults.alerts.colors.unbreakableColor[1],
-                    g = Defaults.alerts.colors.unbreakableColor[2],
-                    b = Defaults.alerts.colors.unbreakableColor[3],
+                    -- Stagger
+                    type = "colorpicker",
+                    name = GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_STAGGER),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_STAGGER_TP),
+                    getFunc = function ()
+                        return unpack(Settings.alerts.colors.staggerColor)
+                    end,
+                    setFunc = function (r, g, b, a)
+                        Settings.alerts.colors.staggerColor = { r, g, b, a }
+                        AbilityAlerts.SetAlertColors()
+                    end,
+                    default =
+                    {
+                        r = Defaults.alerts.colors.staggerColor[1],
+                        g = Defaults.alerts.colors.staggerColor[2],
+                        b = Defaults.alerts.colors.staggerColor[3],
+                    },
+                    disabled = function ()
+                        return not Settings.alerts.toggles.alertEnable
+                    end,
                 },
-                disabled = function ()
-                    return not Settings.alerts.toggles.alertEnable
-                end,
-            },
-            {
-                -- Snare
-                type = "colorpicker",
-                name = GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_SNARE),
-                tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_SNARE_TP),
-                getFunc = function ()
-                    return unpack(Settings.alerts.colors.snareColor)
-                end,
-                setFunc = function (r, g, b, a)
-                    Settings.alerts.colors.snareColor = { r, g, b, a }
-                    AbilityAlerts.SetAlertColors()
-                end,
-                default =
                 {
-                    r = Defaults.alerts.colors.snareColor[1],
-                    g = Defaults.alerts.colors.snareColor[2],
-                    b = Defaults.alerts.colors.snareColor[3],
+                    -- Unbreakable
+                    type = "colorpicker",
+                    name = GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_UNBREAKABLE),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_UNBREAKABLE_TP),
+                    getFunc = function ()
+                        return unpack(Settings.alerts.colors.unbreakableColor)
+                    end,
+                    setFunc = function (r, g, b, a)
+                        Settings.alerts.colors.unbreakableColor = { r, g, b, a }
+                        AbilityAlerts.SetAlertColors()
+                    end,
+                    default =
+                    {
+                        r = Defaults.alerts.colors.unbreakableColor[1],
+                        g = Defaults.alerts.colors.unbreakableColor[2],
+                        b = Defaults.alerts.colors.unbreakableColor[3],
+                    },
+                    disabled = function ()
+                        return not Settings.alerts.toggles.alertEnable
+                    end,
                 },
-                disabled = function ()
-                    return not Settings.alerts.toggles.alertEnable
-                end,
-            },
-            {
-                -- Root
-                type = "colorpicker",
-                name = GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_ROOT),
-                tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_ROOT_TP),
-                getFunc = function ()
-                    return unpack(Settings.alerts.colors.rootColor)
-                end,
-                setFunc = function (r, g, b, a)
-                    Settings.alerts.colors.rootColor = { r, g, b, a }
-                    AbilityAlerts.SetAlertColors()
-                end,
-                default =
                 {
-                    r = Defaults.alerts.colors.rootColor[1],
-                    g = Defaults.alerts.colors.rootColor[2],
-                    b = Defaults.alerts.colors.rootColor[3],
+                    -- Snare
+                    type = "colorpicker",
+                    name = GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_SNARE),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_SNARE_TP),
+                    getFunc = function ()
+                        return unpack(Settings.alerts.colors.snareColor)
+                    end,
+                    setFunc = function (r, g, b, a)
+                        Settings.alerts.colors.snareColor = { r, g, b, a }
+                        AbilityAlerts.SetAlertColors()
+                    end,
+                    default =
+                    {
+                        r = Defaults.alerts.colors.snareColor[1],
+                        g = Defaults.alerts.colors.snareColor[2],
+                        b = Defaults.alerts.colors.snareColor[3],
+                    },
+                    disabled = function ()
+                        return not Settings.alerts.toggles.alertEnable
+                    end,
                 },
-                disabled = function ()
-                    return not Settings.alerts.toggles.alertEnable
-                end,
-            },
+                {
+                    -- Root
+                    type = "colorpicker",
+                    name = GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_ROOT),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_ROOT_TP),
+                    getFunc = function ()
+                        return unpack(Settings.alerts.colors.rootColor)
+                    end,
+                    setFunc = function (r, g, b, a)
+                        Settings.alerts.colors.rootColor = { r, g, b, a }
+                        AbilityAlerts.SetAlertColors()
+                    end,
+                    default =
+                    {
+                        r = Defaults.alerts.colors.rootColor[1],
+                        g = Defaults.alerts.colors.rootColor[2],
+                        b = Defaults.alerts.colors.rootColor[3],
+                    },
+                    disabled = function ()
+                        return not Settings.alerts.toggles.alertEnable
+                    end,
+                },
 
-            {
-                type = "header",
-                name = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_HEADER),
-                width = "full",
-            },
+                {
+                    type = "header",
+                    name = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_HEADER),
+                    width = "full",
+                },
 
-            {
-                -- Sound Volume
-                type = "slider",
-                name = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_VOLUME),
-                tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_VOLUME_TP),
-                default = Defaults.alerts.toggles.soundVolume,
-                disabled = function ()
-                    return not Settings.alerts.toggles.alertEnable
-                end,
-                min = 1,
-                max = 5,
-                step = 1,
-                getFunc = function ()
-                    return Settings.alerts.toggles.soundVolume
-                end,
-                setFunc = function (v)
-                    Settings.alerts.toggles.soundVolume = v
-                end,
+                {
+                    -- Sound Volume
+                    type = "slider",
+                    name = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_VOLUME),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_VOLUME_TP),
+                    default = Defaults.alerts.toggles.soundVolume,
+                    disabled = function ()
+                        return not Settings.alerts.toggles.alertEnable
+                    end,
+                    min = 1,
+                    max = 5,
+                    step = 1,
+                    getFunc = function ()
+                        return Settings.alerts.toggles.soundVolume
+                    end,
+                    setFunc = function (v)
+                        Settings.alerts.toggles.soundVolume = v
+                    end,
+                },
+                {
+                    -- Play Sound (Single Target)
+                    type = "checkbox",
+                    name = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_ST),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_ST_TP),
+                    getFunc = function ()
+                        return Settings.alerts.toggles.sound_stEnable
+                    end,
+                    setFunc = function (v)
+                        Settings.alerts.toggles.sound_stEnable = v
+                    end,
+                    width = "half",
+                    disabled = function ()
+                        return not Settings.alerts.toggles.alertEnable
+                    end,
+                    defaults = Defaults.alerts.toggles.sound_stEnable,
+                },
+                {
+                    -- Sound Selection (Single Target)
+                    type = "dropdown",
+                    scrollable = 7,
+                    choices = SettingsAPI.GetSoundsList(),
+                    sort = "name-up",
+                    getFunc = function ()
+                        return Settings.alerts.sounds.sound_st
+                    end,
+                    setFunc = function (value)
+                        Settings.alerts.sounds.sound_st = value
+                        AbilityAlerts.PreviewAlertSound(value)
+                    end,
+                    width = "half",
+                    default = Defaults.alerts.sounds.sound_st,
+                    disabled = function ()
+                        return not (Settings.alerts.toggles.sound_stEnable and Settings.alerts.toggles.alertEnable)
+                    end,
+                },
+                {
+                    -- Play Sound (Single Target CC)
+                    type = "checkbox",
+                    name = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_ST_CC),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_ST_CC_TP),
+                    getFunc = function ()
+                        return Settings.alerts.toggles.sound_st_ccEnable
+                    end,
+                    setFunc = function (v)
+                        Settings.alerts.toggles.sound_st_ccEnable = v
+                    end,
+                    width = "half",
+                    disabled = function ()
+                        return not Settings.alerts.toggles.alertEnable
+                    end,
+                    defaults = Defaults.alerts.toggles.sound_st_ccEnable,
+                },
+                {
+                    -- Sound Selection (Single Target CC)
+                    type = "dropdown",
+                    scrollable = 7,
+                    choices = SettingsAPI.GetSoundsList(),
+                    sort = "name-up",
+                    getFunc = function ()
+                        return Settings.alerts.sounds.sound_st_cc
+                    end,
+                    setFunc = function (value)
+                        Settings.alerts.sounds.sound_st_cc = value
+                        AbilityAlerts.PreviewAlertSound(value)
+                    end,
+                    width = "half",
+                    default = Defaults.alerts.sounds.sound_st_cc,
+                    disabled = function ()
+                        return not (Settings.alerts.toggles.sound_st_ccEnable and Settings.alerts.toggles.alertEnable)
+                    end,
+                },
+                {
+                    -- Play Sound (AOE)
+                    type = "checkbox",
+                    name = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_ST_AOE),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_ST_AOE_TP),
+                    getFunc = function ()
+                        return Settings.alerts.toggles.sound_aoeEnable
+                    end,
+                    setFunc = function (v)
+                        Settings.alerts.toggles.sound_aoeEnable = v
+                    end,
+                    width = "half",
+                    disabled = function ()
+                        return not Settings.alerts.toggles.alertEnable
+                    end,
+                    defaults = Defaults.alerts.toggles.sound_aoeEnable,
+                },
+                {
+                    -- Sound Selection (AOE)
+                    type = "dropdown",
+                    scrollable = 7,
+                    choices = SettingsAPI.GetSoundsList(),
+                    sort = "name-up",
+                    getFunc = function ()
+                        return Settings.alerts.sounds.sound_aoe
+                    end,
+                    setFunc = function (value)
+                        Settings.alerts.sounds.sound_aoe = value
+                        AbilityAlerts.PreviewAlertSound(value)
+                    end,
+                    width = "half",
+                    default = Defaults.alerts.sounds.sound_aoe,
+                    disabled = function ()
+                        return not (Settings.alerts.toggles.sound_aoeEnable and Settings.alerts.toggles.alertEnable)
+                    end,
+                },
+                {
+                    -- Play Sound (AOE CC)
+                    type = "checkbox",
+                    name = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_ST_AOE_CC),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_ST_AOE_CC_TP),
+                    getFunc = function ()
+                        return Settings.alerts.toggles.sound_aoe_ccEnable
+                    end,
+                    setFunc = function (v)
+                        Settings.alerts.toggles.sound_aoe_ccEnable = v
+                    end,
+                    width = "half",
+                    disabled = function ()
+                        return not Settings.alerts.toggles.alertEnable
+                    end,
+                    defaults = Defaults.alerts.toggles.sound_aoe_ccEnable,
+                },
+                {
+                    -- Sound Selection (AOE CC)
+                    type = "dropdown",
+                    scrollable = 7,
+                    choices = SettingsAPI.GetSoundsList(),
+                    sort = "name-up",
+                    getFunc = function ()
+                        return Settings.alerts.sounds.sound_aoe_cc
+                    end,
+                    setFunc = function (value)
+                        Settings.alerts.sounds.sound_aoe_cc = value
+                        AbilityAlerts.PreviewAlertSound(value)
+                    end,
+                    width = "half",
+                    default = Defaults.alerts.sounds.sound_aoe_cc,
+                    disabled = function ()
+                        return not (Settings.alerts.toggles.sound_aoe_ccEnable and Settings.alerts.toggles.alertEnable)
+                    end,
+                },
+                {
+                    -- Play Sound (POWER ATTACK)
+                    type = "checkbox",
+                    name = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_ST_POWER_ATTACK),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_ST_POWER_ATTACK_TP),
+                    getFunc = function ()
+                        return Settings.alerts.toggles.sound_powerattackEnable
+                    end,
+                    setFunc = function (v)
+                        Settings.alerts.toggles.sound_powerattackEnable = v
+                    end,
+                    width = "half",
+                    disabled = function ()
+                        return not Settings.alerts.toggles.alertEnable
+                    end,
+                    defaults = Defaults.alerts.toggles.sound_powerattackEnable,
+                },
+                {
+                    -- Sound Selection (POWER ATTACK)
+                    type = "dropdown",
+                    scrollable = 7,
+                    choices = SettingsAPI.GetSoundsList(),
+                    sort = "name-up",
+                    getFunc = function ()
+                        return Settings.alerts.sounds.sound_powerattack
+                    end,
+                    setFunc = function (value)
+                        Settings.alerts.sounds.sound_powerattack = value
+                        AbilityAlerts.PreviewAlertSound(value)
+                    end,
+                    width = "half",
+                    default = Defaults.alerts.sounds.sound_powerattack,
+                    disabled = function ()
+                        return not (Settings.alerts.toggles.sound_powerattackEnable and Settings.alerts.toggles.alertEnable)
+                    end,
+                },
+                {
+                    -- Play Sound (RADIAL AVOID)
+                    type = "checkbox",
+                    name = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_ST_RADIAL_AVOID),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_ST_RADIAL_AVOID_TP),
+                    getFunc = function ()
+                        return Settings.alerts.toggles.sound_radialEnable
+                    end,
+                    setFunc = function (v)
+                        Settings.alerts.toggles.sound_radialEnable = v
+                    end,
+                    width = "half",
+                    disabled = function ()
+                        return not Settings.alerts.toggles.alertEnable
+                    end,
+                    defaults = Defaults.alerts.toggles.sound_radialEnable,
+                },
+                {
+                    -- Sound Selection (RADIAL AVOID)
+                    type = "dropdown",
+                    scrollable = 7,
+                    choices = SettingsAPI.GetSoundsList(),
+                    sort = "name-up",
+                    getFunc = function ()
+                        return Settings.alerts.sounds.sound_radial
+                    end,
+                    setFunc = function (value)
+                        Settings.alerts.sounds.sound_radial = value
+                        AbilityAlerts.PreviewAlertSound(value)
+                    end,
+                    width = "half",
+                    default = Defaults.alerts.sounds.sound_radial,
+                    disabled = function ()
+                        return not (Settings.alerts.toggles.sound_radialEnable and Settings.alerts.toggles.alertEnable)
+                    end,
+                },
+                {
+                    -- Play Sound (GROUND TRAVEL)
+                    type = "checkbox",
+                    name = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_GROUND_TRAVEL),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_GROUND_TRAVEL_TP),
+                    getFunc = function ()
+                        return Settings.alerts.toggles.sound_travelEnable
+                    end,
+                    setFunc = function (v)
+                        Settings.alerts.toggles.sound_travelEnable = v
+                    end,
+                    width = "half",
+                    disabled = function ()
+                        return not Settings.alerts.toggles.alertEnable
+                    end,
+                    defaults = Defaults.alerts.toggles.sound_travelEnable,
+                },
+                {
+                    -- Sound Selection (GROUND TRAVEL)
+                    type = "dropdown",
+                    scrollable = 7,
+                    choices = SettingsAPI.GetSoundsList(),
+                    sort = "name-up",
+                    getFunc = function ()
+                        return Settings.alerts.sounds.sound_travel
+                    end,
+                    setFunc = function (value)
+                        Settings.alerts.sounds.sound_travel = value
+                        AbilityAlerts.PreviewAlertSound(value)
+                    end,
+                    width = "half",
+                    default = Defaults.alerts.sounds.sound_travel,
+                    disabled = function ()
+                        return not (Settings.alerts.toggles.sound_travelEnable and Settings.alerts.toggles.alertEnable)
+                    end,
+                },
+                {
+                    -- Play Sound (GROUND TRAVEL CC)
+                    type = "checkbox",
+                    name = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_GROUND_TRAVEL_CC),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_GROUND_TRAVEL_CC_TP),
+                    getFunc = function ()
+                        return Settings.alerts.toggles.sound_travel_ccEnable
+                    end,
+                    setFunc = function (v)
+                        Settings.alerts.toggles.sound_travel_ccEnable = v
+                    end,
+                    width = "half",
+                    disabled = function ()
+                        return not Settings.alerts.toggles.alertEnable
+                    end,
+                    defaults = Defaults.alerts.toggles.sound_travel_ccEnable,
+                },
+                {
+                    -- Sound Selection (GROUND TRAVEL CC)
+                    type = "dropdown",
+                    scrollable = 7,
+                    choices = SettingsAPI.GetSoundsList(),
+                    sort = "name-up",
+                    getFunc = function ()
+                        return Settings.alerts.sounds.sound_travel_cc
+                    end,
+                    setFunc = function (value)
+                        Settings.alerts.sounds.sound_travel_cc = value
+                        AbilityAlerts.PreviewAlertSound(value)
+                    end,
+                    width = "half",
+                    default = Defaults.alerts.sounds.sound_travel_cc,
+                    disabled = function ()
+                        return not (Settings.alerts.toggles.sound_travel_ccEnable and Settings.alerts.toggles.alertEnable)
+                    end,
+                },
+                {
+                    -- Play Sound (GROUND)
+                    type = "checkbox",
+                    name = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_GROUND),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_GROUND_TP),
+                    getFunc = function ()
+                        return Settings.alerts.toggles.sound_groundEnable
+                    end,
+                    setFunc = function (v)
+                        Settings.alerts.toggles.sound_groundEnable = v
+                    end,
+                    width = "half",
+                    disabled = function ()
+                        return not Settings.alerts.toggles.alertEnable
+                    end,
+                    defaults = Defaults.alerts.toggles.sound_groundEnable,
+                },
+                {
+                    -- Sound Selection (GROUND)
+                    type = "dropdown",
+                    scrollable = 7,
+                    choices = SettingsAPI.GetSoundsList(),
+                    sort = "name-up",
+                    getFunc = function ()
+                        return Settings.alerts.sounds.sound_ground
+                    end,
+                    setFunc = function (value)
+                        Settings.alerts.sounds.sound_ground = value
+                        AbilityAlerts.PreviewAlertSound(value)
+                    end,
+                    width = "half",
+                    default = Defaults.alerts.sounds.sound_ground,
+                    disabled = function ()
+                        return not (Settings.alerts.toggles.sound_groundEnable and Settings.alerts.toggles.alertEnable)
+                    end,
+                },
+                {
+                    -- Play Sound (METEOR)
+                    type = "checkbox",
+                    name = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_METEOR),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_METEOR_TP),
+                    getFunc = function ()
+                        return Settings.alerts.toggles.sound_meteorEnable
+                    end,
+                    setFunc = function (v)
+                        Settings.alerts.toggles.sound_meteorEnable = v
+                    end,
+                    width = "half",
+                    disabled = function ()
+                        return not Settings.alerts.toggles.alertEnable
+                    end,
+                    defaults = Defaults.alerts.toggles.sound_meteorEnable,
+                },
+                {
+                    -- Sound Selection (METEOR)
+                    type = "dropdown",
+                    scrollable = 7,
+                    choices = SettingsAPI.GetSoundsList(),
+                    sort = "name-up",
+                    getFunc = function ()
+                        return Settings.alerts.sounds.sound_meteor
+                    end,
+                    setFunc = function (value)
+                        Settings.alerts.sounds.sound_meteor = value
+                        AbilityAlerts.PreviewAlertSound(value)
+                    end,
+                    width = "half",
+                    default = Defaults.alerts.sounds.sound_meteor,
+                    disabled = function ()
+                        return not (Settings.alerts.toggles.sound_meteorEnable and Settings.alerts.toggles.alertEnable)
+                    end,
+                },
+                {
+                    -- Play Sound (UNMIT ST)
+                    type = "checkbox",
+                    name = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_UNMIT),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_UNMIT_TP),
+                    getFunc = function ()
+                        return Settings.alerts.toggles.sound_unmit_stEnable
+                    end,
+                    setFunc = function (v)
+                        Settings.alerts.toggles.sound_unmit_stEnable = v
+                    end,
+                    width = "half",
+                    disabled = function ()
+                        return not Settings.alerts.toggles.alertEnable
+                    end,
+                    defaults = Defaults.alerts.toggles.sound_unmit_stEnable,
+                },
+                {
+                    -- Sound Selection (UNMIT ST)
+                    type = "dropdown",
+                    scrollable = 7,
+                    choices = SettingsAPI.GetSoundsList(),
+                    sort = "name-up",
+                    getFunc = function ()
+                        return Settings.alerts.sounds.sound_unmit_st
+                    end,
+                    setFunc = function (value)
+                        Settings.alerts.sounds.sound_unmit_st = value
+                        AbilityAlerts.PreviewAlertSound(value)
+                    end,
+                    width = "half",
+                    default = Defaults.alerts.sounds.sound_unmit_st,
+                    disabled = function ()
+                        return not (Settings.alerts.toggles.sound_unmit_stEnable and Settings.alerts.toggles.alertEnable)
+                    end,
+                },
+                {
+                    -- Play Sound (UNMIT AOE)
+                    type = "checkbox",
+                    name = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_UNMIT_AOE),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_UNMIT_AOE_TP),
+                    getFunc = function ()
+                        return Settings.alerts.toggles.sound_unmit_aoeEnable
+                    end,
+                    setFunc = function (v)
+                        Settings.alerts.toggles.sound_unmit_aoeEnable = v
+                    end,
+                    width = "half",
+                    disabled = function ()
+                        return not Settings.alerts.toggles.alertEnable
+                    end,
+                    defaults = Defaults.alerts.toggles.sound_unmit_aoeEnable,
+                },
+                {
+                    -- Sound Selection (UNMIT AOE)
+                    type = "dropdown",
+                    scrollable = 7,
+                    choices = SettingsAPI.GetSoundsList(),
+                    sort = "name-up",
+                    getFunc = function ()
+                        return Settings.alerts.sounds.sound_unmit_aoe
+                    end,
+                    setFunc = function (value)
+                        Settings.alerts.sounds.sound_unmit_aoe = value
+                        AbilityAlerts.PreviewAlertSound(value)
+                    end,
+                    width = "half",
+                    default = Defaults.alerts.sounds.sound_unmit_aoe,
+                    disabled = function ()
+                        return not (Settings.alerts.toggles.sound_unmit_aoeEnable and Settings.alerts.toggles.alertEnable)
+                    end,
+                },
+                {
+                    -- Play Sound (POWER - DAMAGE)
+                    type = "checkbox",
+                    name = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_POWER_DAMAGE),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_POWER_DAMAGE_TP),
+                    getFunc = function ()
+                        return Settings.alerts.toggles.sound_power_damageEnable
+                    end,
+                    setFunc = function (v)
+                        Settings.alerts.toggles.sound_power_damageEnable = v
+                    end,
+                    width = "half",
+                    disabled = function ()
+                        return not Settings.alerts.toggles.alertEnable
+                    end,
+                    defaults = Defaults.alerts.toggles.sound_power_damageEnable,
+                },
+                {
+                    -- Sound Selection (POWER - DAMAGE)
+                    type = "dropdown",
+                    scrollable = 7,
+                    choices = SettingsAPI.GetSoundsList(),
+                    sort = "name-up",
+                    getFunc = function ()
+                        return Settings.alerts.sounds.sound_power_damage
+                    end,
+                    setFunc = function (value)
+                        Settings.alerts.sounds.sound_power_damage = value
+                        AbilityAlerts.PreviewAlertSound(value)
+                    end,
+                    width = "half",
+                    default = Defaults.alerts.sounds.sound_power_damage,
+                    disabled = function ()
+                        return not (Settings.alerts.toggles.sound_power_damageEnable and Settings.alerts.toggles.alertEnable)
+                    end,
+                },
+                {
+                    -- Play Sound (POWER - DEFENSE)
+                    type = "checkbox",
+                    name = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_POWER_DEFENSE),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_POWER_DEFENSE_TP),
+                    getFunc = function ()
+                        return Settings.alerts.toggles.sound_power_buffEnable
+                    end,
+                    setFunc = function (v)
+                        Settings.alerts.toggles.sound_power_buffEnable = v
+                    end,
+                    width = "half",
+                    disabled = function ()
+                        return not Settings.alerts.toggles.alertEnable
+                    end,
+                    defaults = Defaults.alerts.toggles.sound_power_buffEnable,
+                },
+                {
+                    -- Sound Selection (POWER - DEFENSE)
+                    type = "dropdown",
+                    scrollable = 7,
+                    choices = SettingsAPI.GetSoundsList(),
+                    sort = "name-up",
+                    getFunc = function ()
+                        return Settings.alerts.sounds.sound_power_buff
+                    end,
+                    setFunc = function (value)
+                        Settings.alerts.sounds.sound_power_buff = value
+                        AbilityAlerts.PreviewAlertSound(value)
+                    end,
+                    width = "half",
+                    default = Defaults.alerts.sounds.sound_power_buff,
+                    disabled = function ()
+                        return not (Settings.alerts.toggles.sound_power_buffEnable and Settings.alerts.toggles.alertEnable)
+                    end,
+                },
+                {
+                    -- Play Sound (SUMMON)
+                    type = "checkbox",
+                    name = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_SUMMON),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_SUMMON_TP),
+                    getFunc = function ()
+                        return Settings.alerts.toggles.sound_summonEnable
+                    end,
+                    setFunc = function (v)
+                        Settings.alerts.toggles.sound_summonEnable = v
+                    end,
+                    width = "half",
+                    disabled = function ()
+                        return not Settings.alerts.toggles.alertEnable
+                    end,
+                    defaults = Defaults.alerts.toggles.sound_summonEnable,
+                },
+                {
+                    -- Sound Selection (SUMMON)
+                    type = "dropdown",
+                    scrollable = 7,
+                    choices = SettingsAPI.GetSoundsList(),
+                    sort = "name-up",
+                    getFunc = function ()
+                        return Settings.alerts.sounds.sound_summon
+                    end,
+                    setFunc = function (value)
+                        Settings.alerts.sounds.sound_summon = value
+                        AbilityAlerts.PreviewAlertSound(value)
+                    end,
+                    width = "half",
+                    default = Defaults.alerts.sounds.sound_summon,
+                    disabled = function ()
+                        return not (Settings.alerts.toggles.sound_summonEnable and Settings.alerts.toggles.alertEnable)
+                    end,
+                },
+                {
+                    -- Play Sound (DESTROY)
+                    type = "checkbox",
+                    name = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_DESTROY),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_DESTROY_TP),
+                    getFunc = function ()
+                        return Settings.alerts.toggles.sound_destroyEnable
+                    end,
+                    setFunc = function (v)
+                        Settings.alerts.toggles.sound_destroyEnable = v
+                    end,
+                    width = "half",
+                    disabled = function ()
+                        return not Settings.alerts.toggles.alertEnable
+                    end,
+                    defaults = Defaults.alerts.toggles.sound_destroyEnable,
+                },
+                {
+                    -- Sound Selection (DESTROY)
+                    type = "dropdown",
+                    scrollable = 7,
+                    choices = SettingsAPI.GetSoundsList(),
+                    sort = "name-up",
+                    getFunc = function ()
+                        return Settings.alerts.sounds.sound_destroy
+                    end,
+                    setFunc = function (value)
+                        Settings.alerts.sounds.sound_destroy = value
+                        AbilityAlerts.PreviewAlertSound(value)
+                    end,
+                    width = "half",
+                    default = Defaults.alerts.sounds.sound_destroy,
+                    disabled = function ()
+                        return not (Settings.alerts.toggles.sound_destroyEnable and Settings.alerts.toggles.alertEnable)
+                    end,
+                },
+                {
+                    -- Play Sound (HEAL)
+                    type = "checkbox",
+                    name = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_HEAL),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_HEAL_TP),
+                    getFunc = function ()
+                        return Settings.alerts.toggles.sound_healEnable
+                    end,
+                    setFunc = function (v)
+                        Settings.alerts.toggles.sound_healEnable = v
+                    end,
+                    width = "half",
+                    disabled = function ()
+                        return not Settings.alerts.toggles.alertEnable
+                    end,
+                    defaults = Defaults.alerts.toggles.sound_healEnable,
+                },
+                {
+                    -- Sound Selection (HEAL)
+                    type = "dropdown",
+                    scrollable = 7,
+                    choices = SettingsAPI.GetSoundsList(),
+                    sort = "name-up",
+                    getFunc = function ()
+                        return Settings.alerts.sounds.sound_heal
+                    end,
+                    setFunc = function (value)
+                        Settings.alerts.sounds.sound_heal = value
+                        AbilityAlerts.PreviewAlertSound(value)
+                    end,
+                    width = "half",
+                    default = Defaults.alerts.sounds.sound_heal,
+                    disabled = function ()
+                        return not (Settings.alerts.toggles.sound_healEnable and Settings.alerts.toggles.alertEnable)
+                    end,
+                },
             },
-            {
-                -- Play Sound (Single Target)
-                type = "checkbox",
-                name = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_ST),
-                tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_ST_TP),
-                getFunc = function ()
-                    return Settings.alerts.toggles.sound_stEnable
-                end,
-                setFunc = function (v)
-                    Settings.alerts.toggles.sound_stEnable = v
-                end,
-                width = "half",
-                disabled = function ()
-                    return not Settings.alerts.toggles.alertEnable
-                end,
-                defaults = Defaults.alerts.toggles.sound_stEnable,
-            },
-            {
-                -- Sound Selection (Single Target)
-                type = "dropdown",
-                scrollable = 7,
-                choices = SettingsAPI.GetSoundsList(),
-                sort = "name-up",
-                getFunc = function ()
-                    return Settings.alerts.sounds.sound_st
-                end,
-                setFunc = function (value)
-                    Settings.alerts.sounds.sound_st = value
-                    AbilityAlerts.PreviewAlertSound(value)
-                end,
-                width = "half",
-                default = Defaults.alerts.sounds.sound_st,
-                disabled = function ()
-                    return not (Settings.alerts.toggles.sound_stEnable and Settings.alerts.toggles.alertEnable)
-                end,
-            },
-            {
-                -- Play Sound (Single Target CC)
-                type = "checkbox",
-                name = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_ST_CC),
-                tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_ST_CC_TP),
-                getFunc = function ()
-                    return Settings.alerts.toggles.sound_st_ccEnable
-                end,
-                setFunc = function (v)
-                    Settings.alerts.toggles.sound_st_ccEnable = v
-                end,
-                width = "half",
-                disabled = function ()
-                    return not Settings.alerts.toggles.alertEnable
-                end,
-                defaults = Defaults.alerts.toggles.sound_st_ccEnable,
-            },
-            {
-                -- Sound Selection (Single Target CC)
-                type = "dropdown",
-                scrollable = 7,
-                choices = SettingsAPI.GetSoundsList(),
-                sort = "name-up",
-                getFunc = function ()
-                    return Settings.alerts.sounds.sound_st_cc
-                end,
-                setFunc = function (value)
-                    Settings.alerts.sounds.sound_st_cc = value
-                    AbilityAlerts.PreviewAlertSound(value)
-                end,
-                width = "half",
-                default = Defaults.alerts.sounds.sound_st_cc,
-                disabled = function ()
-                    return not (Settings.alerts.toggles.sound_st_ccEnable and Settings.alerts.toggles.alertEnable)
-                end,
-            },
-            {
-                -- Play Sound (AOE)
-                type = "checkbox",
-                name = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_ST_AOE),
-                tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_ST_AOE_TP),
-                getFunc = function ()
-                    return Settings.alerts.toggles.sound_aoeEnable
-                end,
-                setFunc = function (v)
-                    Settings.alerts.toggles.sound_aoeEnable = v
-                end,
-                width = "half",
-                disabled = function ()
-                    return not Settings.alerts.toggles.alertEnable
-                end,
-                defaults = Defaults.alerts.toggles.sound_aoeEnable,
-            },
-            {
-                -- Sound Selection (AOE)
-                type = "dropdown",
-                scrollable = 7,
-                choices = SettingsAPI.GetSoundsList(),
-                sort = "name-up",
-                getFunc = function ()
-                    return Settings.alerts.sounds.sound_aoe
-                end,
-                setFunc = function (value)
-                    Settings.alerts.sounds.sound_aoe = value
-                    AbilityAlerts.PreviewAlertSound(value)
-                end,
-                width = "half",
-                default = Defaults.alerts.sounds.sound_aoe,
-                disabled = function ()
-                    return not (Settings.alerts.toggles.sound_aoeEnable and Settings.alerts.toggles.alertEnable)
-                end,
-            },
-            {
-                -- Play Sound (AOE CC)
-                type = "checkbox",
-                name = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_ST_AOE_CC),
-                tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_ST_AOE_CC_TP),
-                getFunc = function ()
-                    return Settings.alerts.toggles.sound_aoe_ccEnable
-                end,
-                setFunc = function (v)
-                    Settings.alerts.toggles.sound_aoe_ccEnable = v
-                end,
-                width = "half",
-                disabled = function ()
-                    return not Settings.alerts.toggles.alertEnable
-                end,
-                defaults = Defaults.alerts.toggles.sound_aoe_ccEnable,
-            },
-            {
-                -- Sound Selection (AOE CC)
-                type = "dropdown",
-                scrollable = 7,
-                choices = SettingsAPI.GetSoundsList(),
-                sort = "name-up",
-                getFunc = function ()
-                    return Settings.alerts.sounds.sound_aoe_cc
-                end,
-                setFunc = function (value)
-                    Settings.alerts.sounds.sound_aoe_cc = value
-                    AbilityAlerts.PreviewAlertSound(value)
-                end,
-                width = "half",
-                default = Defaults.alerts.sounds.sound_aoe_cc,
-                disabled = function ()
-                    return not (Settings.alerts.toggles.sound_aoe_ccEnable and Settings.alerts.toggles.alertEnable)
-                end,
-            },
-            {
-                -- Play Sound (POWER ATTACK)
-                type = "checkbox",
-                name = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_ST_POWER_ATTACK),
-                tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_ST_POWER_ATTACK_TP),
-                getFunc = function ()
-                    return Settings.alerts.toggles.sound_powerattackEnable
-                end,
-                setFunc = function (v)
-                    Settings.alerts.toggles.sound_powerattackEnable = v
-                end,
-                width = "half",
-                disabled = function ()
-                    return not Settings.alerts.toggles.alertEnable
-                end,
-                defaults = Defaults.alerts.toggles.sound_powerattackEnable,
-            },
-            {
-                -- Sound Selection (POWER ATTACK)
-                type = "dropdown",
-                scrollable = 7,
-                choices = SettingsAPI.GetSoundsList(),
-                sort = "name-up",
-                getFunc = function ()
-                    return Settings.alerts.sounds.sound_powerattack
-                end,
-                setFunc = function (value)
-                    Settings.alerts.sounds.sound_powerattack = value
-                    AbilityAlerts.PreviewAlertSound(value)
-                end,
-                width = "half",
-                default = Defaults.alerts.sounds.sound_powerattack,
-                disabled = function ()
-                    return not (Settings.alerts.toggles.sound_powerattackEnable and Settings.alerts.toggles.alertEnable)
-                end,
-            },
-            {
-                -- Play Sound (RADIAL AVOID)
-                type = "checkbox",
-                name = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_ST_RADIAL_AVOID),
-                tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_ST_RADIAL_AVOID_TP),
-                getFunc = function ()
-                    return Settings.alerts.toggles.sound_radialEnable
-                end,
-                setFunc = function (v)
-                    Settings.alerts.toggles.sound_radialEnable = v
-                end,
-                width = "half",
-                disabled = function ()
-                    return not Settings.alerts.toggles.alertEnable
-                end,
-                defaults = Defaults.alerts.toggles.sound_radialEnable,
-            },
-            {
-                -- Sound Selection (RADIAL AVOID)
-                type = "dropdown",
-                scrollable = 7,
-                choices = SettingsAPI.GetSoundsList(),
-                sort = "name-up",
-                getFunc = function ()
-                    return Settings.alerts.sounds.sound_radial
-                end,
-                setFunc = function (value)
-                    Settings.alerts.sounds.sound_radial = value
-                    AbilityAlerts.PreviewAlertSound(value)
-                end,
-                width = "half",
-                default = Defaults.alerts.sounds.sound_radial,
-                disabled = function ()
-                    return not (Settings.alerts.toggles.sound_radialEnable and Settings.alerts.toggles.alertEnable)
-                end,
-            },
-            {
-                -- Play Sound (GROUND TRAVEL)
-                type = "checkbox",
-                name = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_GROUND_TRAVEL),
-                tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_GROUND_TRAVEL_TP),
-                getFunc = function ()
-                    return Settings.alerts.toggles.sound_travelEnable
-                end,
-                setFunc = function (v)
-                    Settings.alerts.toggles.sound_travelEnable = v
-                end,
-                width = "half",
-                disabled = function ()
-                    return not Settings.alerts.toggles.alertEnable
-                end,
-                defaults = Defaults.alerts.toggles.sound_travelEnable,
-            },
-            {
-                -- Sound Selection (GROUND TRAVEL)
-                type = "dropdown",
-                scrollable = 7,
-                choices = SettingsAPI.GetSoundsList(),
-                sort = "name-up",
-                getFunc = function ()
-                    return Settings.alerts.sounds.sound_travel
-                end,
-                setFunc = function (value)
-                    Settings.alerts.sounds.sound_travel = value
-                    AbilityAlerts.PreviewAlertSound(value)
-                end,
-                width = "half",
-                default = Defaults.alerts.sounds.sound_travel,
-                disabled = function ()
-                    return not (Settings.alerts.toggles.sound_travelEnable and Settings.alerts.toggles.alertEnable)
-                end,
-            },
-            {
-                -- Play Sound (GROUND TRAVEL CC)
-                type = "checkbox",
-                name = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_GROUND_TRAVEL_CC),
-                tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_GROUND_TRAVEL_CC_TP),
-                getFunc = function ()
-                    return Settings.alerts.toggles.sound_travel_ccEnable
-                end,
-                setFunc = function (v)
-                    Settings.alerts.toggles.sound_travel_ccEnable = v
-                end,
-                width = "half",
-                disabled = function ()
-                    return not Settings.alerts.toggles.alertEnable
-                end,
-                defaults = Defaults.alerts.toggles.sound_travel_ccEnable,
-            },
-            {
-                -- Sound Selection (GROUND TRAVEL CC)
-                type = "dropdown",
-                scrollable = 7,
-                choices = SettingsAPI.GetSoundsList(),
-                sort = "name-up",
-                getFunc = function ()
-                    return Settings.alerts.sounds.sound_travel_cc
-                end,
-                setFunc = function (value)
-                    Settings.alerts.sounds.sound_travel_cc = value
-                    AbilityAlerts.PreviewAlertSound(value)
-                end,
-                width = "half",
-                default = Defaults.alerts.sounds.sound_travel_cc,
-                disabled = function ()
-                    return not (Settings.alerts.toggles.sound_travel_ccEnable and Settings.alerts.toggles.alertEnable)
-                end,
-            },
-            {
-                -- Play Sound (GROUND)
-                type = "checkbox",
-                name = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_GROUND),
-                tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_GROUND_TP),
-                getFunc = function ()
-                    return Settings.alerts.toggles.sound_groundEnable
-                end,
-                setFunc = function (v)
-                    Settings.alerts.toggles.sound_groundEnable = v
-                end,
-                width = "half",
-                disabled = function ()
-                    return not Settings.alerts.toggles.alertEnable
-                end,
-                defaults = Defaults.alerts.toggles.sound_groundEnable,
-            },
-            {
-                -- Sound Selection (GROUND)
-                type = "dropdown",
-                scrollable = 7,
-                choices = SettingsAPI.GetSoundsList(),
-                sort = "name-up",
-                getFunc = function ()
-                    return Settings.alerts.sounds.sound_ground
-                end,
-                setFunc = function (value)
-                    Settings.alerts.sounds.sound_ground = value
-                    AbilityAlerts.PreviewAlertSound(value)
-                end,
-                width = "half",
-                default = Defaults.alerts.sounds.sound_ground,
-                disabled = function ()
-                    return not (Settings.alerts.toggles.sound_groundEnable and Settings.alerts.toggles.alertEnable)
-                end,
-            },
-            {
-                -- Play Sound (METEOR)
-                type = "checkbox",
-                name = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_METEOR),
-                tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_METEOR_TP),
-                getFunc = function ()
-                    return Settings.alerts.toggles.sound_meteorEnable
-                end,
-                setFunc = function (v)
-                    Settings.alerts.toggles.sound_meteorEnable = v
-                end,
-                width = "half",
-                disabled = function ()
-                    return not Settings.alerts.toggles.alertEnable
-                end,
-                defaults = Defaults.alerts.toggles.sound_meteorEnable,
-            },
-            {
-                -- Sound Selection (METEOR)
-                type = "dropdown",
-                scrollable = 7,
-                choices = SettingsAPI.GetSoundsList(),
-                sort = "name-up",
-                getFunc = function ()
-                    return Settings.alerts.sounds.sound_meteor
-                end,
-                setFunc = function (value)
-                    Settings.alerts.sounds.sound_meteor = value
-                    AbilityAlerts.PreviewAlertSound(value)
-                end,
-                width = "half",
-                default = Defaults.alerts.sounds.sound_meteor,
-                disabled = function ()
-                    return not (Settings.alerts.toggles.sound_meteorEnable and Settings.alerts.toggles.alertEnable)
-                end,
-            },
-            {
-                -- Play Sound (UNMIT ST)
-                type = "checkbox",
-                name = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_UNMIT),
-                tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_UNMIT_TP),
-                getFunc = function ()
-                    return Settings.alerts.toggles.sound_unmit_stEnable
-                end,
-                setFunc = function (v)
-                    Settings.alerts.toggles.sound_unmit_stEnable = v
-                end,
-                width = "half",
-                disabled = function ()
-                    return not Settings.alerts.toggles.alertEnable
-                end,
-                defaults = Defaults.alerts.toggles.sound_unmit_stEnable,
-            },
-            {
-                -- Sound Selection (UNMIT ST)
-                type = "dropdown",
-                scrollable = 7,
-                choices = SettingsAPI.GetSoundsList(),
-                sort = "name-up",
-                getFunc = function ()
-                    return Settings.alerts.sounds.sound_unmit_st
-                end,
-                setFunc = function (value)
-                    Settings.alerts.sounds.sound_unmit_st = value
-                    AbilityAlerts.PreviewAlertSound(value)
-                end,
-                width = "half",
-                default = Defaults.alerts.sounds.sound_unmit_st,
-                disabled = function ()
-                    return not (Settings.alerts.toggles.sound_unmit_stEnable and Settings.alerts.toggles.alertEnable)
-                end,
-            },
-            {
-                -- Play Sound (UNMIT AOE)
-                type = "checkbox",
-                name = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_UNMIT_AOE),
-                tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_UNMIT_AOE_TP),
-                getFunc = function ()
-                    return Settings.alerts.toggles.sound_unmit_aoeEnable
-                end,
-                setFunc = function (v)
-                    Settings.alerts.toggles.sound_unmit_aoeEnable = v
-                end,
-                width = "half",
-                disabled = function ()
-                    return not Settings.alerts.toggles.alertEnable
-                end,
-                defaults = Defaults.alerts.toggles.sound_unmit_aoeEnable,
-            },
-            {
-                -- Sound Selection (UNMIT AOE)
-                type = "dropdown",
-                scrollable = 7,
-                choices = SettingsAPI.GetSoundsList(),
-                sort = "name-up",
-                getFunc = function ()
-                    return Settings.alerts.sounds.sound_unmit_aoe
-                end,
-                setFunc = function (value)
-                    Settings.alerts.sounds.sound_unmit_aoe = value
-                    AbilityAlerts.PreviewAlertSound(value)
-                end,
-                width = "half",
-                default = Defaults.alerts.sounds.sound_unmit_aoe,
-                disabled = function ()
-                    return not (Settings.alerts.toggles.sound_unmit_aoeEnable and Settings.alerts.toggles.alertEnable)
-                end,
-            },
-            {
-                -- Play Sound (POWER - DAMAGE)
-                type = "checkbox",
-                name = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_POWER_DAMAGE),
-                tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_POWER_DAMAGE_TP),
-                getFunc = function ()
-                    return Settings.alerts.toggles.sound_power_damageEnable
-                end,
-                setFunc = function (v)
-                    Settings.alerts.toggles.sound_power_damageEnable = v
-                end,
-                width = "half",
-                disabled = function ()
-                    return not Settings.alerts.toggles.alertEnable
-                end,
-                defaults = Defaults.alerts.toggles.sound_power_damageEnable,
-            },
-            {
-                -- Sound Selection (POWER - DAMAGE)
-                type = "dropdown",
-                scrollable = 7,
-                choices = SettingsAPI.GetSoundsList(),
-                sort = "name-up",
-                getFunc = function ()
-                    return Settings.alerts.sounds.sound_power_damage
-                end,
-                setFunc = function (value)
-                    Settings.alerts.sounds.sound_power_damage = value
-                    AbilityAlerts.PreviewAlertSound(value)
-                end,
-                width = "half",
-                default = Defaults.alerts.sounds.sound_power_damage,
-                disabled = function ()
-                    return not (Settings.alerts.toggles.sound_power_damageEnable and Settings.alerts.toggles.alertEnable)
-                end,
-            },
-            {
-                -- Play Sound (POWER - DEFENSE)
-                type = "checkbox",
-                name = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_POWER_DEFENSE),
-                tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_POWER_DEFENSE_TP),
-                getFunc = function ()
-                    return Settings.alerts.toggles.sound_power_buffEnable
-                end,
-                setFunc = function (v)
-                    Settings.alerts.toggles.sound_power_buffEnable = v
-                end,
-                width = "half",
-                disabled = function ()
-                    return not Settings.alerts.toggles.alertEnable
-                end,
-                defaults = Defaults.alerts.toggles.sound_power_buffEnable,
-            },
-            {
-                -- Sound Selection (POWER - DEFENSE)
-                type = "dropdown",
-                scrollable = 7,
-                choices = SettingsAPI.GetSoundsList(),
-                sort = "name-up",
-                getFunc = function ()
-                    return Settings.alerts.sounds.sound_power_buff
-                end,
-                setFunc = function (value)
-                    Settings.alerts.sounds.sound_power_buff = value
-                    AbilityAlerts.PreviewAlertSound(value)
-                end,
-                width = "half",
-                default = Defaults.alerts.sounds.sound_power_buff,
-                disabled = function ()
-                    return not (Settings.alerts.toggles.sound_power_buffEnable and Settings.alerts.toggles.alertEnable)
-                end,
-            },
-            {
-                -- Play Sound (SUMMON)
-                type = "checkbox",
-                name = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_SUMMON),
-                tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_SUMMON_TP),
-                getFunc = function ()
-                    return Settings.alerts.toggles.sound_summonEnable
-                end,
-                setFunc = function (v)
-                    Settings.alerts.toggles.sound_summonEnable = v
-                end,
-                width = "half",
-                disabled = function ()
-                    return not Settings.alerts.toggles.alertEnable
-                end,
-                defaults = Defaults.alerts.toggles.sound_summonEnable,
-            },
-            {
-                -- Sound Selection (SUMMON)
-                type = "dropdown",
-                scrollable = 7,
-                choices = SettingsAPI.GetSoundsList(),
-                sort = "name-up",
-                getFunc = function ()
-                    return Settings.alerts.sounds.sound_summon
-                end,
-                setFunc = function (value)
-                    Settings.alerts.sounds.sound_summon = value
-                    AbilityAlerts.PreviewAlertSound(value)
-                end,
-                width = "half",
-                default = Defaults.alerts.sounds.sound_summon,
-                disabled = function ()
-                    return not (Settings.alerts.toggles.sound_summonEnable and Settings.alerts.toggles.alertEnable)
-                end,
-            },
-            {
-                -- Play Sound (DESTROY)
-                type = "checkbox",
-                name = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_DESTROY),
-                tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_DESTROY_TP),
-                getFunc = function ()
-                    return Settings.alerts.toggles.sound_destroyEnable
-                end,
-                setFunc = function (v)
-                    Settings.alerts.toggles.sound_destroyEnable = v
-                end,
-                width = "half",
-                disabled = function ()
-                    return not Settings.alerts.toggles.alertEnable
-                end,
-                defaults = Defaults.alerts.toggles.sound_destroyEnable,
-            },
-            {
-                -- Sound Selection (DESTROY)
-                type = "dropdown",
-                scrollable = 7,
-                choices = SettingsAPI.GetSoundsList(),
-                sort = "name-up",
-                getFunc = function ()
-                    return Settings.alerts.sounds.sound_destroy
-                end,
-                setFunc = function (value)
-                    Settings.alerts.sounds.sound_destroy = value
-                    AbilityAlerts.PreviewAlertSound(value)
-                end,
-                width = "half",
-                default = Defaults.alerts.sounds.sound_destroy,
-                disabled = function ()
-                    return not (Settings.alerts.toggles.sound_destroyEnable and Settings.alerts.toggles.alertEnable)
-                end,
-            },
-            {
-                -- Play Sound (HEAL)
-                type = "checkbox",
-                name = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_HEAL),
-                tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_HEAL_TP),
-                getFunc = function ()
-                    return Settings.alerts.toggles.sound_healEnable
-                end,
-                setFunc = function (v)
-                    Settings.alerts.toggles.sound_healEnable = v
-                end,
-                width = "half",
-                disabled = function ()
-                    return not Settings.alerts.toggles.alertEnable
-                end,
-                defaults = Defaults.alerts.toggles.sound_healEnable,
-            },
-            {
-                -- Sound Selection (HEAL)
-                type = "dropdown",
-                scrollable = 7,
-                choices = SettingsAPI.GetSoundsList(),
-                sort = "name-up",
-                getFunc = function ()
-                    return Settings.alerts.sounds.sound_heal
-                end,
-                setFunc = function (value)
-                    Settings.alerts.sounds.sound_heal = value
-                    AbilityAlerts.PreviewAlertSound(value)
-                end,
-                width = "half",
-                default = Defaults.alerts.sounds.sound_heal,
-                disabled = function ()
-                    return not (Settings.alerts.toggles.sound_healEnable and Settings.alerts.toggles.alertEnable)
-                end,
-            },
-        },
-    }
+        }
 
-    -- Crowd Control Tracker
-    optionsDataCombatInfo[#optionsDataCombatInfo + 1] =
-    {
-        type = "submenu",
-        name = GetString(LUIE_STRING_LAM_CI_CCT_HEADER),
-        controls =
+        -- Crowd Control Tracker
+        optionsDataCombatInfo[#optionsDataCombatInfo + 1] =
         {
+            type = "submenu",
+            name = GetString(LUIE_STRING_LAM_CI_CCT_HEADER),
+            controls =
+            {
 
-            -- CCT Description
-            {
-                type = "description",
-                text = GetString(LUIE_STRING_LAM_CI_CCT_DESCRIPTION),
-            },
+                -- CCT Description
+                {
+                    type = "description",
+                    text = GetString(LUIE_STRING_LAM_CI_CCT_DESCRIPTION),
+                },
 
-            {
-                -- Unlock CCT
-                type = "checkbox",
-                name = GetString(LUIE_STRING_LAM_CI_CCT_UNLOCK),
-                tooltip = GetString(LUIE_STRING_LAM_CI_CCT_UNLOCK_TP),
-                default = Defaults.cct.unlock,
-                width = "half",
-                getFunc = function ()
-                    return Settings.cct.unlock
-                end,
-                setFunc = function (newValue)
-                    Settings.cct.unlock = newValue
-                    if newValue then
-                        CrowdControlTracker:SetupDisplay("draw")
-                    end
-                    CrowdControlTracker:InitControls()
-                end,
-            },
-            {
-                -- Reset CCT
-                type = "button",
-                name = GetString(LUIE_STRING_LAM_RESETPOSITION),
-                tooltip = GetString(LUIE_STRING_LAM_CI_CCT_RESET_TP),
-                func = CrowdControlTracker.ResetPosition,
-                width = "half",
-            },
-            {
-                -- Enable Crowd Control Tracker
-                type = "checkbox",
-                name = GetString(LUIE_STRING_LAM_CI_CCT_TOGGLE),
-                tooltip = GetString(LUIE_STRING_LAM_CI_CCT_TOGGLE_TP),
-                default = Defaults.cct.enabled,
-                getFunc = function ()
-                    return Settings.cct.enabled
-                end,
-                setFunc = function (newValue)
-                    Settings.cct.enabled = newValue
-                    CrowdControlTracker:OnOff()
-                end,
-            },
-            {
-                -- Enable only in PVP
-                type = "checkbox",
-                name = zo_strformat("\t\t\t\t\t<<1>>", GetString(LUIE_STRING_LAM_CI_CCT_PVP_ONLY)),
-                tooltip = GetString(LUIE_STRING_LAM_CI_CCT_PVP_ONLY_TP),
-                default = Defaults.cct.enabledOnlyInCyro,
-                disabled = function ()
-                    return not Settings.cct.enabled
-                end,
-                getFunc = function ()
-                    return Settings.cct.enabledOnlyInCyro
-                end,
-                setFunc = function (newValue)
-                    Settings.cct.enabledOnlyInCyro = newValue
-                    CrowdControlTracker:OnOff()
-                end,
-            },
-            {
-                -- Display Options Header
-                type = "header",
-                name = GetString(LUIE_STRING_LAM_CI_CCT_DISPLAY_HEADER),
-            },
-            {
-                -- Display Method
-                type = "dropdown",
-                name = GetString(LUIE_STRING_LAM_CI_CCT_DISPLAY_STYLE),
-                tooltip = GetString(LUIE_STRING_LAM_CI_CCT_DISPLAY_STYLE_TP),
-                choices = cctDisplayChoices,
-                choicesValues = cctDisplayValues,
-                getFunc = function ()
-                    return Settings.cct.showOptions
-                end,
-                setFunc = function (newValue)
-                    Settings.cct.showOptions = newValue
-                    CrowdControlTracker:InitControls()
-                end,
-                default = Defaults.cct.showOptions,
-                disabled = function ()
-                    return not Settings.cct.enabled
-                end,
-            },
-            {
-                -- Ability Name or CC Type
-                type = "checkbox",
-                name = GetString(LUIE_STRING_LAM_CI_CCT_DISPLAY_NAME),
-                tooltip = GetString(LUIE_STRING_LAM_CI_CCT_DISPLAY_NAME_TP),
-                default = Defaults.cct.useAbilityName,
-                disabled = function ()
-                    return (not Settings.cct.enabled) or (Settings.cct.showOptions == "icon")
-                end,
-                getFunc = function ()
-                    return Settings.cct.useAbilityName
-                end,
-                setFunc = function (newValue)
-                    Settings.cct.useAbilityName = newValue
-                    CrowdControlTracker:InitControls()
-                end,
-            },
-            {
-                -- Use Generic Icon for CC Type
-                type = "checkbox",
-                name = GetString(LUIE_STRING_LAM_CI_CCT_DEFAULT_ICON),
-                tooltip = GetString(LUIE_STRING_LAM_CI_CCT_DEFAULT_ICON_TP),
-                default = Defaults.cct.useDefaultIcon,
-                disabled = function ()
-                    return (not Settings.cct.enabled) or (Settings.cct.showOptions == "icon")
-                end,
-                getFunc = function ()
-                    return Settings.cct.useDefaultIcon
-                end,
-                setFunc = function (newValue)
-                    Settings.cct.useDefaultIcon = newValue
-                    CrowdControlTracker:InitControls()
-                end,
-            },
+                {
+                    -- Unlock CCT
+                    type = "checkbox",
+                    name = GetString(LUIE_STRING_LAM_CI_CCT_UNLOCK),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_CCT_UNLOCK_TP),
+                    default = Defaults.cct.unlock,
+                    width = "half",
+                    getFunc = function ()
+                        return Settings.cct.unlock
+                    end,
+                    setFunc = function (newValue)
+                        Settings.cct.unlock = newValue
+                        if newValue then
+                            CrowdControlTracker:SetupDisplay("draw")
+                        end
+                        CrowdControlTracker:InitControls()
+                    end,
+                },
+                {
+                    -- Reset CCT
+                    type = "button",
+                    name = GetString(LUIE_STRING_LAM_RESETPOSITION),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_CCT_RESET_TP),
+                    func = CrowdControlTracker.ResetPosition,
+                    width = "half",
+                },
+                {
+                    -- Enable Crowd Control Tracker
+                    type = "checkbox",
+                    name = GetString(LUIE_STRING_LAM_CI_CCT_TOGGLE),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_CCT_TOGGLE_TP),
+                    default = Defaults.cct.enabled,
+                    getFunc = function ()
+                        return Settings.cct.enabled
+                    end,
+                    setFunc = function (newValue)
+                        Settings.cct.enabled = newValue
+                        CrowdControlTracker:OnOff()
+                    end,
+                },
+                {
+                    -- Enable only in PVP
+                    type = "checkbox",
+                    name = zo_strformat("\t\t\t\t\t<<1>>", GetString(LUIE_STRING_LAM_CI_CCT_PVP_ONLY)),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_CCT_PVP_ONLY_TP),
+                    default = Defaults.cct.enabledOnlyInCyro,
+                    disabled = function ()
+                        return not Settings.cct.enabled
+                    end,
+                    getFunc = function ()
+                        return Settings.cct.enabledOnlyInCyro
+                    end,
+                    setFunc = function (newValue)
+                        Settings.cct.enabledOnlyInCyro = newValue
+                        CrowdControlTracker:OnOff()
+                    end,
+                },
+                {
+                    -- Display Options Header
+                    type = "header",
+                    name = GetString(LUIE_STRING_LAM_CI_CCT_DISPLAY_HEADER),
+                },
+                {
+                    -- Display Method
+                    type = "dropdown",
+                    name = GetString(LUIE_STRING_LAM_CI_CCT_DISPLAY_STYLE),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_CCT_DISPLAY_STYLE_TP),
+                    choices = cctDisplayChoices,
+                    choicesValues = cctDisplayValues,
+                    getFunc = function ()
+                        return Settings.cct.showOptions
+                    end,
+                    setFunc = function (newValue)
+                        Settings.cct.showOptions = newValue
+                        CrowdControlTracker:InitControls()
+                    end,
+                    default = Defaults.cct.showOptions,
+                    disabled = function ()
+                        return not Settings.cct.enabled
+                    end,
+                },
+                {
+                    -- Ability Name or CC Type
+                    type = "checkbox",
+                    name = GetString(LUIE_STRING_LAM_CI_CCT_DISPLAY_NAME),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_CCT_DISPLAY_NAME_TP),
+                    default = Defaults.cct.useAbilityName,
+                    disabled = function ()
+                        return (not Settings.cct.enabled) or (Settings.cct.showOptions == "icon")
+                    end,
+                    getFunc = function ()
+                        return Settings.cct.useAbilityName
+                    end,
+                    setFunc = function (newValue)
+                        Settings.cct.useAbilityName = newValue
+                        CrowdControlTracker:InitControls()
+                    end,
+                },
+                {
+                    -- Use Generic Icon for CC Type
+                    type = "checkbox",
+                    name = GetString(LUIE_STRING_LAM_CI_CCT_DEFAULT_ICON),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_CCT_DEFAULT_ICON_TP),
+                    default = Defaults.cct.useDefaultIcon,
+                    disabled = function ()
+                        return (not Settings.cct.enabled) or (Settings.cct.showOptions == "icon")
+                    end,
+                    getFunc = function ()
+                        return Settings.cct.useDefaultIcon
+                    end,
+                    setFunc = function (newValue)
+                        Settings.cct.useDefaultIcon = newValue
+                        CrowdControlTracker:InitControls()
+                    end,
+                },
 
-            {
-                -- Generic Icon Options
-                type = "dropdown",
-                name = zo_strformat("\t\t\t\t\t<<1>>", GetString(LUIE_STRING_LAM_CI_CCT_DEFAULT_ICON_OPTIONS)),
-                tooltip = GetString(LUIE_STRING_LAM_CI_CCT_DEFAULT_ICON_OPTIONS_TP),
-                choices = globalIconOptions,
-                choicesValues = globalIconOptionValues,
-                getFunc = function ()
-                    return Settings.cct.defaultIconOptions
-                end,
-                setFunc = function (value)
-                    Settings.cct.defaultIconOptions = value
-                    CrowdControlTracker:InitControls()
-                end,
-                width = "full",
-                default = Defaults.cct.defaultIconOptions,
-                disabled = function ()
-                    return not Settings.cct.useDefaultIcon
-                end,
-            },
-            {
-                -- Icon and Text Scale
-                type = "slider",
-                name = GetString(LUIE_STRING_LAM_CI_CCT_SCALE),
-                tooltip = GetString(LUIE_STRING_LAM_CI_CCT_SCALE_TP),
-                default = tonumber(string_format("%.0f", 100 * Defaults.cct.controlScale)),
-                disabled = function ()
-                    return not Settings.cct.enabled
-                end,
-                min = 20,
-                max = 200,
-                step = 1,
-                getFunc = function ()
-                    return tonumber(string_format("%.0f", 100 * Settings.cct.controlScale))
-                end,
-                setFunc = function (newValue)
-                    Settings.cct.controlScale = newValue * 0.01
-                    CrowdControlTracker:InitControls()
-                end,
-            },
-            {
-                type = "header",
-                name = GetString(LUIE_STRING_LAM_CI_CCT_MISC_OPTIONS_HEADER),
-            },
-            {
-                -- Play Sound when CC'ed
-                type = "checkbox",
-                name = GetString(LUIE_STRING_LAM_CI_CCT_SOUND),
-                tooltip = GetString(LUIE_STRING_LAM_CI_CCT_SOUND_TP),
-                default = Defaults.cct.playSound,
-                width = "half",
-                getFunc = function ()
-                    return Settings.cct.playSound
-                end,
-                setFunc = function (newValue)
-                    Settings.cct.playSound = newValue
-                    CrowdControlTracker:InitControls()
-                end,
-                disabled = function ()
-                    return not Settings.cct.enabled
-                end,
-            },
+                {
+                    -- Generic Icon Options
+                    type = "dropdown",
+                    name = zo_strformat("\t\t\t\t\t<<1>>", GetString(LUIE_STRING_LAM_CI_CCT_DEFAULT_ICON_OPTIONS)),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_CCT_DEFAULT_ICON_OPTIONS_TP),
+                    choices = globalIconOptions,
+                    choicesValues = globalIconOptionValues,
+                    getFunc = function ()
+                        return Settings.cct.defaultIconOptions
+                    end,
+                    setFunc = function (value)
+                        Settings.cct.defaultIconOptions = value
+                        CrowdControlTracker:InitControls()
+                    end,
+                    width = "full",
+                    default = Defaults.cct.defaultIconOptions,
+                    disabled = function ()
+                        return not Settings.cct.useDefaultIcon
+                    end,
+                },
+                {
+                    -- Icon and Text Scale
+                    type = "slider",
+                    name = GetString(LUIE_STRING_LAM_CI_CCT_SCALE),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_CCT_SCALE_TP),
+                    default = tonumber(string_format("%.0f", 100 * Defaults.cct.controlScale)),
+                    disabled = function ()
+                        return not Settings.cct.enabled
+                    end,
+                    min = 20,
+                    max = 200,
+                    step = 1,
+                    getFunc = function ()
+                        return tonumber(string_format("%.0f", 100 * Settings.cct.controlScale))
+                    end,
+                    setFunc = function (newValue)
+                        Settings.cct.controlScale = newValue * 0.01
+                        CrowdControlTracker:InitControls()
+                    end,
+                },
+                {
+                    type = "header",
+                    name = GetString(LUIE_STRING_LAM_CI_CCT_MISC_OPTIONS_HEADER),
+                },
+                {
+                    -- Play Sound when CC'ed
+                    type = "checkbox",
+                    name = GetString(LUIE_STRING_LAM_CI_CCT_SOUND),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_CCT_SOUND_TP),
+                    default = Defaults.cct.playSound,
+                    width = "half",
+                    getFunc = function ()
+                        return Settings.cct.playSound
+                    end,
+                    setFunc = function (newValue)
+                        Settings.cct.playSound = newValue
+                        CrowdControlTracker:InitControls()
+                    end,
+                    disabled = function ()
+                        return not Settings.cct.enabled
+                    end,
+                },
 
-            {
-                -- Sound CC
-                type = "dropdown",
-                scrollable = 7,
-                choices = SettingsAPI.GetSoundsList(),
-                sort = "name-up",
-                getFunc = function ()
-                    return Settings.cct.playSoundOption
-                end,
-                setFunc = function (value)
-                    Settings.cct.playSoundOption = value
-                    AbilityAlerts.PreviewAlertSound(value)
-                end,
-                width = "half",
-                default = Settings.cct.playSoundOption,
-                disabled = function ()
-                    return not (Settings.cct.playSound and Settings.cct.enabled)
-                end,
-            },
-            {
-                -- Show Stagger (Text Only)
-                type = "checkbox",
-                name = GetString(LUIE_STRING_LAM_CI_CCT_STAGGER),
-                tooltip = GetString(LUIE_STRING_LAM_CI_CCT_STAGGER_TP),
-                default = Defaults.cct.showStaggered,
-                disabled = function ()
-                    return not Settings.cct.enabled
-                end,
-                getFunc = function ()
-                    return Settings.cct.showStaggered
-                end,
-                setFunc = function (newValue)
-                    Settings.cct.showStaggered = newValue
-                    CrowdControlTracker:InitControls()
-                end,
-            },
-            {
-                -- Show Global Cooldown
-                type = "checkbox",
-                name = GetString(LUIE_STRING_LAM_CI_CCT_GCD_TOGGLE),
-                tooltip = GetString(LUIE_STRING_LAM_CI_CCT_GCD_TOGGLE_TP),
-                default = Defaults.cct.showGCD,
-                disabled = function ()
-                    return not Settings.cct.enabled
-                end,
-                getFunc = function ()
-                    return Settings.cct.showGCD
-                end,
-                setFunc = function (newValue)
-                    Settings.cct.showGCD = newValue
-                    CrowdControlTracker:InitControls()
-                end,
-            },
-            {
-                -- Show when Immune
-                type = "checkbox",
-                name = GetString(LUIE_STRING_LAM_CI_CCT_IMMUNE_TOGGLE),
-                tooltip = GetString(LUIE_STRING_LAM_CI_CCT_IMMUNE_TOGGLE_TP),
-                default = Defaults.cct.showImmune,
-                getFunc = function ()
-                    return Settings.cct.showImmune
-                end,
-                setFunc = function (newValue)
-                    Settings.cct.showImmune = newValue
-                    CrowdControlTracker:InitControls()
-                end,
-                disabled = function ()
-                    return not Settings.cct.enabled
-                end,
-            },
-            {
-                -- Show when Immune only in Cyrodiil
-                type = "checkbox",
-                name = zo_strformat("\t\t\t\t\t<<1>>", GetString(LUIE_STRING_LAM_CI_CCT_IMMUNE_CYRODIIL)),
-                tooltip = GetString(LUIE_STRING_LAM_CI_CCT_IMMUNE_CYRODIIL_TP),
-                default = Defaults.cct.showImmuneOnlyInCyro,
-                getFunc = function ()
-                    return Settings.cct.showImmuneOnlyInCyro
-                end,
-                setFunc = function (newValue)
-                    Settings.cct.showImmuneOnlyInCyro = newValue
-                    CrowdControlTracker:InitControls()
-                end,
-                disabled = function ()
-                    return not (Settings.cct.showImmune and Settings.cct.enabled)
-                end,
-            },
-            {
-                -- Set Immune Display Time (MS)
-                type = "slider",
-                name = zo_strformat("\t\t\t\t\t<<1>>", GetString(LUIE_STRING_LAM_CI_CCT_IMMUNE_TIME)),
-                tooltip = GetString(LUIE_STRING_LAM_CI_CCT_IMMUNE_TIME_TP),
-                default = Defaults.cct.immuneDisplayTime,
-                min = 100,
-                max = 1500,
-                step = 1,
-                getFunc = function ()
-                    return Settings.cct.immuneDisplayTime
-                end,
-                setFunc = function (newValue)
-                    Settings.cct.immuneDisplayTime = newValue
-                    CrowdControlTracker:InitControls()
-                end,
-                disabled = function ()
-                    return not (Settings.cct.showImmune and Settings.cct.enabled)
-                end,
-            },
-            {
-                -- Crowd Control Color Options
-                type = "header",
-                name = GetString(LUIE_STRING_LAM_CI_ALERT_HEADER_CC_COLOR),
-            },
-            {
-                -- Stun
-                type = "colorpicker",
-                name = GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_STUN),
-                tooltip = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_COLOR_TP), GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_STUN)),
-                default = ZO_ColorDef:New(unpack(Defaults.cct.colors[ACTION_RESULT_STUNNED])),
-                disabled = function ()
-                    return not Settings.cct.enabled
-                end,
-                getFunc = function ()
-                    return unpack(Settings.cct.colors[ACTION_RESULT_STUNNED])
-                end,
-                setFunc = function (r, g, b, a)
-                    Settings.cct.colors[ACTION_RESULT_STUNNED] = { r, g, b, a }
-                    CrowdControlTracker:InitControls()
-                end,
-            },
+                {
+                    -- Sound CC
+                    type = "dropdown",
+                    scrollable = 7,
+                    choices = SettingsAPI.GetSoundsList(),
+                    sort = "name-up",
+                    getFunc = function ()
+                        return Settings.cct.playSoundOption
+                    end,
+                    setFunc = function (value)
+                        Settings.cct.playSoundOption = value
+                        AbilityAlerts.PreviewAlertSound(value)
+                    end,
+                    width = "half",
+                    default = Settings.cct.playSoundOption,
+                    disabled = function ()
+                        return not (Settings.cct.playSound and Settings.cct.enabled)
+                    end,
+                },
+                {
+                    -- Show Stagger (Text Only)
+                    type = "checkbox",
+                    name = GetString(LUIE_STRING_LAM_CI_CCT_STAGGER),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_CCT_STAGGER_TP),
+                    default = Defaults.cct.showStaggered,
+                    disabled = function ()
+                        return not Settings.cct.enabled
+                    end,
+                    getFunc = function ()
+                        return Settings.cct.showStaggered
+                    end,
+                    setFunc = function (newValue)
+                        Settings.cct.showStaggered = newValue
+                        CrowdControlTracker:InitControls()
+                    end,
+                },
+                {
+                    -- Show Global Cooldown
+                    type = "checkbox",
+                    name = GetString(LUIE_STRING_LAM_CI_CCT_GCD_TOGGLE),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_CCT_GCD_TOGGLE_TP),
+                    default = Defaults.cct.showGCD,
+                    disabled = function ()
+                        return not Settings.cct.enabled
+                    end,
+                    getFunc = function ()
+                        return Settings.cct.showGCD
+                    end,
+                    setFunc = function (newValue)
+                        Settings.cct.showGCD = newValue
+                        CrowdControlTracker:InitControls()
+                    end,
+                },
+                {
+                    -- Show when Immune
+                    type = "checkbox",
+                    name = GetString(LUIE_STRING_LAM_CI_CCT_IMMUNE_TOGGLE),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_CCT_IMMUNE_TOGGLE_TP),
+                    default = Defaults.cct.showImmune,
+                    getFunc = function ()
+                        return Settings.cct.showImmune
+                    end,
+                    setFunc = function (newValue)
+                        Settings.cct.showImmune = newValue
+                        CrowdControlTracker:InitControls()
+                    end,
+                    disabled = function ()
+                        return not Settings.cct.enabled
+                    end,
+                },
+                {
+                    -- Show when Immune only in Cyrodiil
+                    type = "checkbox",
+                    name = zo_strformat("\t\t\t\t\t<<1>>", GetString(LUIE_STRING_LAM_CI_CCT_IMMUNE_CYRODIIL)),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_CCT_IMMUNE_CYRODIIL_TP),
+                    default = Defaults.cct.showImmuneOnlyInCyro,
+                    getFunc = function ()
+                        return Settings.cct.showImmuneOnlyInCyro
+                    end,
+                    setFunc = function (newValue)
+                        Settings.cct.showImmuneOnlyInCyro = newValue
+                        CrowdControlTracker:InitControls()
+                    end,
+                    disabled = function ()
+                        return not (Settings.cct.showImmune and Settings.cct.enabled)
+                    end,
+                },
+                {
+                    -- Set Immune Display Time (MS)
+                    type = "slider",
+                    name = zo_strformat("\t\t\t\t\t<<1>>", GetString(LUIE_STRING_LAM_CI_CCT_IMMUNE_TIME)),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_CCT_IMMUNE_TIME_TP),
+                    default = Defaults.cct.immuneDisplayTime,
+                    min = 100,
+                    max = 1500,
+                    step = 1,
+                    getFunc = function ()
+                        return Settings.cct.immuneDisplayTime
+                    end,
+                    setFunc = function (newValue)
+                        Settings.cct.immuneDisplayTime = newValue
+                        CrowdControlTracker:InitControls()
+                    end,
+                    disabled = function ()
+                        return not (Settings.cct.showImmune and Settings.cct.enabled)
+                    end,
+                },
+                {
+                    -- Crowd Control Color Options
+                    type = "header",
+                    name = GetString(LUIE_STRING_LAM_CI_ALERT_HEADER_CC_COLOR),
+                },
+                {
+                    -- Stun
+                    type = "colorpicker",
+                    name = GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_STUN),
+                    tooltip = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_COLOR_TP), GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_STUN)),
+                    default = ZO_ColorDef:New(unpack(Defaults.cct.colors[ACTION_RESULT_STUNNED])),
+                    disabled = function ()
+                        return not Settings.cct.enabled
+                    end,
+                    getFunc = function ()
+                        return unpack(Settings.cct.colors[ACTION_RESULT_STUNNED])
+                    end,
+                    setFunc = function (r, g, b, a)
+                        Settings.cct.colors[ACTION_RESULT_STUNNED] = { r, g, b, a }
+                        CrowdControlTracker:InitControls()
+                    end,
+                },
 
-            {
-                -- Knockback
-                type = "colorpicker",
-                name = GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_KNOCKBACK),
-                tooltip = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_COLOR_TP), GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_KNOCKBACK)),
-                default = ZO_ColorDef:New(unpack(Defaults.cct.colors[ACTION_RESULT_KNOCKBACK])),
-                disabled = function ()
-                    return not Settings.cct.enabled
-                end,
-                getFunc = function ()
-                    return unpack(Settings.cct.colors[ACTION_RESULT_KNOCKBACK])
-                end,
-                setFunc = function (r, g, b, a)
-                    Settings.cct.colors[ACTION_RESULT_KNOCKBACK] = { r, g, b, a }
-                    CrowdControlTracker:InitControls()
-                end,
-            },
+                {
+                    -- Knockback
+                    type = "colorpicker",
+                    name = GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_KNOCKBACK),
+                    tooltip = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_COLOR_TP), GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_KNOCKBACK)),
+                    default = ZO_ColorDef:New(unpack(Defaults.cct.colors[ACTION_RESULT_KNOCKBACK])),
+                    disabled = function ()
+                        return not Settings.cct.enabled
+                    end,
+                    getFunc = function ()
+                        return unpack(Settings.cct.colors[ACTION_RESULT_KNOCKBACK])
+                    end,
+                    setFunc = function (r, g, b, a)
+                        Settings.cct.colors[ACTION_RESULT_KNOCKBACK] = { r, g, b, a }
+                        CrowdControlTracker:InitControls()
+                    end,
+                },
 
-            {
-                -- Pull & Levitate
-                type = "colorpicker",
-                name = GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_LEVITATE),
-                tooltip = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_COLOR_TP), GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_LEVITATE)),
-                default = ZO_ColorDef:New(unpack(Defaults.cct.colors[ACTION_RESULT_LEVITATED])),
-                disabled = function ()
-                    return not Settings.cct.enabled
-                end,
-                getFunc = function ()
-                    return unpack(Settings.cct.colors[ACTION_RESULT_LEVITATED])
-                end,
-                setFunc = function (r, g, b, a)
-                    Settings.cct.colors[ACTION_RESULT_LEVITATED] = { r, g, b, a }
-                    CrowdControlTracker:InitControls()
-                end,
-            },
+                {
+                    -- Pull & Levitate
+                    type = "colorpicker",
+                    name = GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_LEVITATE),
+                    tooltip = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_COLOR_TP), GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_LEVITATE)),
+                    default = ZO_ColorDef:New(unpack(Defaults.cct.colors[ACTION_RESULT_LEVITATED])),
+                    disabled = function ()
+                        return not Settings.cct.enabled
+                    end,
+                    getFunc = function ()
+                        return unpack(Settings.cct.colors[ACTION_RESULT_LEVITATED])
+                    end,
+                    setFunc = function (r, g, b, a)
+                        Settings.cct.colors[ACTION_RESULT_LEVITATED] = { r, g, b, a }
+                        CrowdControlTracker:InitControls()
+                    end,
+                },
 
-            {
-                -- Disorient
-                type = "colorpicker",
-                name = GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_DISORIENT),
-                tooltip = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_COLOR_TP), GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_DISORIENT)),
-                default = ZO_ColorDef:New(unpack(Defaults.cct.colors[ACTION_RESULT_DISORIENTED])),
-                disabled = function ()
-                    return not Settings.cct.enabled
-                end,
-                getFunc = function ()
-                    return unpack(Settings.cct.colors[ACTION_RESULT_DISORIENTED])
-                end,
-                setFunc = function (r, g, b, a)
-                    Settings.cct.colors[ACTION_RESULT_DISORIENTED] = { r, g, b, a }
-                    CrowdControlTracker:InitControls()
-                end,
-            },
-            {
-                -- Silence
-                type = "colorpicker",
-                name = GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_SILENCE),
-                tooltip = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_COLOR_TP), GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_SILENCE)),
-                default = ZO_ColorDef:New(unpack(Defaults.cct.colors[ACTION_RESULT_SILENCED])),
-                disabled = function ()
-                    return not Settings.cct.enabled
-                end,
-                getFunc = function ()
-                    return unpack(Settings.cct.colors[ACTION_RESULT_SILENCED])
-                end,
-                setFunc = function (r, g, b, a)
-                    Settings.cct.colors[ACTION_RESULT_SILENCED] = { r, g, b, a }
-                    CrowdControlTracker:InitControls()
-                end,
-            },
-            {
-                -- Fear
-                type = "colorpicker",
-                name = GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_FEAR),
-                tooltip = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_COLOR_TP), GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_FEAR)),
-                default = ZO_ColorDef:New(unpack(Defaults.cct.colors[ACTION_RESULT_FEARED])),
-                disabled = function ()
-                    return not Settings.cct.enabled
-                end,
-                getFunc = function ()
-                    return unpack(Settings.cct.colors[ACTION_RESULT_FEARED])
-                end,
-                setFunc = function (r, g, b, a)
-                    Settings.cct.colors[ACTION_RESULT_FEARED] = { r, g, b, a }
-                    CrowdControlTracker:InitControls()
-                end,
-            },
-            {
-                -- Charm
-                type = "colorpicker",
-                name = GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_CHARM),
-                tooltip = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_COLOR_TP), GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_CHARM)),
-                default = ZO_ColorDef:New(unpack(Defaults.cct.colors[ACTION_RESULT_CHARMED])),
-                disabled = function ()
-                    return not Settings.cct.enabled
-                end,
-                getFunc = function ()
-                    return unpack(Settings.cct.colors[ACTION_RESULT_CHARMED])
-                end,
-                setFunc = function (r, g, b, a)
-                    Settings.cct.colors[ACTION_RESULT_CHARMED] = { r, g, b, a }
-                    CrowdControlTracker:InitControls()
-                end,
-            },
-            {
-                -- Stagger
-                type = "colorpicker",
-                name = GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_STAGGER),
-                tooltip = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_COLOR_TP), GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_STAGGER)),
-                default = ZO_ColorDef:New(unpack(Defaults.cct.colors[ACTION_RESULT_STAGGERED])),
-                disabled = function ()
-                    return not Settings.cct.enabled
-                end,
-                getFunc = function ()
-                    return unpack(Settings.cct.colors[ACTION_RESULT_STAGGERED])
-                end,
-                setFunc = function (r, g, b, a)
-                    Settings.cct.colors[ACTION_RESULT_STAGGERED] = { r, g, b, a }
-                    CrowdControlTracker:InitControls()
-                end,
-            },
-            {
-                -- Unbreakable
-                type = "colorpicker",
-                name = GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_UNBREAKABLE),
-                tooltip = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_COLOR_TP), GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_UNBREAKABLE)),
-                default = ZO_ColorDef:New(unpack(Defaults.cct.colors.unbreakable)),
-                disabled = function ()
-                    return not Settings.cct.enabled
-                end,
-                getFunc = function ()
-                    return unpack(Settings.cct.colors.unbreakable)
-                end,
-                setFunc = function (r, g, b, a)
-                    Settings.cct.colors.unbreakable = { r, g, b, a }
-                    CrowdControlTracker:InitControls()
-                end,
-            },
-            {
-                -- Immune
-                type = "colorpicker",
-                name = GetString(LUIE_STRING_LAM_CI_CCT_IMMUNE),
-                tooltip = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_COLOR_TP), GetString(LUIE_STRING_LAM_CI_CCT_IMMUNE)),
-                default = ZO_ColorDef:New(unpack(Defaults.cct.colors[ACTION_RESULT_IMMUNE])),
-                disabled = function ()
-                    return not Settings.cct.enabled
-                end,
-                getFunc = function ()
-                    return unpack(Settings.cct.colors[ACTION_RESULT_IMMUNE])
-                end,
-                setFunc = function (r, g, b, a)
-                    Settings.cct.colors[ACTION_RESULT_IMMUNE] = { r, g, b, a }
-                    Settings.cct.colors[ACTION_RESULT_DODGED] = { r, g, b, a }
-                    Settings.cct.colors[ACTION_RESULT_BLOCKED] = { r, g, b, a }
-                    Settings.cct.colors[ACTION_RESULT_BLOCKED_DAMAGE] = { r, g, b, a }
-                    CrowdControlTracker:InitControls()
-                end,
-            },
-            {
-                type = "header",
-                name = GetString(LUIE_STRING_LAM_CI_CCT_ROOT_HEADER),
-            },
-            {
-                -- ROOT SHOW
-                type = "checkbox",
-                name = GetString(LUIE_STRING_LAM_CI_CCT_ROOT_TOGGLE),
-                tooltip = GetString(LUIE_STRING_LAM_CI_CCT_ROOT_TOGGLE_TP),
-                default = Defaults.cct.showRoot,
-                getFunc = function ()
-                    return Settings.cct.showRoot
-                end,
-                setFunc = function (newValue)
-                    Settings.cct.showRoot = newValue
-                    CrowdControlTracker:InitControls()
-                end,
-                disabled = function ()
-                    return not Settings.cct.enabled
-                end,
-            },
-            {
-                -- Root Color
-                type = "colorpicker",
-                name = zo_strformat("\t\t\t\t\t<<1>>", GetString(LUIE_STRING_LAM_CI_CCT_ROOT_COLOR)),
-                tooltip = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_COLOR_TP), GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_ROOT)),
-                default = ZO_ColorDef:New(unpack(Defaults.cct.colors[ACTION_RESULT_ROOTED])),
-                getFunc = function ()
-                    return unpack(Settings.cct.colors[ACTION_RESULT_ROOTED])
-                end,
-                setFunc = function (r, g, b, a)
-                    Settings.cct.colors[ACTION_RESULT_ROOTED] = { r, g, b, a }
-                    CrowdControlTracker:InitControls()
-                end,
-                disabled = function ()
-                    return not (Settings.cct.showRoot and Settings.cct.enabled)
-                end,
-            },
-            {
-                type = "header",
-                name = GetString(LUIE_STRING_LAM_CI_CCT_AOE_HEADER),
-            },
-            {
-                -- AOE SHOW
-                type = "checkbox",
-                name = GetString(LUIE_STRING_LAM_CI_CCT_AOE_TOGGLE),
-                tooltip = GetString(LUIE_STRING_LAM_CI_CCT_AOE_TOGGLE_TP),
-                default = Defaults.cct.showAoe,
-                getFunc = function ()
-                    return Settings.cct.showAoe
-                end,
-                setFunc = function (newValue)
-                    Settings.cct.showAoe = newValue
-                    CrowdControlTracker:InitControls()
-                end,
-                disabled = function ()
-                    return not Settings.cct.enabled
-                end,
-            },
-            {
-                -- AOE Color
-                type = "colorpicker",
-                name = zo_strformat("\t\t\t\t\t<<1>>", GetString(LUIE_STRING_LAM_CT_CCT_AOE_COLOR)),
-                tooltip = GetString(LUIE_STRING_LAM_CT_CCT_AOE_COLOR_TP),
-                default = ZO_ColorDef:New(unpack(Defaults.cct.colors[ACTION_RESULT_AREA_EFFECT])),
-                getFunc = function ()
-                    return unpack(Settings.cct.colors[ACTION_RESULT_AREA_EFFECT])
-                end,
-                setFunc = function (r, g, b, a)
-                    Settings.cct.colors[ACTION_RESULT_AREA_EFFECT] = { r, g, b, a }
-                    CrowdControlTracker:InitControls()
-                end,
-                disabled = function ()
-                    return not (Settings.cct.showAoe and Settings.cct.enabled)
-                end,
-            },
-            {
-                type = "header",
-                name = GetString(LUIE_STRING_LAM_CI_CCT_SNARE_HEADER),
-            },
-            {
-                -- SNARE SHOW
-                type = "checkbox",
-                name = GetString(LUIE_STRING_LAM_CI_CCT_SNARE_TOGGLE),
-                tooltip = GetString(LUIE_STRING_LAM_CI_CCT_SNARE_TOGGLE_TP),
-                default = Defaults.cct.showSnare,
-                getFunc = function ()
-                    return Settings.cct.showSnare
-                end,
-                setFunc = function (newValue)
-                    Settings.cct.showSnare = newValue
-                    CrowdControlTracker:InitControls()
-                end,
-                disabled = function ()
-                    return not Settings.cct.enabled
-                end,
-            },
-            {
-                -- Snare Color
-                type = "colorpicker",
-                name = zo_strformat("\t\t\t\t\t<<1>>", GetString(LUIE_STRING_LAM_CI_CCT_SNARE_COLOR)),
-                tooltip = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_COLOR_TP), GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_SNARE)),
-                default = ZO_ColorDef:New(unpack(Defaults.cct.colors[ACTION_RESULT_SNARED])),
-                getFunc = function ()
-                    return unpack(Settings.cct.colors[ACTION_RESULT_SNARED])
-                end,
-                setFunc = function (r, g, b, a)
-                    Settings.cct.colors[ACTION_RESULT_SNARED] = { r, g, b, a }
-                    CrowdControlTracker:InitControls()
-                end,
-                disabled = function ()
-                    return not (Settings.cct.showSnare and Settings.cct.enabled)
-                end,
-            },
+                {
+                    -- Disorient
+                    type = "colorpicker",
+                    name = GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_DISORIENT),
+                    tooltip = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_COLOR_TP), GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_DISORIENT)),
+                    default = ZO_ColorDef:New(unpack(Defaults.cct.colors[ACTION_RESULT_DISORIENTED])),
+                    disabled = function ()
+                        return not Settings.cct.enabled
+                    end,
+                    getFunc = function ()
+                        return unpack(Settings.cct.colors[ACTION_RESULT_DISORIENTED])
+                    end,
+                    setFunc = function (r, g, b, a)
+                        Settings.cct.colors[ACTION_RESULT_DISORIENTED] = { r, g, b, a }
+                        CrowdControlTracker:InitControls()
+                    end,
+                },
+                {
+                    -- Silence
+                    type = "colorpicker",
+                    name = GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_SILENCE),
+                    tooltip = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_COLOR_TP), GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_SILENCE)),
+                    default = ZO_ColorDef:New(unpack(Defaults.cct.colors[ACTION_RESULT_SILENCED])),
+                    disabled = function ()
+                        return not Settings.cct.enabled
+                    end,
+                    getFunc = function ()
+                        return unpack(Settings.cct.colors[ACTION_RESULT_SILENCED])
+                    end,
+                    setFunc = function (r, g, b, a)
+                        Settings.cct.colors[ACTION_RESULT_SILENCED] = { r, g, b, a }
+                        CrowdControlTracker:InitControls()
+                    end,
+                },
+                {
+                    -- Fear
+                    type = "colorpicker",
+                    name = GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_FEAR),
+                    tooltip = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_COLOR_TP), GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_FEAR)),
+                    default = ZO_ColorDef:New(unpack(Defaults.cct.colors[ACTION_RESULT_FEARED])),
+                    disabled = function ()
+                        return not Settings.cct.enabled
+                    end,
+                    getFunc = function ()
+                        return unpack(Settings.cct.colors[ACTION_RESULT_FEARED])
+                    end,
+                    setFunc = function (r, g, b, a)
+                        Settings.cct.colors[ACTION_RESULT_FEARED] = { r, g, b, a }
+                        CrowdControlTracker:InitControls()
+                    end,
+                },
+                {
+                    -- Charm
+                    type = "colorpicker",
+                    name = GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_CHARM),
+                    tooltip = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_COLOR_TP), GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_CHARM)),
+                    default = ZO_ColorDef:New(unpack(Defaults.cct.colors[ACTION_RESULT_CHARMED])),
+                    disabled = function ()
+                        return not Settings.cct.enabled
+                    end,
+                    getFunc = function ()
+                        return unpack(Settings.cct.colors[ACTION_RESULT_CHARMED])
+                    end,
+                    setFunc = function (r, g, b, a)
+                        Settings.cct.colors[ACTION_RESULT_CHARMED] = { r, g, b, a }
+                        CrowdControlTracker:InitControls()
+                    end,
+                },
+                {
+                    -- Stagger
+                    type = "colorpicker",
+                    name = GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_STAGGER),
+                    tooltip = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_COLOR_TP), GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_STAGGER)),
+                    default = ZO_ColorDef:New(unpack(Defaults.cct.colors[ACTION_RESULT_STAGGERED])),
+                    disabled = function ()
+                        return not Settings.cct.enabled
+                    end,
+                    getFunc = function ()
+                        return unpack(Settings.cct.colors[ACTION_RESULT_STAGGERED])
+                    end,
+                    setFunc = function (r, g, b, a)
+                        Settings.cct.colors[ACTION_RESULT_STAGGERED] = { r, g, b, a }
+                        CrowdControlTracker:InitControls()
+                    end,
+                },
+                {
+                    -- Unbreakable
+                    type = "colorpicker",
+                    name = GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_UNBREAKABLE),
+                    tooltip = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_COLOR_TP), GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_UNBREAKABLE)),
+                    default = ZO_ColorDef:New(unpack(Defaults.cct.colors.unbreakable)),
+                    disabled = function ()
+                        return not Settings.cct.enabled
+                    end,
+                    getFunc = function ()
+                        return unpack(Settings.cct.colors.unbreakable)
+                    end,
+                    setFunc = function (r, g, b, a)
+                        Settings.cct.colors.unbreakable = { r, g, b, a }
+                        CrowdControlTracker:InitControls()
+                    end,
+                },
+                {
+                    -- Immune
+                    type = "colorpicker",
+                    name = GetString(LUIE_STRING_LAM_CI_CCT_IMMUNE),
+                    tooltip = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_COLOR_TP), GetString(LUIE_STRING_LAM_CI_CCT_IMMUNE)),
+                    default = ZO_ColorDef:New(unpack(Defaults.cct.colors[ACTION_RESULT_IMMUNE])),
+                    disabled = function ()
+                        return not Settings.cct.enabled
+                    end,
+                    getFunc = function ()
+                        return unpack(Settings.cct.colors[ACTION_RESULT_IMMUNE])
+                    end,
+                    setFunc = function (r, g, b, a)
+                        Settings.cct.colors[ACTION_RESULT_IMMUNE] = { r, g, b, a }
+                        Settings.cct.colors[ACTION_RESULT_DODGED] = { r, g, b, a }
+                        Settings.cct.colors[ACTION_RESULT_BLOCKED] = { r, g, b, a }
+                        Settings.cct.colors[ACTION_RESULT_BLOCKED_DAMAGE] = { r, g, b, a }
+                        CrowdControlTracker:InitControls()
+                    end,
+                },
+                {
+                    type = "header",
+                    name = GetString(LUIE_STRING_LAM_CI_CCT_ROOT_HEADER),
+                },
+                {
+                    -- ROOT SHOW
+                    type = "checkbox",
+                    name = GetString(LUIE_STRING_LAM_CI_CCT_ROOT_TOGGLE),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_CCT_ROOT_TOGGLE_TP),
+                    default = Defaults.cct.showRoot,
+                    getFunc = function ()
+                        return Settings.cct.showRoot
+                    end,
+                    setFunc = function (newValue)
+                        Settings.cct.showRoot = newValue
+                        CrowdControlTracker:InitControls()
+                    end,
+                    disabled = function ()
+                        return not Settings.cct.enabled
+                    end,
+                },
+                {
+                    -- Root Color
+                    type = "colorpicker",
+                    name = zo_strformat("\t\t\t\t\t<<1>>", GetString(LUIE_STRING_LAM_CI_CCT_ROOT_COLOR)),
+                    tooltip = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_COLOR_TP), GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_ROOT)),
+                    default = ZO_ColorDef:New(unpack(Defaults.cct.colors[ACTION_RESULT_ROOTED])),
+                    getFunc = function ()
+                        return unpack(Settings.cct.colors[ACTION_RESULT_ROOTED])
+                    end,
+                    setFunc = function (r, g, b, a)
+                        Settings.cct.colors[ACTION_RESULT_ROOTED] = { r, g, b, a }
+                        CrowdControlTracker:InitControls()
+                    end,
+                    disabled = function ()
+                        return not (Settings.cct.showRoot and Settings.cct.enabled)
+                    end,
+                },
+                {
+                    type = "header",
+                    name = GetString(LUIE_STRING_LAM_CI_CCT_AOE_HEADER),
+                },
+                {
+                    -- AOE SHOW
+                    type = "checkbox",
+                    name = GetString(LUIE_STRING_LAM_CI_CCT_AOE_TOGGLE),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_CCT_AOE_TOGGLE_TP),
+                    default = Defaults.cct.showAoe,
+                    getFunc = function ()
+                        return Settings.cct.showAoe
+                    end,
+                    setFunc = function (newValue)
+                        Settings.cct.showAoe = newValue
+                        CrowdControlTracker:InitControls()
+                    end,
+                    disabled = function ()
+                        return not Settings.cct.enabled
+                    end,
+                },
+                {
+                    -- AOE Color
+                    type = "colorpicker",
+                    name = zo_strformat("\t\t\t\t\t<<1>>", GetString(LUIE_STRING_LAM_CT_CCT_AOE_COLOR)),
+                    tooltip = GetString(LUIE_STRING_LAM_CT_CCT_AOE_COLOR_TP),
+                    default = ZO_ColorDef:New(unpack(Defaults.cct.colors[ACTION_RESULT_AREA_EFFECT])),
+                    getFunc = function ()
+                        return unpack(Settings.cct.colors[ACTION_RESULT_AREA_EFFECT])
+                    end,
+                    setFunc = function (r, g, b, a)
+                        Settings.cct.colors[ACTION_RESULT_AREA_EFFECT] = { r, g, b, a }
+                        CrowdControlTracker:InitControls()
+                    end,
+                    disabled = function ()
+                        return not (Settings.cct.showAoe and Settings.cct.enabled)
+                    end,
+                },
+                {
+                    type = "header",
+                    name = GetString(LUIE_STRING_LAM_CI_CCT_SNARE_HEADER),
+                },
+                {
+                    -- SNARE SHOW
+                    type = "checkbox",
+                    name = GetString(LUIE_STRING_LAM_CI_CCT_SNARE_TOGGLE),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_CCT_SNARE_TOGGLE_TP),
+                    default = Defaults.cct.showSnare,
+                    getFunc = function ()
+                        return Settings.cct.showSnare
+                    end,
+                    setFunc = function (newValue)
+                        Settings.cct.showSnare = newValue
+                        CrowdControlTracker:InitControls()
+                    end,
+                    disabled = function ()
+                        return not Settings.cct.enabled
+                    end,
+                },
+                {
+                    -- Snare Color
+                    type = "colorpicker",
+                    name = zo_strformat("\t\t\t\t\t<<1>>", GetString(LUIE_STRING_LAM_CI_CCT_SNARE_COLOR)),
+                    tooltip = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_COLOR_TP), GetString(LUIE_STRING_LAM_CI_ALERT_CC_COLOR_SNARE)),
+                    default = ZO_ColorDef:New(unpack(Defaults.cct.colors[ACTION_RESULT_SNARED])),
+                    getFunc = function ()
+                        return unpack(Settings.cct.colors[ACTION_RESULT_SNARED])
+                    end,
+                    setFunc = function (r, g, b, a)
+                        Settings.cct.colors[ACTION_RESULT_SNARED] = { r, g, b, a }
+                        CrowdControlTracker:InitControls()
+                    end,
+                    disabled = function ()
+                        return not (Settings.cct.showSnare and Settings.cct.enabled)
+                    end,
+                },
 
-            {
-                type = "header",
-                name = GetString(LUIE_STRING_LAM_CI_ALERT_HEADER_SHARED),
-            },
+                {
+                    type = "header",
+                    name = GetString(LUIE_STRING_LAM_CI_ALERT_HEADER_SHARED),
+                },
 
-            -- AOE DISPLAY OPTIONS
-            {
-                -- Show AOE - Player Ultimate
-                type = "checkbox",
-                name = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_AOE_SHOW), GetString(LUIE_STRING_LAM_CI_CCT_AOE_TIER_PLAYER_ULT)),
-                tooltip = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_AOE_SHOW_TP), GetString(LUIE_STRING_LAM_CI_CCT_AOE_TIER_PLAYER_ULT)),
-                default = Defaults.cct.aoePlayerUltimate,
-                getFunc = function ()
-                    return Settings.cct.aoePlayerUltimate
-                end,
-                setFunc = function (newValue)
-                    Settings.cct.aoePlayerUltimate = newValue
-                    CrowdControlTracker.UpdateAOEList()
-                end,
-                disabled = function ()
-                    return not (Settings.cct.showAoe and Settings.cct.enabled)
-                end,
-            },
-            {
-                -- Sound AOE - Player Ultimate
-                type = "checkbox",
-                name = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_AOE_SOUND), GetString(LUIE_STRING_LAM_CI_CCT_AOE_TIER_PLAYER_ULT)),
-                tooltip = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_AOE_SOUND_TP), GetString(LUIE_STRING_LAM_CI_CCT_AOE_TIER_PLAYER_ULT)),
-                width = "half",
-                default = Defaults.cct.aoePlayerUltimateSoundToggle,
-                getFunc = function ()
-                    return Settings.cct.aoePlayerUltimateSoundToggle
-                end,
-                setFunc = function (newValue)
-                    Settings.cct.aoePlayerUltimateSoundToggle = newValue
-                end,
-                disabled = function ()
-                    return not (Settings.cct.showAoe and Settings.cct.aoePlayerUltimate and Settings.cct.enabled)
-                end,
-            },
-            {
-                -- SOUND - aoePlayerUltimate
-                type = "dropdown",
-                scrollable = 7,
-                choices = SettingsAPI.GetSoundsList(),
-                sort = "name-up",
-                getFunc = function ()
-                    return Settings.cct.aoePlayerUltimateSound
-                end,
-                setFunc = function (value)
-                    Settings.cct.aoePlayerUltimateSound = value
-                    AbilityAlerts.PreviewAlertSound(value)
-                end,
-                width = "half",
-                default = Settings.cct.aoePlayerUltimateSound,
-                disabled = function ()
-                    return not (Settings.cct.showAoe and Settings.cct.aoePlayerUltimate and Settings.cct.aoePlayerUltimateSoundToggle and Settings.cct.enabled)
-                end,
-            },
+                -- AOE DISPLAY OPTIONS
+                {
+                    -- Show AOE - Player Ultimate
+                    type = "checkbox",
+                    name = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_AOE_SHOW), GetString(LUIE_STRING_LAM_CI_CCT_AOE_TIER_PLAYER_ULT)),
+                    tooltip = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_AOE_SHOW_TP), GetString(LUIE_STRING_LAM_CI_CCT_AOE_TIER_PLAYER_ULT)),
+                    default = Defaults.cct.aoePlayerUltimate,
+                    getFunc = function ()
+                        return Settings.cct.aoePlayerUltimate
+                    end,
+                    setFunc = function (newValue)
+                        Settings.cct.aoePlayerUltimate = newValue
+                        CrowdControlTracker.UpdateAOEList()
+                    end,
+                    disabled = function ()
+                        return not (Settings.cct.showAoe and Settings.cct.enabled)
+                    end,
+                },
+                {
+                    -- Sound AOE - Player Ultimate
+                    type = "checkbox",
+                    name = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_AOE_SOUND), GetString(LUIE_STRING_LAM_CI_CCT_AOE_TIER_PLAYER_ULT)),
+                    tooltip = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_AOE_SOUND_TP), GetString(LUIE_STRING_LAM_CI_CCT_AOE_TIER_PLAYER_ULT)),
+                    width = "half",
+                    default = Defaults.cct.aoePlayerUltimateSoundToggle,
+                    getFunc = function ()
+                        return Settings.cct.aoePlayerUltimateSoundToggle
+                    end,
+                    setFunc = function (newValue)
+                        Settings.cct.aoePlayerUltimateSoundToggle = newValue
+                    end,
+                    disabled = function ()
+                        return not (Settings.cct.showAoe and Settings.cct.aoePlayerUltimate and Settings.cct.enabled)
+                    end,
+                },
+                {
+                    -- SOUND - aoePlayerUltimate
+                    type = "dropdown",
+                    scrollable = 7,
+                    choices = SettingsAPI.GetSoundsList(),
+                    sort = "name-up",
+                    getFunc = function ()
+                        return Settings.cct.aoePlayerUltimateSound
+                    end,
+                    setFunc = function (value)
+                        Settings.cct.aoePlayerUltimateSound = value
+                        AbilityAlerts.PreviewAlertSound(value)
+                    end,
+                    width = "half",
+                    default = Settings.cct.aoePlayerUltimateSound,
+                    disabled = function ()
+                        return not (Settings.cct.showAoe and Settings.cct.aoePlayerUltimate and Settings.cct.aoePlayerUltimateSoundToggle and Settings.cct.enabled)
+                    end,
+                },
 
-            {
-                type = "divider",
-            },
+                {
+                    type = "divider",
+                },
 
-            {
-                -- Show AOE - Player Normal
-                type = "checkbox",
-                name = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_AOE_SHOW), GetString(LUIE_STRING_LAM_CI_CCT_AOE_TIER_PLAYER_NORM)),
-                tooltip = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_AOE_SHOW_TP), GetString(LUIE_STRING_LAM_CI_CCT_AOE_TIER_PLAYER_NORM)),
-                default = Defaults.cct.aoePlayerNormal,
-                getFunc = function ()
-                    return Settings.cct.aoePlayerNormal
-                end,
-                setFunc = function (newValue)
-                    Settings.cct.aoePlayerNormal = newValue
-                    CrowdControlTracker.UpdateAOEList()
-                end,
-                disabled = function ()
-                    return not (Settings.cct.showAoe and Settings.cct.enabled)
-                end,
-            },
-            {
-                -- Sound AOE - Player Normal
-                type = "checkbox",
-                name = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_AOE_SOUND), GetString(LUIE_STRING_LAM_CI_CCT_AOE_TIER_PLAYER_NORM)),
-                tooltip = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_AOE_SOUND_TP), GetString(LUIE_STRING_LAM_CI_CCT_AOE_TIER_PLAYER_NORM)),
-                width = "half",
-                default = Defaults.cct.aoePlayerNormalSoundToggle,
-                getFunc = function ()
-                    return Settings.cct.aoePlayerNormalSoundToggle
-                end,
-                setFunc = function (newValue)
-                    Settings.cct.aoePlayerNormalSoundToggle = newValue
-                end,
-                disabled = function ()
-                    return not (Settings.cct.showAoe and Settings.cct.aoePlayerNormal and Settings.cct.enabled)
-                end,
-            },
-            {
-                -- SOUND - aoePlayerNormal
-                type = "dropdown",
-                scrollable = 7,
-                choices = SettingsAPI.GetSoundsList(),
-                sort = "name-up",
-                getFunc = function ()
-                    return Settings.cct.aoePlayerNormalSound
-                end,
-                setFunc = function (value)
-                    Settings.cct.aoePlayerNormalSound = value
-                    AbilityAlerts.PreviewAlertSound(value)
-                end,
-                width = "half",
-                default = Settings.cct.aoePlayerNormalSound,
-                disabled = function ()
-                    return not (Settings.cct.showAoe and Settings.cct.aoePlayerNormal and Settings.cct.aoePlayerNormalSoundToggle and Settings.cct.enabled)
-                end,
-            },
+                {
+                    -- Show AOE - Player Normal
+                    type = "checkbox",
+                    name = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_AOE_SHOW), GetString(LUIE_STRING_LAM_CI_CCT_AOE_TIER_PLAYER_NORM)),
+                    tooltip = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_AOE_SHOW_TP), GetString(LUIE_STRING_LAM_CI_CCT_AOE_TIER_PLAYER_NORM)),
+                    default = Defaults.cct.aoePlayerNormal,
+                    getFunc = function ()
+                        return Settings.cct.aoePlayerNormal
+                    end,
+                    setFunc = function (newValue)
+                        Settings.cct.aoePlayerNormal = newValue
+                        CrowdControlTracker.UpdateAOEList()
+                    end,
+                    disabled = function ()
+                        return not (Settings.cct.showAoe and Settings.cct.enabled)
+                    end,
+                },
+                {
+                    -- Sound AOE - Player Normal
+                    type = "checkbox",
+                    name = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_AOE_SOUND), GetString(LUIE_STRING_LAM_CI_CCT_AOE_TIER_PLAYER_NORM)),
+                    tooltip = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_AOE_SOUND_TP), GetString(LUIE_STRING_LAM_CI_CCT_AOE_TIER_PLAYER_NORM)),
+                    width = "half",
+                    default = Defaults.cct.aoePlayerNormalSoundToggle,
+                    getFunc = function ()
+                        return Settings.cct.aoePlayerNormalSoundToggle
+                    end,
+                    setFunc = function (newValue)
+                        Settings.cct.aoePlayerNormalSoundToggle = newValue
+                    end,
+                    disabled = function ()
+                        return not (Settings.cct.showAoe and Settings.cct.aoePlayerNormal and Settings.cct.enabled)
+                    end,
+                },
+                {
+                    -- SOUND - aoePlayerNormal
+                    type = "dropdown",
+                    scrollable = 7,
+                    choices = SettingsAPI.GetSoundsList(),
+                    sort = "name-up",
+                    getFunc = function ()
+                        return Settings.cct.aoePlayerNormalSound
+                    end,
+                    setFunc = function (value)
+                        Settings.cct.aoePlayerNormalSound = value
+                        AbilityAlerts.PreviewAlertSound(value)
+                    end,
+                    width = "half",
+                    default = Settings.cct.aoePlayerNormalSound,
+                    disabled = function ()
+                        return not (Settings.cct.showAoe and Settings.cct.aoePlayerNormal and Settings.cct.aoePlayerNormalSoundToggle and Settings.cct.enabled)
+                    end,
+                },
 
-            {
-                type = "divider",
-            },
+                {
+                    type = "divider",
+                },
 
-            {
-                -- Show AOE - Player Set
-                type = "checkbox",
-                name = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_AOE_SHOW), GetString(LUIE_STRING_LAM_CI_CCT_AOE_TIER_PLAYER_SET)),
-                tooltip = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_AOE_SHOW_TP), GetString(LUIE_STRING_LAM_CI_CCT_AOE_TIER_PLAYER_SET)),
-                default = Defaults.cct.aoePlayerSet,
-                getFunc = function ()
-                    return Settings.cct.aoePlayerSet
-                end,
-                setFunc = function (newValue)
-                    Settings.cct.aoePlayerSet = newValue
-                    CrowdControlTracker.UpdateAOEList()
-                end,
-                disabled = function ()
-                    return not (Settings.cct.showAoe and Settings.cct.enabled)
-                end,
-            },
-            {
-                -- Sound AOE - Player Set
-                type = "checkbox",
-                name = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_AOE_SOUND), GetString(LUIE_STRING_LAM_CI_CCT_AOE_TIER_PLAYER_SET)),
-                tooltip = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_AOE_SOUND_TP), GetString(LUIE_STRING_LAM_CI_CCT_AOE_TIER_PLAYER_SET)),
-                width = "half",
-                default = Defaults.cct.aoePlayerSetSoundToggle,
-                getFunc = function ()
-                    return Settings.cct.aoePlayerSetSoundToggle
-                end,
-                setFunc = function (newValue)
-                    Settings.cct.aoePlayerSetSoundToggle = newValue
-                end,
-                disabled = function ()
-                    return not (Settings.cct.showAoe and Settings.cct.aoePlayerSet and Settings.cct.enabled)
-                end,
-            },
-            {
-                -- SOUND - aoePlayerSet
-                type = "dropdown",
-                scrollable = 7,
-                choices = SettingsAPI.GetSoundsList(),
-                sort = "name-up",
-                getFunc = function ()
-                    return Settings.cct.aoePlayerSetSound
-                end,
-                setFunc = function (value)
-                    Settings.cct.aoePlayerSetSound = value
-                    AbilityAlerts.PreviewAlertSound(value)
-                end,
-                width = "half",
-                default = Settings.cct.aoePlayerSetSound,
-                disabled = function ()
-                    return not (Settings.cct.showAoe and Settings.cct.aoePlayerSet and Settings.cct.aoePlayerSetSoundToggle and Settings.cct.enabled)
-                end,
-            },
+                {
+                    -- Show AOE - Player Set
+                    type = "checkbox",
+                    name = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_AOE_SHOW), GetString(LUIE_STRING_LAM_CI_CCT_AOE_TIER_PLAYER_SET)),
+                    tooltip = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_AOE_SHOW_TP), GetString(LUIE_STRING_LAM_CI_CCT_AOE_TIER_PLAYER_SET)),
+                    default = Defaults.cct.aoePlayerSet,
+                    getFunc = function ()
+                        return Settings.cct.aoePlayerSet
+                    end,
+                    setFunc = function (newValue)
+                        Settings.cct.aoePlayerSet = newValue
+                        CrowdControlTracker.UpdateAOEList()
+                    end,
+                    disabled = function ()
+                        return not (Settings.cct.showAoe and Settings.cct.enabled)
+                    end,
+                },
+                {
+                    -- Sound AOE - Player Set
+                    type = "checkbox",
+                    name = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_AOE_SOUND), GetString(LUIE_STRING_LAM_CI_CCT_AOE_TIER_PLAYER_SET)),
+                    tooltip = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_AOE_SOUND_TP), GetString(LUIE_STRING_LAM_CI_CCT_AOE_TIER_PLAYER_SET)),
+                    width = "half",
+                    default = Defaults.cct.aoePlayerSetSoundToggle,
+                    getFunc = function ()
+                        return Settings.cct.aoePlayerSetSoundToggle
+                    end,
+                    setFunc = function (newValue)
+                        Settings.cct.aoePlayerSetSoundToggle = newValue
+                    end,
+                    disabled = function ()
+                        return not (Settings.cct.showAoe and Settings.cct.aoePlayerSet and Settings.cct.enabled)
+                    end,
+                },
+                {
+                    -- SOUND - aoePlayerSet
+                    type = "dropdown",
+                    scrollable = 7,
+                    choices = SettingsAPI.GetSoundsList(),
+                    sort = "name-up",
+                    getFunc = function ()
+                        return Settings.cct.aoePlayerSetSound
+                    end,
+                    setFunc = function (value)
+                        Settings.cct.aoePlayerSetSound = value
+                        AbilityAlerts.PreviewAlertSound(value)
+                    end,
+                    width = "half",
+                    default = Settings.cct.aoePlayerSetSound,
+                    disabled = function ()
+                        return not (Settings.cct.showAoe and Settings.cct.aoePlayerSet and Settings.cct.aoePlayerSetSoundToggle and Settings.cct.enabled)
+                    end,
+                },
 
-            {
-                type = "divider",
-            },
+                {
+                    type = "divider",
+                },
 
-            {
-                -- Show AOE - Trap
-                type = "checkbox",
-                name = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_AOE_SHOW), GetString(LUIE_STRING_LAM_CI_CCT_AOE_TIER_TRAP)),
-                tooltip = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_AOE_SHOW_TP), GetString(LUIE_STRING_LAM_CI_CCT_AOE_TIER_TRAP)),
-                default = Defaults.cct.aoeTraps,
-                getFunc = function ()
-                    return Settings.cct.aoeTraps
-                end,
-                setFunc = function (newValue)
-                    Settings.cct.aoeTraps = newValue
-                    CrowdControlTracker.UpdateAOEList()
-                end,
-                disabled = function ()
-                    return not (Settings.cct.showAoe and Settings.cct.enabled)
-                end,
-            },
-            {
-                -- Sound AOE - Trap
-                type = "checkbox",
-                name = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_AOE_SOUND), GetString(LUIE_STRING_LAM_CI_CCT_AOE_TIER_TRAP)),
-                tooltip = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_AOE_SOUND_TP), GetString(LUIE_STRING_LAM_CI_CCT_AOE_TIER_TRAP)),
-                width = "half",
-                default = Defaults.cct.aoeTrapsSoundToggle,
-                getFunc = function ()
-                    return Settings.cct.aoeTrapsSoundToggle
-                end,
-                setFunc = function (newValue)
-                    Settings.cct.aoeTrapsSoundToggle = newValue
-                end,
-                disabled = function ()
-                    return not (Settings.cct.showAoe and Settings.cct.aoeTraps and Settings.cct.enabled)
-                end,
-            },
-            {
-                -- SOUND - aoeTraps
-                type = "dropdown",
-                scrollable = 7,
-                choices = SettingsAPI.GetSoundsList(),
-                sort = "name-up",
-                getFunc = function ()
-                    return Settings.cct.aoeTrapsSound
-                end,
-                setFunc = function (value)
-                    Settings.cct.aoeTrapsSound = value
-                    AbilityAlerts.PreviewAlertSound(value)
-                end,
-                width = "half",
-                default = Settings.cct.aoeTrapsSound,
-                disabled = function ()
-                    return not (Settings.cct.showAoe and Settings.cct.aoeTraps and Settings.cct.aoeTrapsSoundToggle and Settings.cct.enabled)
-                end,
-            },
+                {
+                    -- Show AOE - Trap
+                    type = "checkbox",
+                    name = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_AOE_SHOW), GetString(LUIE_STRING_LAM_CI_CCT_AOE_TIER_TRAP)),
+                    tooltip = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_AOE_SHOW_TP), GetString(LUIE_STRING_LAM_CI_CCT_AOE_TIER_TRAP)),
+                    default = Defaults.cct.aoeTraps,
+                    getFunc = function ()
+                        return Settings.cct.aoeTraps
+                    end,
+                    setFunc = function (newValue)
+                        Settings.cct.aoeTraps = newValue
+                        CrowdControlTracker.UpdateAOEList()
+                    end,
+                    disabled = function ()
+                        return not (Settings.cct.showAoe and Settings.cct.enabled)
+                    end,
+                },
+                {
+                    -- Sound AOE - Trap
+                    type = "checkbox",
+                    name = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_AOE_SOUND), GetString(LUIE_STRING_LAM_CI_CCT_AOE_TIER_TRAP)),
+                    tooltip = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_AOE_SOUND_TP), GetString(LUIE_STRING_LAM_CI_CCT_AOE_TIER_TRAP)),
+                    width = "half",
+                    default = Defaults.cct.aoeTrapsSoundToggle,
+                    getFunc = function ()
+                        return Settings.cct.aoeTrapsSoundToggle
+                    end,
+                    setFunc = function (newValue)
+                        Settings.cct.aoeTrapsSoundToggle = newValue
+                    end,
+                    disabled = function ()
+                        return not (Settings.cct.showAoe and Settings.cct.aoeTraps and Settings.cct.enabled)
+                    end,
+                },
+                {
+                    -- SOUND - aoeTraps
+                    type = "dropdown",
+                    scrollable = 7,
+                    choices = SettingsAPI.GetSoundsList(),
+                    sort = "name-up",
+                    getFunc = function ()
+                        return Settings.cct.aoeTrapsSound
+                    end,
+                    setFunc = function (value)
+                        Settings.cct.aoeTrapsSound = value
+                        AbilityAlerts.PreviewAlertSound(value)
+                    end,
+                    width = "half",
+                    default = Settings.cct.aoeTrapsSound,
+                    disabled = function ()
+                        return not (Settings.cct.showAoe and Settings.cct.aoeTraps and Settings.cct.aoeTrapsSoundToggle and Settings.cct.enabled)
+                    end,
+                },
 
-            {
-                type = "divider",
-            },
+                {
+                    type = "divider",
+                },
 
-            {
-                -- Show AOE - NPC Boss
-                type = "checkbox",
-                name = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_AOE_SHOW), GetString(LUIE_STRING_LAM_CI_CCT_AOE_TIER_NPC_BOSS)),
-                tooltip = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_AOE_SHOW_TP), GetString(LUIE_STRING_LAM_CI_CCT_AOE_TIER_NPC_BOSS)),
-                default = Defaults.cct.aoeNPCBoss,
-                getFunc = function ()
-                    return Settings.cct.aoeNPCBoss
-                end,
-                setFunc = function (newValue)
-                    Settings.cct.aoeNPCBoss = newValue
-                    CrowdControlTracker.UpdateAOEList()
-                end,
-                disabled = function ()
-                    return not (Settings.cct.showAoe and Settings.cct.enabled)
-                end,
-            },
-            {
-                -- Sound AOE - NPC Boss
-                type = "checkbox",
-                name = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_AOE_SOUND), GetString(LUIE_STRING_LAM_CI_CCT_AOE_TIER_NPC_BOSS)),
-                tooltip = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_AOE_SOUND_TP), GetString(LUIE_STRING_LAM_CI_CCT_AOE_TIER_NPC_BOSS)),
-                width = "half",
-                default = Defaults.cct.aoeNPCBossSoundToggle,
-                getFunc = function ()
-                    return Settings.cct.aoeNPCBossSoundToggle
-                end,
-                setFunc = function (newValue)
-                    Settings.cct.aoeNPCBossSoundToggle = newValue
-                end,
-                disabled = function ()
-                    return not (Settings.cct.showAoe and Settings.cct.aoeNPCBoss and Settings.cct.enabled)
-                end,
-            },
-            {
-                -- SOUND - aoeNPCBoss
-                type = "dropdown",
-                scrollable = 7,
-                choices = SettingsAPI.GetSoundsList(),
-                sort = "name-up",
-                getFunc = function ()
-                    return Settings.cct.aoeNPCBossSound
-                end,
-                setFunc = function (value)
-                    Settings.cct.aoeNPCBossSound = value
-                    AbilityAlerts.PreviewAlertSound(value)
-                end,
-                width = "half",
-                default = Settings.cct.aoeNPCBossSound,
-                disabled = function ()
-                    return not (Settings.cct.showAoe and Settings.cct.aoeNPCBoss and Settings.cct.aoeNPCBossSoundToggle and Settings.cct.enabled)
-                end,
-            },
+                {
+                    -- Show AOE - NPC Boss
+                    type = "checkbox",
+                    name = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_AOE_SHOW), GetString(LUIE_STRING_LAM_CI_CCT_AOE_TIER_NPC_BOSS)),
+                    tooltip = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_AOE_SHOW_TP), GetString(LUIE_STRING_LAM_CI_CCT_AOE_TIER_NPC_BOSS)),
+                    default = Defaults.cct.aoeNPCBoss,
+                    getFunc = function ()
+                        return Settings.cct.aoeNPCBoss
+                    end,
+                    setFunc = function (newValue)
+                        Settings.cct.aoeNPCBoss = newValue
+                        CrowdControlTracker.UpdateAOEList()
+                    end,
+                    disabled = function ()
+                        return not (Settings.cct.showAoe and Settings.cct.enabled)
+                    end,
+                },
+                {
+                    -- Sound AOE - NPC Boss
+                    type = "checkbox",
+                    name = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_AOE_SOUND), GetString(LUIE_STRING_LAM_CI_CCT_AOE_TIER_NPC_BOSS)),
+                    tooltip = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_AOE_SOUND_TP), GetString(LUIE_STRING_LAM_CI_CCT_AOE_TIER_NPC_BOSS)),
+                    width = "half",
+                    default = Defaults.cct.aoeNPCBossSoundToggle,
+                    getFunc = function ()
+                        return Settings.cct.aoeNPCBossSoundToggle
+                    end,
+                    setFunc = function (newValue)
+                        Settings.cct.aoeNPCBossSoundToggle = newValue
+                    end,
+                    disabled = function ()
+                        return not (Settings.cct.showAoe and Settings.cct.aoeNPCBoss and Settings.cct.enabled)
+                    end,
+                },
+                {
+                    -- SOUND - aoeNPCBoss
+                    type = "dropdown",
+                    scrollable = 7,
+                    choices = SettingsAPI.GetSoundsList(),
+                    sort = "name-up",
+                    getFunc = function ()
+                        return Settings.cct.aoeNPCBossSound
+                    end,
+                    setFunc = function (value)
+                        Settings.cct.aoeNPCBossSound = value
+                        AbilityAlerts.PreviewAlertSound(value)
+                    end,
+                    width = "half",
+                    default = Settings.cct.aoeNPCBossSound,
+                    disabled = function ()
+                        return not (Settings.cct.showAoe and Settings.cct.aoeNPCBoss and Settings.cct.aoeNPCBossSoundToggle and Settings.cct.enabled)
+                    end,
+                },
 
-            {
-                type = "divider",
-            },
+                {
+                    type = "divider",
+                },
 
-            {
-                -- Show AOE - NPC Elite
-                type = "checkbox",
-                name = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_AOE_SHOW), GetString(LUIE_STRING_LAM_CI_CCT_AOE_TIER_NPC_ELITE)),
-                tooltip = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_AOE_SHOW_TP), GetString(LUIE_STRING_LAM_CI_CCT_AOE_TIER_NPC_ELITE)),
-                default = Defaults.cct.aoeNPCElite,
-                getFunc = function ()
-                    return Settings.cct.aoeNPCElite
-                end,
-                setFunc = function (newValue)
-                    Settings.cct.aoeNPCElite = newValue
-                    CrowdControlTracker.UpdateAOEList()
-                end,
-                disabled = function ()
-                    return not (Settings.cct.showAoe and Settings.cct.enabled)
-                end,
-            },
-            {
-                -- Sound AOE - NPC Elite
-                type = "checkbox",
-                name = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_AOE_SOUND), GetString(LUIE_STRING_LAM_CI_CCT_AOE_TIER_NPC_ELITE)),
-                tooltip = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_AOE_SOUND_TP), GetString(LUIE_STRING_LAM_CI_CCT_AOE_TIER_NPC_ELITE)),
-                width = "half",
-                default = Defaults.cct.aoeNPCEliteSoundToggle,
-                getFunc = function ()
-                    return Settings.cct.aoeNPCEliteSoundToggle
-                end,
-                setFunc = function (newValue)
-                    Settings.cct.aoeNPCEliteSoundToggle = newValue
-                end,
-                disabled = function ()
-                    return not (Settings.cct.showAoe and Settings.cct.aoeNPCElite and Settings.cct.enabled)
-                end,
-            },
-            {
-                -- SOUND - aoeNPCElite
-                type = "dropdown",
-                scrollable = 7,
-                choices = SettingsAPI.GetSoundsList(),
-                sort = "name-up",
-                getFunc = function ()
-                    return Settings.cct.aoeNPCEliteSound
-                end,
-                setFunc = function (value)
-                    Settings.cct.aoeNPCEliteSound = value
-                    AbilityAlerts.PreviewAlertSound(value)
-                end,
-                width = "half",
-                default = Settings.cct.aoeNPCEliteSound,
-                disabled = function ()
-                    return not (Settings.cct.showAoe and Settings.cct.aoeNPCElite and Settings.cct.aoeNPCEliteSoundToggle and Settings.cct.enabled)
-                end,
-            },
+                {
+                    -- Show AOE - NPC Elite
+                    type = "checkbox",
+                    name = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_AOE_SHOW), GetString(LUIE_STRING_LAM_CI_CCT_AOE_TIER_NPC_ELITE)),
+                    tooltip = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_AOE_SHOW_TP), GetString(LUIE_STRING_LAM_CI_CCT_AOE_TIER_NPC_ELITE)),
+                    default = Defaults.cct.aoeNPCElite,
+                    getFunc = function ()
+                        return Settings.cct.aoeNPCElite
+                    end,
+                    setFunc = function (newValue)
+                        Settings.cct.aoeNPCElite = newValue
+                        CrowdControlTracker.UpdateAOEList()
+                    end,
+                    disabled = function ()
+                        return not (Settings.cct.showAoe and Settings.cct.enabled)
+                    end,
+                },
+                {
+                    -- Sound AOE - NPC Elite
+                    type = "checkbox",
+                    name = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_AOE_SOUND), GetString(LUIE_STRING_LAM_CI_CCT_AOE_TIER_NPC_ELITE)),
+                    tooltip = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_AOE_SOUND_TP), GetString(LUIE_STRING_LAM_CI_CCT_AOE_TIER_NPC_ELITE)),
+                    width = "half",
+                    default = Defaults.cct.aoeNPCEliteSoundToggle,
+                    getFunc = function ()
+                        return Settings.cct.aoeNPCEliteSoundToggle
+                    end,
+                    setFunc = function (newValue)
+                        Settings.cct.aoeNPCEliteSoundToggle = newValue
+                    end,
+                    disabled = function ()
+                        return not (Settings.cct.showAoe and Settings.cct.aoeNPCElite and Settings.cct.enabled)
+                    end,
+                },
+                {
+                    -- SOUND - aoeNPCElite
+                    type = "dropdown",
+                    scrollable = 7,
+                    choices = SettingsAPI.GetSoundsList(),
+                    sort = "name-up",
+                    getFunc = function ()
+                        return Settings.cct.aoeNPCEliteSound
+                    end,
+                    setFunc = function (value)
+                        Settings.cct.aoeNPCEliteSound = value
+                        AbilityAlerts.PreviewAlertSound(value)
+                    end,
+                    width = "half",
+                    default = Settings.cct.aoeNPCEliteSound,
+                    disabled = function ()
+                        return not (Settings.cct.showAoe and Settings.cct.aoeNPCElite and Settings.cct.aoeNPCEliteSoundToggle and Settings.cct.enabled)
+                    end,
+                },
 
-            {
-                type = "divider",
-            },
+                {
+                    type = "divider",
+                },
 
-            {
-                -- Show AOE - NPC Normal
-                type = "checkbox",
-                name = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_AOE_SHOW), GetString(LUIE_STRING_LAM_CI_CCT_AOE_TIER_NPC_NORMAL)),
-                tooltip = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_AOE_SHOW_TP), GetString(LUIE_STRING_LAM_CI_CCT_AOE_TIER_NPC_NORMAL)),
-                default = Defaults.cct.aoeNPCNormal,
-                getFunc = function ()
-                    return Settings.cct.aoeNPCNormal
-                end,
-                setFunc = function (newValue)
-                    Settings.cct.aoeNPCNormal = newValue
-                    CrowdControlTracker.UpdateAOEList()
-                end,
-                disabled = function ()
-                    return not (Settings.cct.showAoe and Settings.cct.enabled)
-                end,
+                {
+                    -- Show AOE - NPC Normal
+                    type = "checkbox",
+                    name = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_AOE_SHOW), GetString(LUIE_STRING_LAM_CI_CCT_AOE_TIER_NPC_NORMAL)),
+                    tooltip = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_AOE_SHOW_TP), GetString(LUIE_STRING_LAM_CI_CCT_AOE_TIER_NPC_NORMAL)),
+                    default = Defaults.cct.aoeNPCNormal,
+                    getFunc = function ()
+                        return Settings.cct.aoeNPCNormal
+                    end,
+                    setFunc = function (newValue)
+                        Settings.cct.aoeNPCNormal = newValue
+                        CrowdControlTracker.UpdateAOEList()
+                    end,
+                    disabled = function ()
+                        return not (Settings.cct.showAoe and Settings.cct.enabled)
+                    end,
+                },
+                {
+                    -- Sound AOE - NPC Normal
+                    type = "checkbox",
+                    name = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_AOE_SOUND), GetString(LUIE_STRING_LAM_CI_CCT_AOE_TIER_NPC_NORMAL)),
+                    tooltip = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_AOE_SOUND_TP), GetString(LUIE_STRING_LAM_CI_CCT_AOE_TIER_NPC_NORMAL)),
+                    width = "half",
+                    default = Defaults.cct.aoeNPCNormalSoundToggle,
+                    getFunc = function ()
+                        return Settings.cct.aoeNPCNormalSoundToggle
+                    end,
+                    setFunc = function (newValue)
+                        Settings.cct.aoeNPCNormalSoundToggle = newValue
+                    end,
+                    disabled = function ()
+                        return not (Settings.cct.showAoe and Settings.cct.aoeNPCNormal and Settings.cct.enabled)
+                    end,
+                },
+                {
+                    -- SOUND - aoeNPCNormal
+                    type = "dropdown",
+                    scrollable = 7,
+                    choices = SettingsAPI.GetSoundsList(),
+                    sort = "name-up",
+                    getFunc = function ()
+                        return Settings.cct.aoeNPCNormalSound
+                    end,
+                    setFunc = function (value)
+                        Settings.cct.aoeNPCNormalSound = value
+                        AbilityAlerts.PreviewAlertSound(value)
+                    end,
+                    width = "half",
+                    default = Settings.cct.aoeNPCNormalSound,
+                    disabled = function ()
+                        return not (Settings.cct.showAoe and Settings.cct.aoeNPCNormal and Settings.cct.aoeNPCNormalSoundToggle and Settings.cct.enabled)
+                    end,
+                },
             },
-            {
-                -- Sound AOE - NPC Normal
-                type = "checkbox",
-                name = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_AOE_SOUND), GetString(LUIE_STRING_LAM_CI_CCT_AOE_TIER_NPC_NORMAL)),
-                tooltip = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_AOE_SOUND_TP), GetString(LUIE_STRING_LAM_CI_CCT_AOE_TIER_NPC_NORMAL)),
-                width = "half",
-                default = Defaults.cct.aoeNPCNormalSoundToggle,
-                getFunc = function ()
-                    return Settings.cct.aoeNPCNormalSoundToggle
-                end,
-                setFunc = function (newValue)
-                    Settings.cct.aoeNPCNormalSoundToggle = newValue
-                end,
-                disabled = function ()
-                    return not (Settings.cct.showAoe and Settings.cct.aoeNPCNormal and Settings.cct.enabled)
-                end,
-            },
-            {
-                -- SOUND - aoeNPCNormal
-                type = "dropdown",
-                scrollable = 7,
-                choices = SettingsAPI.GetSoundsList(),
-                sort = "name-up",
-                getFunc = function ()
-                    return Settings.cct.aoeNPCNormalSound
-                end,
-                setFunc = function (value)
-                    Settings.cct.aoeNPCNormalSound = value
-                    AbilityAlerts.PreviewAlertSound(value)
-                end,
-                width = "half",
-                default = Settings.cct.aoeNPCNormalSound,
-                disabled = function ()
-                    return not (Settings.cct.showAoe and Settings.cct.aoeNPCNormal and Settings.cct.aoeNPCNormalSoundToggle and Settings.cct.enabled)
-                end,
-            },
-        },
-    }
+        }
 
-    -- Block Indicator
-    optionsDataCombatInfo[#optionsDataCombatInfo + 1] =
-    {
-        type = "submenu",
-        name = GetString(LUIE_STRING_LAM_CI_BLOCK_INDICATOR_HEADER),
-        controls =
+        -- Block Indicator
+        optionsDataCombatInfo[#optionsDataCombatInfo + 1] =
         {
+            type = "submenu",
+            name = GetString(LUIE_STRING_LAM_CI_BLOCK_INDICATOR_HEADER),
+            controls =
             {
-                type = "description",
-                text = GetString(LUIE_STRING_LAM_CI_BLOCK_INDICATOR_DESC),
-            },
-            {
-                type = "checkbox",
-                name = GetString(LUIE_STRING_LAM_CI_BLOCK_INDICATOR_ENABLE),
-                tooltip = GetString(LUIE_STRING_LAM_CI_BLOCK_INDICATOR_ENABLE_TP),
-                default = Defaults.block.enabled,
-                getFunc = function ()
-                    return Settings.block.enabled
-                end,
-                setFunc = function (value)
-                    Settings.block.enabled = value
-                end,
-                width = "full",
-                warning = GetString(LUIE_STRING_LAM_CI_REQUIRES_RELOAD_WARNING),
-                requiresReload = true,
-            },
-            {
-                type = "slider",
-                name = GetString(LUIE_STRING_LAM_CI_BLOCK_INDICATOR_INTERVAL),
-                tooltip = GetString(LUIE_STRING_LAM_CI_BLOCK_INDICATOR_INTERVAL_TP),
-                min = 0,
-                max = 100,
-                step = 1,
-                getFunc = function ()
-                    return Settings.block.updateIntervalMs
-                end,
-                setFunc = function (value)
-                    Settings.block.updateIntervalMs = value
-                    Block.RegisterUpdateLoop()
-                end,
-                default = Defaults.block.updateIntervalMs,
-                width = "full",
-                disabled = function ()
-                    return not Settings.block.enabled
-                end,
-            },
-            {
-                type = "checkbox",
-                name = GetString(LUIE_STRING_LAM_CI_BLOCK_INDICATOR_REMAINING),
-                tooltip = GetString(LUIE_STRING_LAM_CI_BLOCK_INDICATOR_REMAINING_TP),
-                getFunc = function ()
-                    return Settings.block.showRemainingBlocks
-                end,
-                setFunc = function (value)
-                    Settings.block.showRemainingBlocks = value
-                    Block.RefreshBlockCost()
-                end,
-                default = Defaults.block.showRemainingBlocks,
-                width = "full",
-                disabled = function ()
-                    return not Settings.block.enabled
-                end,
-            },
-            SettingsAPI.CreateFontDropdown(
-                GetString(LUIE_STRING_LAM_CI_BLOCK_FONT_FACE),
-                GetString(LUIE_STRING_LAM_CI_BLOCK_FONT_FACE_TP),
-                function ()
-                    return Settings.block.blockIndicatorFontFace
-                end,
-                function (value)
-                    Settings.block.blockIndicatorFontFace = value
-                    Block.ApplyBlockIndicatorFont()
-                end,
-                "full",
-                function ()
-                    return not Settings.block.enabled
-                end,
-                Defaults.block.blockIndicatorFontFace,
-                nil,
-                "name-up",
-                function () return Settings.block.blockIndicatorFontSize end,
-                function ()
-                    for i, value in ipairs(LUIE.FONT_STYLE_CHOICES_VALUES) do
-                        if value == Settings.block.blockIndicatorFontStyle then
-                            return LUIE.FONT_STYLE_CHOICES[i]
+                {
+                    type = "description",
+                    text = GetString(LUIE_STRING_LAM_CI_BLOCK_INDICATOR_DESC),
+                },
+                {
+                    type = "checkbox",
+                    name = GetString(LUIE_STRING_LAM_CI_BLOCK_INDICATOR_ENABLE),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_BLOCK_INDICATOR_ENABLE_TP),
+                    default = Defaults.block.enabled,
+                    getFunc = function ()
+                        return Settings.block.enabled
+                    end,
+                    setFunc = function (value)
+                        Settings.block.enabled = value
+                    end,
+                    width = "full",
+                    warning = GetString(LUIE_STRING_LAM_CI_REQUIRES_RELOAD_WARNING),
+                    requiresReload = true,
+                },
+                {
+                    type = "slider",
+                    name = GetString(LUIE_STRING_LAM_CI_BLOCK_INDICATOR_INTERVAL),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_BLOCK_INDICATOR_INTERVAL_TP),
+                    min = 0,
+                    max = 100,
+                    step = 1,
+                    getFunc = function ()
+                        return Settings.block.updateIntervalMs
+                    end,
+                    setFunc = function (value)
+                        Settings.block.updateIntervalMs = value
+                        Block.RegisterUpdateLoop()
+                    end,
+                    default = Defaults.block.updateIntervalMs,
+                    width = "full",
+                    disabled = function ()
+                        return not Settings.block.enabled
+                    end,
+                },
+                {
+                    type = "checkbox",
+                    name = GetString(LUIE_STRING_LAM_CI_BLOCK_INDICATOR_REMAINING),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_BLOCK_INDICATOR_REMAINING_TP),
+                    getFunc = function ()
+                        return Settings.block.showRemainingBlocks
+                    end,
+                    setFunc = function (value)
+                        Settings.block.showRemainingBlocks = value
+                        Block.RefreshBlockCost()
+                    end,
+                    default = Defaults.block.showRemainingBlocks,
+                    width = "full",
+                    disabled = function ()
+                        return not Settings.block.enabled
+                    end,
+                },
+                SettingsAPI.CreateFontDropdown(
+                    GetString(LUIE_STRING_LAM_CI_BLOCK_FONT_FACE),
+                    GetString(LUIE_STRING_LAM_CI_BLOCK_FONT_FACE_TP),
+                    function ()
+                        return Settings.block.blockIndicatorFontFace
+                    end,
+                    function (value)
+                        Settings.block.blockIndicatorFontFace = value
+                        Block.ApplyBlockIndicatorFont()
+                    end,
+                    "full",
+                    function ()
+                        return not Settings.block.enabled
+                    end,
+                    Defaults.block.blockIndicatorFontFace,
+                    nil,
+                    "name-up",
+                    function () return Settings.block.blockIndicatorFontSize end,
+                    function ()
+                        for i, value in ipairs(LUIE.FONT_STYLE_CHOICES_VALUES) do
+                            if value == Settings.block.blockIndicatorFontStyle then
+                                return LUIE.FONT_STYLE_CHOICES[i]
+                            end
                         end
+                        return LUIE.FONT_STYLE_CHOICES[1]
                     end
-                    return LUIE.FONT_STYLE_CHOICES[1]
-                end
-            ),
-            SettingsAPI.CreateFontableDropdownOption(
-                GetString(LUIE_STRING_LAM_CI_BLOCK_FONT_STYLE),
-                GetString(LUIE_STRING_LAM_CI_BLOCK_FONT_STYLE_TP),
-                LUIE.FONT_STYLE_CHOICES,
-                function ()
-                    for i, value in ipairs(LUIE.FONT_STYLE_CHOICES_VALUES) do
-                        if value == Settings.block.blockIndicatorFontStyle then
-                            return LUIE.FONT_STYLE_CHOICES[i]
+                ),
+                SettingsAPI.CreateFontableDropdownOption(
+                    GetString(LUIE_STRING_LAM_CI_BLOCK_FONT_STYLE),
+                    GetString(LUIE_STRING_LAM_CI_BLOCK_FONT_STYLE_TP),
+                    LUIE.FONT_STYLE_CHOICES,
+                    function ()
+                        for i, value in ipairs(LUIE.FONT_STYLE_CHOICES_VALUES) do
+                            if value == Settings.block.blockIndicatorFontStyle then
+                                return LUIE.FONT_STYLE_CHOICES[i]
+                            end
                         end
-                    end
-                    return LUIE.FONT_STYLE_CHOICES[1]
-                end,
-                function (value)
-                    for i, name in ipairs(LUIE.FONT_STYLE_CHOICES) do
-                        if name == value then
-                            Settings.block.blockIndicatorFontStyle = LUIE.FONT_STYLE_CHOICES_VALUES[i]
-                            Block.ApplyBlockIndicatorFont()
-                            return
+                        return LUIE.FONT_STYLE_CHOICES[1]
+                    end,
+                    function (value)
+                        for i, name in ipairs(LUIE.FONT_STYLE_CHOICES) do
+                            if name == value then
+                                Settings.block.blockIndicatorFontStyle = LUIE.FONT_STYLE_CHOICES_VALUES[i]
+                                Block.ApplyBlockIndicatorFont()
+                                return
+                            end
                         end
+                    end,
+                    SettingsAPI.DropdownItemFontStylePreview(
+                        function () return Settings.block.blockIndicatorFontFace end,
+                        function () return Settings.block.blockIndicatorFontSize end),
+                    "full",
+                    function ()
+                        return not Settings.block.enabled
+                    end,
+                    Defaults.block.blockIndicatorFontStyle
+                ),
+                {
+                    type = "slider",
+                    name = GetString(LUIE_STRING_LAM_CI_BLOCK_INDICATOR_FONT_SIZE),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_BLOCK_INDICATOR_FONT_SIZE_TP),
+                    min = 10,
+                    max = 32,
+                    step = 1,
+                    getFunc = function ()
+                        return Settings.block.blockIndicatorFontSize
+                    end,
+                    setFunc = function (value)
+                        Settings.block.blockIndicatorFontSize = value
+                        Block.ApplyBlockIndicatorFont()
+                    end,
+                    default = Defaults.block.blockIndicatorFontSize,
+                    width = "full",
+                    disabled = function ()
+                        return not Settings.block.enabled
+                    end,
+                },
+                {
+                    type = "checkbox",
+                    name = GetString(LUIE_STRING_LAM_CI_BLOCK_INDICATOR_COLOR_RESOURCE),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_BLOCK_INDICATOR_COLOR_RESOURCE_TP),
+                    getFunc = function ()
+                        return Settings.block.colorShieldByResource
+                    end,
+                    setFunc = function (value)
+                        Settings.block.colorShieldByResource = value
+                        Block.ApplyBlockShieldTexture()
+                    end,
+                    default = Defaults.block.colorShieldByResource,
+                    width = "full",
+                    disabled = function ()
+                        return not Settings.block.enabled
+                    end,
+                },
+                SettingsAPI.CreateFontDropdown(
+                    GetString(LUIE_STRING_LAM_CI_BLOODLORD_FONT_FACE),
+                    GetString(LUIE_STRING_LAM_CI_BLOODLORD_FONT_FACE_TP),
+                    function ()
+                        return Settings.block.bloodlordEmbraceFontFace
+                    end,
+                    function (value)
+                        Settings.block.bloodlordEmbraceFontFace = value
+                        Block.ApplyBloodlordEmbraceFonts()
+                    end,
+                    "full",
+                    function ()
+                        return not Settings.block.enabled
+                    end,
+                    Defaults.block.bloodlordEmbraceFontFace,
+                    nil,
+                    "name-up",
+                    function () return Settings.block.bloodlordEmbraceTitleFontSize end,
+                    function ()
+                        for i, value in ipairs(LUIE.FONT_STYLE_CHOICES_VALUES) do
+                            if value == Settings.block.bloodlordEmbraceFontStyle then
+                                return LUIE.FONT_STYLE_CHOICES[i]
+                            end
+                        end
+                        return LUIE.FONT_STYLE_CHOICES[1]
                     end
-                end,
-                SettingsAPI.DropdownItemFontStylePreview(
-                    function () return Settings.block.blockIndicatorFontFace end,
-                    function () return Settings.block.blockIndicatorFontSize end),
-                "full",
-                function ()
-                    return not Settings.block.enabled
-                end,
-                Defaults.block.blockIndicatorFontStyle
-            ),
-            {
-                type = "slider",
-                name = GetString(LUIE_STRING_LAM_CI_BLOCK_INDICATOR_FONT_SIZE),
-                tooltip = GetString(LUIE_STRING_LAM_CI_BLOCK_INDICATOR_FONT_SIZE_TP),
-                min = 10,
-                max = 32,
-                step = 1,
-                getFunc = function ()
-                    return Settings.block.blockIndicatorFontSize
-                end,
-                setFunc = function (value)
-                    Settings.block.blockIndicatorFontSize = value
-                    Block.ApplyBlockIndicatorFont()
-                end,
-                default = Defaults.block.blockIndicatorFontSize,
-                width = "full",
-                disabled = function ()
-                    return not Settings.block.enabled
-                end,
+                ),
+                SettingsAPI.CreateFontableDropdownOption(
+                    GetString(LUIE_STRING_LAM_CI_BLOODLORD_FONT_STYLE),
+                    GetString(LUIE_STRING_LAM_CI_BLOODLORD_FONT_STYLE_TP),
+                    LUIE.FONT_STYLE_CHOICES,
+                    function ()
+                        for i, value in ipairs(LUIE.FONT_STYLE_CHOICES_VALUES) do
+                            if value == Settings.block.bloodlordEmbraceFontStyle then
+                                return LUIE.FONT_STYLE_CHOICES[i]
+                            end
+                        end
+                        return LUIE.FONT_STYLE_CHOICES[1]
+                    end,
+                    function (value)
+                        for i, name in ipairs(LUIE.FONT_STYLE_CHOICES) do
+                            if name == value then
+                                Settings.block.bloodlordEmbraceFontStyle = LUIE.FONT_STYLE_CHOICES_VALUES[i]
+                                Block.ApplyBloodlordEmbraceFonts()
+                                return
+                            end
+                        end
+                    end,
+                    SettingsAPI.DropdownItemFontStylePreview(
+                        function () return Settings.block.bloodlordEmbraceFontFace end,
+                        function () return Settings.block.bloodlordEmbraceTitleFontSize end),
+                    "full",
+                    function ()
+                        return not Settings.block.enabled
+                    end,
+                    Defaults.block.bloodlordEmbraceFontStyle
+                ),
+                {
+                    type = "slider",
+                    name = GetString(LUIE_STRING_LAM_CI_BLOODLORD_TITLE_FONT),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_BLOODLORD_TITLE_FONT_TP),
+                    min = 8,
+                    max = 24,
+                    step = 1,
+                    getFunc = function ()
+                        return Settings.block.bloodlordEmbraceTitleSize
+                    end,
+                    setFunc = function (value)
+                        Settings.block.bloodlordEmbraceTitleSize = value
+                        Block.ApplyBloodlordEmbraceFonts()
+                    end,
+                    default = Defaults.block.bloodlordEmbraceTitleSize,
+                    width = "full",
+                    disabled = function ()
+                        return not Settings.block.enabled
+                    end,
+                },
+                {
+                    type = "slider",
+                    name = GetString(LUIE_STRING_LAM_CI_BLOODLORD_VALUE_FONT),
+                    tooltip = GetString(LUIE_STRING_LAM_CI_BLOODLORD_VALUE_FONT_TP),
+                    min = 8,
+                    max = 24,
+                    step = 1,
+                    getFunc = function ()
+                        return Settings.block.bloodlordEmbraceValueSize
+                    end,
+                    setFunc = function (value)
+                        Settings.block.bloodlordEmbraceValueSize = value
+                        Block.ApplyBloodlordEmbraceFonts()
+                    end,
+                    default = Defaults.block.bloodlordEmbraceValueSize,
+                    width = "full",
+                    disabled = function ()
+                        return not Settings.block.enabled
+                    end,
+                },
             },
-            {
-                type = "checkbox",
-                name = GetString(LUIE_STRING_LAM_CI_BLOCK_INDICATOR_COLOR_RESOURCE),
-                tooltip = GetString(LUIE_STRING_LAM_CI_BLOCK_INDICATOR_COLOR_RESOURCE_TP),
-                getFunc = function ()
-                    return Settings.block.colorShieldByResource
-                end,
-                setFunc = function (value)
-                    Settings.block.colorShieldByResource = value
-                    Block.ApplyBlockShieldTexture()
-                end,
-                default = Defaults.block.colorShieldByResource,
-                width = "full",
-                disabled = function ()
-                    return not Settings.block.enabled
-                end,
-            },
-            SettingsAPI.CreateFontDropdown(
-                GetString(LUIE_STRING_LAM_CI_BLOODLORD_FONT_FACE),
-                GetString(LUIE_STRING_LAM_CI_BLOODLORD_FONT_FACE_TP),
-                function ()
-                    return Settings.block.bloodlordEmbraceFontFace
-                end,
-                function (value)
-                    Settings.block.bloodlordEmbraceFontFace = value
-                    Block.ApplyBloodlordEmbraceFonts()
-                end,
-                "full",
-                function ()
-                    return not Settings.block.enabled
-                end,
-                Defaults.block.bloodlordEmbraceFontFace,
-                nil,
-                "name-up",
-                function () return Settings.block.bloodlordEmbraceTitleFontSize end,
-                function ()
-                    for i, value in ipairs(LUIE.FONT_STYLE_CHOICES_VALUES) do
-                        if value == Settings.block.bloodlordEmbraceFontStyle then
-                            return LUIE.FONT_STYLE_CHOICES[i]
-                        end
-                    end
-                    return LUIE.FONT_STYLE_CHOICES[1]
-                end
-            ),
-            SettingsAPI.CreateFontableDropdownOption(
-                GetString(LUIE_STRING_LAM_CI_BLOODLORD_FONT_STYLE),
-                GetString(LUIE_STRING_LAM_CI_BLOODLORD_FONT_STYLE_TP),
-                LUIE.FONT_STYLE_CHOICES,
-                function ()
-                    for i, value in ipairs(LUIE.FONT_STYLE_CHOICES_VALUES) do
-                        if value == Settings.block.bloodlordEmbraceFontStyle then
-                            return LUIE.FONT_STYLE_CHOICES[i]
-                        end
-                    end
-                    return LUIE.FONT_STYLE_CHOICES[1]
-                end,
-                function (value)
-                    for i, name in ipairs(LUIE.FONT_STYLE_CHOICES) do
-                        if name == value then
-                            Settings.block.bloodlordEmbraceFontStyle = LUIE.FONT_STYLE_CHOICES_VALUES[i]
-                            Block.ApplyBloodlordEmbraceFonts()
-                            return
-                        end
-                    end
-                end,
-                SettingsAPI.DropdownItemFontStylePreview(
-                    function () return Settings.block.bloodlordEmbraceFontFace end,
-                    function () return Settings.block.bloodlordEmbraceTitleFontSize end),
-                "full",
-                function ()
-                    return not Settings.block.enabled
-                end,
-                Defaults.block.bloodlordEmbraceFontStyle
-            ),
-            {
-                type = "slider",
-                name = GetString(LUIE_STRING_LAM_CI_BLOODLORD_TITLE_FONT),
-                tooltip = GetString(LUIE_STRING_LAM_CI_BLOODLORD_TITLE_FONT_TP),
-                min = 8,
-                max = 24,
-                step = 1,
-                getFunc = function ()
-                    return Settings.block.bloodlordEmbraceTitleSize
-                end,
-                setFunc = function (value)
-                    Settings.block.bloodlordEmbraceTitleSize = value
-                    Block.ApplyBloodlordEmbraceFonts()
-                end,
-                default = Defaults.block.bloodlordEmbraceTitleSize,
-                width = "full",
-                disabled = function ()
-                    return not Settings.block.enabled
-                end,
-            },
-            {
-                type = "slider",
-                name = GetString(LUIE_STRING_LAM_CI_BLOODLORD_VALUE_FONT),
-                tooltip = GetString(LUIE_STRING_LAM_CI_BLOODLORD_VALUE_FONT_TP),
-                min = 8,
-                max = 24,
-                step = 1,
-                getFunc = function ()
-                    return Settings.block.bloodlordEmbraceValueSize
-                end,
-                setFunc = function (value)
-                    Settings.block.bloodlordEmbraceValueSize = value
-                    Block.ApplyBloodlordEmbraceFonts()
-                end,
-                default = Defaults.block.bloodlordEmbraceValueSize,
-                width = "full",
-                disabled = function ()
-                    return not Settings.block.enabled
-                end,
-            },
-        },
-    }
+        }
 
-    return optionsDataCombatInfo
+        return optionsDataCombatInfo
     end)
 end

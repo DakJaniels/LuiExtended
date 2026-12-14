@@ -144,10 +144,10 @@ local function RememberRespecTypeUntilNextFrame(pendingState, respecType)
     pendingState.clearGeneration = pendingState.clearGeneration + 1
     local scheduledClearGeneration = pendingState.clearGeneration
     zo_callLater(function ()
-        if pendingState.clearGeneration == scheduledClearGeneration then
-            pendingState.respecType = nil
-        end
-    end, 0)
+                     if pendingState.clearGeneration == scheduledClearGeneration then
+                         pendingState.respecType = nil
+                     end
+                 end, 0)
 end
 
 --- @param pendingState CARespecPendingState
@@ -271,11 +271,11 @@ end
 --- @param reason CurrencyChangeReason
 --- @return nil
 local function OnRespecDebugCurrencyUpdate(eventId, currency, currencyLocation, newValue, oldValue, reason)
-    if reason ~= CURRENCY_CHANGE_REASON_RESPEC_SKILLS
-        and reason ~= CURRENCY_CHANGE_REASON_RESPEC_ATTRIBUTES
-        and reason ~= CURRENCY_CHANGE_REASON_RESPEC_MORPHS
-        and reason ~= CURRENCY_CHANGE_REASON_RESPEC_SUBCLASS
-        and reason ~= CURRENCY_CHANGE_REASON_RESPEC_CHAMPION then
+    if  reason ~= CURRENCY_CHANGE_REASON_RESPEC_SKILLS
+    and reason ~= CURRENCY_CHANGE_REASON_RESPEC_ATTRIBUTES
+    and reason ~= CURRENCY_CHANGE_REASON_RESPEC_MORPHS
+    and reason ~= CURRENCY_CHANGE_REASON_RESPEC_SUBCLASS
+    and reason ~= CURRENCY_CHANGE_REASON_RESPEC_CHAMPION then
         return
     end
     LogRespecDevDebug(string.format("EVENT_CURRENCY_UPDATE currency=%s loc=%s %s -> %s reason=%s", tostring(currency), tostring(currencyLocation), tostring(oldValue), tostring(newValue), tostring(reason)))
