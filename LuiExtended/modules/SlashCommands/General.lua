@@ -356,6 +356,12 @@ end
 
 -- Slash Command to report a player by given name and attach useful information
 function SlashCommands.SlashReport(player)
+    -- Keyboard help controls are not loaded on console; the shared manager opens the gamepad ticket there.
+    if IsInGamepadPreferredMode() then
+        ZO_HELP_GENERIC_TICKET_SUBMISSION_MANAGER:OpenReportPlayerTicketScene(player)
+        return
+    end
+
     local location = GetPlayerLocationName()
     local currenttime = GetTimeString()
     local currentdate = GetDateStringFromTimestamp(GetTimeStamp())
