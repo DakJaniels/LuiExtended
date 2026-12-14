@@ -91,7 +91,7 @@ function ChatAnnouncements.InventoryUpdateFence(eventId, bagId, slotId, isNewIte
 
                     local formattedIcon = (ChatAnnouncements.SV.Inventory.LootIcons and icon and icon ~= "") and ("|t16:16:" .. icon .. "|t ") or ""
                     local itemCount = stack > 1 and (" |cFFFFFFx" .. stack .. "|r") or ""
-                    local carriedItem = (formattedIcon .. itemLink .. itemCount)
+                    local carriedItem = (formattedIcon .. ChatAnnouncements.GetFormattedCollectionStatusIcon(itemLink) .. itemLink .. itemCount)
                     local carriedItemTotal = ""
                     if ChatAnnouncements.SV.Inventory.LootVendorTotalItems then
                         local total1, total2, total3 = GetItemLinkStacks(itemLink)
@@ -150,7 +150,7 @@ function ChatAnnouncements.InventoryUpdateFence(eventId, bagId, slotId, isNewIte
 
                     local formattedIcon = (ChatAnnouncements.SV.Inventory.LootIcons and icon and icon ~= "") and ("|t16:16:" .. icon .. "|t ") or ""
                     local itemCount = stack > 1 and (" |cFFFFFFx" .. stack .. "|r") or ""
-                    local carriedItem = (formattedIcon .. itemLink .. itemCount)
+                    local carriedItem = (formattedIcon .. ChatAnnouncements.GetFormattedCollectionStatusIcon(itemLink) .. itemLink .. itemCount)
                     local carriedItemTotal = ""
                     if ChatAnnouncements.SV.Inventory.LootVendorTotalItems then
                         local total1, total2, total3 = GetItemLinkStacks(itemLink)
@@ -215,7 +215,7 @@ function ChatAnnouncements.InventoryUpdateFence(eventId, bagId, slotId, isNewIte
 
             local formattedIcon = (ChatAnnouncements.SV.Inventory.LootIcons and icon and icon ~= "") and ("|t16:16:" .. icon .. "|t ") or ""
             local itemCount = stackCountChange > 1 and (" |cFFFFFFx" .. stackCountChange .. "|r") or ""
-            local carriedItem = (formattedIcon .. itemLink .. itemCount)
+            local carriedItem = (formattedIcon .. ChatAnnouncements.GetFormattedCollectionStatusIcon(itemLink) .. itemLink .. itemCount)
             local carriedItemTotal = ""
             if ChatAnnouncements.SV.Inventory.LootVendorTotalItems then
                 local total1, total2, total3 = GetItemLinkStacks(itemLink)
