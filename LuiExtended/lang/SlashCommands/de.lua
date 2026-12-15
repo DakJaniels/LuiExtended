@@ -164,6 +164,7 @@ local strings =
     LUIE_STRING_LSC_PANEL_LUIIP = "LuiExtended-Info-Panel-Einstellungen öffnen",
     LUIE_STRING_LSC_LUIECC = "Crowd-Control-Tracker-Symbole in der Vorschau anzeigen",
     LUIE_STRING_LSC_LUIEFOODBUFF = "Gruppen-Essen- und Trank-Stärkungen aktualisieren",
+    LUIE_STRING_LSC_LUIEADDPETS = "Aktive Begleiter zur Whitelist der benutzerdefinierten Begleiter-Einheitenfenster hinzufügen",
     LUIE_STRING_LSC_DEV_UFDEBUG = "Einheitenfenster-Attribut-Visualisierung (Debug)",
     LUIE_STRING_LSC_DEV_UFSM = "Einheitenfenster-Gruppe (Debug)",
     LUIE_STRING_LSC_DEV_UFRAID = "Einheitenfenster-Schlachtzug (Debug)",

@@ -164,6 +164,7 @@ local strings =
     LUIE_STRING_LSC_PANEL_LUIIP = "Open LuiExtended info panel settings",
     LUIE_STRING_LSC_LUIECC = "Preview crowd control tracker icons",
     LUIE_STRING_LSC_LUIEFOODBUFF = "Refresh group food and drink buff icons",
+    LUIE_STRING_LSC_LUIEADDPETS = "Add currently active pets to the custom pet unit frame whitelist",
     LUIE_STRING_LSC_DEV_UFDEBUG = "Unit frames attribute visuals debug",
     LUIE_STRING_LSC_DEV_UFSM = "Unit frames group debug",
     LUIE_STRING_LSC_DEV_UFRAID = "Unit frames raid debug",

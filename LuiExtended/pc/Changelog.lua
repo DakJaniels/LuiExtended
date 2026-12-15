@@ -47,6 +47,7 @@ local changelogMessages =
     "|t12:12:EsoUI/Art/Miscellaneous/bullet.dds|t Chat Announcements: Imperial Fragments print when they are rewarded or spent, including promotional event rewards. |cFFFFFFDisplay Imperial Fragment Changes|r is on by default, with the same color, name, total suffix, and total message options as other currencies. PC and console.",
     "|t12:12:EsoUI/Art/Miscellaneous/bullet.dds|t Unit Frames: |cFFFFFFPlayer - Display Veterancy Rank Points Bar|r, under Custom Unit Frames (Player & Target). Off by default. While a Veterancy season is active and you are in a Veterancy zone, the player alternative bar shows your Rank Points progress and rank icon instead of experience or champion experience. Hover it for your rank and progress. Werewolf, siege, and mount bars still come first. PC and console.",
     "|t12:12:EsoUI/Art/Miscellaneous/bullet.dds|t Chat Announcements: |cFFFFFFVengeance Announcements|r has its own chat, center screen, and alert toggles for equipping a Vengeance loadout. Chat and center screen are on by default, alert is off. Before, this followed the level up announcement options. PC and console.",
+    "|t12:12:EsoUI/Art/Miscellaneous/bullet.dds|t Unit Frames: |cFFFFFF/luieaddpets|r adds your currently active pets to the custom pet unit frame whitelist, the same as the |cFFFFFFAdd Currently Active Pets|r button. Available while Unit Frames is enabled. PC and console.",
     "",
     -- Changes
     "|cFFFF00Changes:|r",

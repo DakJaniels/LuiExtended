@@ -174,6 +174,13 @@ local function GenerateCustomList(input)
     return options, values
 end
 
+-- LUIE_WhitelistUF only exists after the LAM panel has been opened.
+function UnitFrames.UpdatePetWhitelistMenuChoices()
+    if LUIE_WhitelistUF then
+        LUIE_WhitelistUF:UpdateChoices(GenerateCustomList(UnitFrames.SV.whitelist))
+    end
+end
+
 local dialogs =
 {
     [1] =
@@ -5476,11 +5483,7 @@ function UnitFrames.CreateSettings()
                     type = "button",
                     name = GetString(LUIE_STRING_LAM_UF_WHITELIST_ADD_CURRENT),
                     tooltip = GetString(LUIE_STRING_LAM_UF_WHITELIST_ADD_CURRENT_TP),
-                    func = function ()
-                        UnitFrames.AddCurrentPetsToCustomList(Settings.whitelist)
-                        LUIE_WhitelistUF:UpdateChoices(GenerateCustomList(Settings.whitelist))
-                        UnitFrames.CustomPetUpdate()
-                    end,
+                    func = UnitFrames.AddCurrentPetsToWhitelist,
                     width = "half",
                 },
 

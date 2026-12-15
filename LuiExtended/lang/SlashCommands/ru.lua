@@ -164,6 +164,7 @@ local strings =
     LUIE_STRING_LSC_PANEL_LUIIP = "Открыть настройки инфо-панели LuiExtended",
     LUIE_STRING_LSC_LUIECC = "Предпросмотр иконок трекера контроля",
     LUIE_STRING_LSC_LUIEFOODBUFF = "Обновить иконки еды и напитков группы",
+    LUIE_STRING_LSC_LUIEADDPETS = "Добавить активных питомцев в белый список пользовательских фреймов питомцев",
     LUIE_STRING_LSC_DEV_UFDEBUG = "Отладка визуализации атрибутов рамок юнитов",
     LUIE_STRING_LSC_DEV_UFSM = "Отладка рамок юнитов - группа",
     LUIE_STRING_LSC_DEV_UFRAID = "Отладка рамок юнитов - рейд",

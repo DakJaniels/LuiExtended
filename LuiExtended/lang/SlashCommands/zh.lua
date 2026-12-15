@@ -164,6 +164,7 @@ local strings =
     LUIE_STRING_LSC_PANEL_LUIIP = "打开 LuiExtended 信息面板设置",
     LUIE_STRING_LSC_LUIECC = "预览控制追踪图标",
     LUIE_STRING_LSC_LUIEFOODBUFF = "刷新队伍食物饮品增益图标",
+    LUIE_STRING_LSC_LUIEADDPETS = "将当前活跃的宠物添加到自定义宠物单位框体白名单",
     LUIE_STRING_LSC_DEV_UFDEBUG = "单位框体属性可视化调试",
     LUIE_STRING_LSC_DEV_UFSM = "单位框体小队调试",
     LUIE_STRING_LSC_DEV_UFRAID = "单位框体团队调试",

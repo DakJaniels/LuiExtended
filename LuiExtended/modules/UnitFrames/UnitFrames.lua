@@ -189,6 +189,7 @@ function UnitFrames.Initialize(enabled)
     UnitFrames.Enabled = true
     UnitFrames.GetCustomFramesManager()
     UnitFrames.RegisterDebugSlashCommands()
+    SLASH_COMMANDS["/luieaddpets"] = UnitFrames.AddCurrentPetsToWhitelist
 
     UnitFrames.InitializeBossThresholdCrutchCache()
 

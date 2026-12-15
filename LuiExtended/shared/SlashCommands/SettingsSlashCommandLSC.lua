@@ -82,6 +82,7 @@ function SlashCommandRegistry.WrapModuleExtraSlashCommands()
     end
     if LUIE.SV.UnitFrames_Enabled then
         SlashCommandRegistry.WrapExisting(slashCommandRegistrationNamespace.ModuleExtra, "/luiefoodbuff", GetString(LUIE_STRING_LSC_LUIEFOODBUFF))
+        SlashCommandRegistry.WrapExisting(slashCommandRegistrationNamespace.ModuleExtra, "/luieaddpets", GetString(LUIE_STRING_LSC_LUIEADDPETS))
     end
 end
 
