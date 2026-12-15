@@ -21,7 +21,9 @@ local BATTLE_SPIRIT_FAKE_ABILITY_ID = 999014
 --- Player Battle Spirit when API artificial ids 1/3 are missing (not Cyro Vengeance - no Battle Spirit there).
 --- @return boolean
 function SpellCastBuffs.ShouldCreatePlayerBattleSpiritFallback()
-    if SpellCastBuffs.SV.IgnoreBattleSpiritPlayer then
+    -- SV is assigned in SpellCastBuffs.Initialize. Character stats calls this even when that module is disabled.
+    local spellCastBuffsSavedVars = SpellCastBuffs.SV
+    if spellCastBuffsSavedVars and spellCastBuffsSavedVars.IgnoreBattleSpiritPlayer then
         return false
     end
     if not LUIE.ShouldShowPlayerBattleSpirit() then
