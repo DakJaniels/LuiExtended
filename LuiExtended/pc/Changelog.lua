@@ -39,6 +39,13 @@ local LUIE_CHANGELOG_SCENE_NAME = "LUIE_Changelog"
 -- -----------------------------------------------------------------------------
 local changelogMessages =
 {
+    -- Version Header 7.2.8.4
+    "|cFFA500LuiExtended Version 7.2.8.4|r",
+    "",
+    -- Fix
+    "|cFFFF00Fix:|r",
+    "|t12:12:EsoUI/Art/Miscellaneous/bullet.dds|t Buffs & Debuffs: Opening the character sheet no longer errors when Buffs & Debuffs is turned off. Hovering an active effect there no longer errors either. PC and console.",
+    "",
     -- Version Header 7.2.8.3
     "|cFFA500LuiExtended Version 7.2.8.3|r",
     "",
