@@ -1,5 +1,11 @@
 # LuiExtended Changelog
 
+## Version 7.2.8.4
+
+### Fixed
+
+- Buffs & Debuffs: Opening the character sheet no longer errors when Buffs & Debuffs is turned off. Hovering an active effect there no longer errors either. PC and console.
+
 ## Version 7.2.8.3
 
 ### New
