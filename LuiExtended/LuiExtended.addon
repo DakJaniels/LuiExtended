@@ -5,7 +5,7 @@
 ## Version: 7.2.8.3
 ## AddOnVersion: 7283
 ## Description: Provides UnitFrames, InfoPanel, Combat Text & Info, Buff & Debuff Tracking, Chat Announcements, Slash Commands, and MiniMap.
-## DependsOn: LuiMedia>=7134 LuiData>=7231
+## DependsOn: LuiMedia>=7134 LuiData>=7232
 ## PCDependsOn: LibAddonMenu-2.0>=43
 ## ConsoleDependsOn: LibHarvensAddonSettings>=20202 LibConsoleDialogs>=10004
 ## OptionalDependsOn: LibChatMessage pChat rChat GamepadMiniChatTabs CombatMetrics CrutchAlerts
