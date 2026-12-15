@@ -7,6 +7,7 @@
 - Chat Announcements: Imperial Fragments print when they are rewarded or spent, including promotional event rewards. **Display Imperial Fragment Changes** is on by default, with the same color, name, total suffix, and total message options as other currencies. PC and console.
 - Unit Frames: **Player - Display Veterancy Rank Points Bar**, under Custom Unit Frames (Player & Target). Off by default. While a Veterancy season is active and you are in a Veterancy zone, the player alternative bar shows your Rank Points progress and rank icon instead of experience or champion experience. Hover it for your rank and progress. Werewolf, siege, and mount bars still come first. PC and console.
 - Chat Announcements: **Vengeance Announcements** has its own chat, center screen, and alert toggles for equipping a Vengeance loadout. Chat and center screen are on by default, alert is off. Before, this followed the level up announcement options. PC and console.
+- Unit Frames: **/luieaddpets** adds your currently active pets to the custom pet unit frame whitelist, the same as the **Add Currently Active Pets** button. Available while Unit Frames is enabled. PC and console.
 
 ### Changes
 

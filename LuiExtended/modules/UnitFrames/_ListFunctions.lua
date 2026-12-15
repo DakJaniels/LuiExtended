@@ -30,6 +30,16 @@ function UnitFrames.AddCurrentPetsToCustomList(list)
 end
 
 -- -----------------------------------------------------------------------------
+-- Shared by the settings button and /luieaddpets
+function UnitFrames.AddCurrentPetsToWhitelist()
+    UnitFrames.AddCurrentPetsToCustomList(UnitFrames.SV.whitelist)
+    if UnitFrames.UpdatePetWhitelistMenuChoices then
+        UnitFrames.UpdatePetWhitelistMenuChoices()
+    end
+    UnitFrames.CustomPetUpdate()
+end
+
+-- -----------------------------------------------------------------------------
 -- Bulk list add from menu buttons
 function UnitFrames.AddBulkToCustomList(list, t)
     if t ~= nil then

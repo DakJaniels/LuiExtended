@@ -164,6 +164,7 @@ local strings =
     LUIE_STRING_LSC_PANEL_LUIIP = "Ouvrir les paramètres du panneau d'info LuiExtended",
     LUIE_STRING_LSC_LUIECC = "Aperçu des icônes du suivi de contrôle de foule",
     LUIE_STRING_LSC_LUIEFOODBUFF = "Actualiser les icônes de bonus nourriture et boisson du groupe",
+    LUIE_STRING_LSC_LUIEADDPETS = "Ajouter les familiers actifs à la liste blanche des cadres d'unité de familiers personnalisés",
     LUIE_STRING_LSC_DEV_UFDEBUG = "Debug visuel des attributs des cadres d'unité",
     LUIE_STRING_LSC_DEV_UFSM = "Debug cadres d'unité - groupe",
     LUIE_STRING_LSC_DEV_UFRAID = "Debug cadres d'unité - raid",
