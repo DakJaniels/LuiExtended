@@ -219,12 +219,10 @@ function PinLayer:ComputePinSize(pinType)
     return zo_max((baseSize * self.panAndZoom:GetCurvedPinScale() * userScale) / GetUICustomScale(), minSize)
 end
 
---- The world-map player pin is the camera-heading pip (ZO_WorldMapPins_Manager:UpdateMovingPins rotates it by
---- GetPlayerCameraHeading, MapPin_Manager.lua:786). It stays visible while following next to the centre
---- character arrow; `showPlayerPip` only hides it when the map is panned or scroll-locked.
+--- Pin-layer player pin is hidden when `showPlayerPip` is off.
 --- @return boolean
 function PinLayer:IsPlayerPinEntryHidden()
-    return (not self.panAndZoom:GetFollowsPlayer()) and MiniMap.SV.showPlayerPip == false
+    return MiniMap.SV.showPlayerPip == false
 end
 
 -- Per-frame entry point ------------------------------------------------------

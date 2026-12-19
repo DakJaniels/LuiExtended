@@ -1,5 +1,11 @@
 # LuiExtended Changelog
 
+## Version 7.2.8.5
+
+### Fixed
+
+- MiniMap: **Show Player Pip** off now hides the player arrow. The camera direction cone stays visible while you are following. PC and console.
+
 ## Version 7.2.8.4
 
 ### Fixed

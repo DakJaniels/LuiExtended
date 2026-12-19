@@ -39,6 +39,13 @@ local LUIE_CHANGELOG_SCENE_NAME = "LUIE_Changelog"
 -- -----------------------------------------------------------------------------
 local changelogMessages =
 {
+    -- Version Header 7.2.8.5
+    "|cFFA500LuiExtended Version 7.2.8.5|r",
+    "",
+    -- Fix
+    "|cFFFF00Fix:|r",
+    "|t12:12:EsoUI/Art/Miscellaneous/bullet.dds|t MiniMap: |cFFFFFFShow Player Pip|r off now hides the player arrow. The camera direction cone stays visible while you are following. PC and console.",
+    "",
     -- Version Header 7.2.8.4
     "|cFFA500LuiExtended Version 7.2.8.4|r",
     "",
