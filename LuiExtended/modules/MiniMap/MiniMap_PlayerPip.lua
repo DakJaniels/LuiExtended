@@ -8,11 +8,8 @@ local LUIE = LUIE
 --- @class (partial) LUIE.MiniMap
 local MiniMap = LUIE.MiniMap
 
---- Centre character arrow (`LUIE_MiniMap_Player`, GetMapPlayerPosition heading) and camera arrow
---- (`LUIE_MiniMap_PlayerCam`, GetPlayerCameraHeading). Both use the world-map player pip art at
---- GetPlayerPinDrawSize and sit on the root control, anchored to the scroll centre. They only show
---- while the map follows the player. The world-map player pin in MiniMap_PinLayer stays visible in
---- both modes (see IsPlayerPinEntryHidden).
+--- Centre player pip (`LUIE_MiniMap_Player`) and camera wedge (`LUIE_MiniMap_PlayerCam`), anchored to the scroll centre.
+--- Both show only while following. `LUIE_MiniMap_Player` is also hidden when `showPlayerPip` is off.
 --- @class LUIE.MiniMap.PlayerPip : ZO_InitializingObject
 --- @field panAndZoom LUIE.MiniMap.PanAndZoom
 --- @field player TextureControl
@@ -61,11 +58,12 @@ function PlayerPip:ApplyColors()
     self.playerCam:SetColor(MiniMap.GetPlayerCameraPipColor())
 end
 
---- Arrow is hidden unless following and `showPlayerPip`; the camera pip is hidden unless following.
+--- Player pip is hidden unless following and `showPlayerPip`; camera wedge is hidden unless following.
 function PlayerPip:ApplyVisibility()
     local followsPlayer = self.panAndZoom:GetFollowsPlayer()
     local showPlayerPip = MiniMap.SV.showPlayerPip ~= false
-    self.player:SetHidden((not followsPlayer) or (not showPlayerPip))
+    local playerPipHidden = (not showPlayerPip) or (not followsPlayer)
+    self.player:SetHidden(playerPipHidden)
     self.playerCam:SetHidden(not followsPlayer)
     if followsPlayer then
         self.player:SetDrawLayer(DL_OVERLAY)
@@ -79,7 +77,7 @@ function PlayerPip:ApplyVisibility()
     end
 end
 
---- Per frame (LUIE.MiniMap.Manager:OnFrameUpdate): arrow uses the player heading from GetMapPlayerPosition, camera pip uses GetPlayerCameraHeading.
+--- Per frame: player pip uses GetMapPlayerPosition heading; camera wedge uses GetPlayerCameraHeading.
 --- @param playerHeading number|nil
 --- @param cameraHeading number
 function PlayerPip:UpdateHeadings(playerHeading, cameraHeading)

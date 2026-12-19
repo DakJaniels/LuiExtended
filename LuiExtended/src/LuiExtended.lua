@@ -24,8 +24,8 @@
 --- @field ChatOutput LUIE_ChatOutput
 --- @field ChatOutputClass LUIE_ChatOutput
 local LUIE = LUIE
-LUIE.version = "7.2.8.4"
-LUIE.addonVersion = 7284
+LUIE.version = "7.2.8.5"
+LUIE.addonVersion = 7285
 
 local platform = GetUIPlatform()
 local GetString = GetString
