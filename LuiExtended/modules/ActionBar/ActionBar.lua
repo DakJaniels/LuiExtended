@@ -1535,6 +1535,50 @@ local function SlotHasLiveLuiRemain(luiSlotNum, currentTimeMS)
     return g_slotLiveLuiRemainStamp[luiSlotNum] == g_liveLuiRemainStampCurrent
 end
 
+--- @param slotByAbilityId table<integer, integer>
+--- @param remainByAbilityId table<integer, integer>
+--- @param luiSlotNum integer
+--- @param currentTimeMS integer
+--- @return boolean
+local function SlotMapHasLiveRemain(slotByAbilityId, remainByAbilityId, luiSlotNum, currentTimeMS)
+    for abilityId, slotNum in LuaFunctions.pairs(slotByAbilityId) do
+        if slotNum == luiSlotNum then
+            local effectEndTimeMs = remainByAbilityId[abilityId]
+            if effectEndTimeMs and effectEndTimeMs > currentTimeMS then
+                return true
+            end
+        end
+    end
+    return false
+end
+
+--- True when this LUIE slot still has a live toggled/triggered remain or a visible game-fallback timer.
+--- Used by backbar hide-unused so a settings/hotbar refresh does not hide slots that still have time left.
+--- @param luiSlotNum integer
+--- @return boolean
+function ActionBar.SlotHasLiveBarTimer(luiSlotNum)
+    if not luiSlotNum then
+        return false
+    end
+    if g_gameFallbackVisible[luiSlotNum] then
+        return true
+    end
+    local currentTimeMS = GameFunctions.GetGameTimeMilliseconds()
+    if SlotMapHasLiveRemain(g_toggledSlotsFront, g_toggledSlotsRemain, luiSlotNum, currentTimeMS) then
+        return true
+    end
+    if SlotMapHasLiveRemain(g_toggledSlotsBack, g_toggledSlotsRemain, luiSlotNum, currentTimeMS) then
+        return true
+    end
+    if SlotMapHasLiveRemain(g_triggeredSlotsFront, g_triggeredSlotsRemain, luiSlotNum, currentTimeMS) then
+        return true
+    end
+    if SlotMapHasLiveRemain(g_triggeredSlotsBack, g_triggeredSlotsRemain, luiSlotNum, currentTimeMS) then
+        return true
+    end
+    return false
+end
+
 --- @type table<integer, integer>
 local g_gameFallbackRefreshedStamp = {}
 local g_gameFallbackPassStamp = 0

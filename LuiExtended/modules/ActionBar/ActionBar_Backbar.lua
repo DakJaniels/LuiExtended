@@ -593,16 +593,18 @@ function Backbar.BackbarToggleSettings()
 
     for i = BAR_INDEX_START, BACKBAR_INDEX_END do
         -- Get our backbar button
-        local targetButton = g_backbarButtons[i + BACKBAR_INDEX_OFFSET]
+        local backbarSlotNum = i + BACKBAR_INDEX_OFFSET
+        local targetButton = g_backbarButtons[backbarSlotNum]
+        local hasLiveBarTimer = ActionBar.SlotHasLiveBarTimer(backbarSlotNum)
 
-        if ActionBar.SV.BarShowBack and not ActionBar.SV.BarHideUnused then
+        if ActionBar.SV.BarShowBack and (not ActionBar.SV.BarHideUnused or hasLiveBarTimer) then
             targetButton.slot:SetHidden(false)
         end
-        ZO_ActionSlot_SetUnusable(targetButton.icon, ActionBar.SV.BarDarkUnused, false)
-        local saturation = ActionBar.SV.BarDesaturateUnused and 1 or 0
+        ZO_ActionSlot_SetUnusable(targetButton.icon, ActionBar.SV.BarDarkUnused and not hasLiveBarTimer, false)
+        local saturation = (ActionBar.SV.BarDesaturateUnused and not hasLiveBarTimer) and 1 or 0
         targetButton.icon:SetDesaturation(saturation)
 
-        if ActionBar.SV.BarHideUnused or not ActionBar.SV.BarShowBack then
+        if (ActionBar.SV.BarHideUnused and not hasLiveBarTimer) or not ActionBar.SV.BarShowBack then
             targetButton.slot:SetHidden(true)
         end
     end
