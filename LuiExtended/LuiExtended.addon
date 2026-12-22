@@ -2,10 +2,10 @@
 ## Author: @dack_janiels[PC]
 ## LegacyAuthors: ArtOfShred, psypanda, Saenic & SpellBuilder
 ## APIVersion: 101051 101052
-## Version: 7.2.8.5
-## AddOnVersion: 7285
+## Version: 7.2.8.6
+## AddOnVersion: 7286
 ## Description: Provides UnitFrames, InfoPanel, Combat Text & Info, Buff & Debuff Tracking, Chat Announcements, Slash Commands, and MiniMap.
-## DependsOn: LuiMedia>=7134 LuiData>=7232
+## DependsOn: LuiMedia>=7134 LuiData>=7233
 ## PCDependsOn: LibAddonMenu-2.0>=43
 ## ConsoleDependsOn: LibHarvensAddonSettings>=20202 LibConsoleDialogs>=10004
 ## OptionalDependsOn: LibChatMessage pChat rChat GamepadMiniChatTabs CombatMetrics CrutchAlerts
