@@ -1,5 +1,12 @@
 # LuiExtended Changelog
 
+## Version 7.2.8.6
+
+### Fixed
+
+- Action Bar: Stamina **Pragmatic Fatecarver** no longer shows the Crux timer and stack count on that slot. The slot tracks the channel, the same as the other Fatecarver morphs. PC and console.
+- Action Bar: With **Back Bar - Hide Inactive Slots** on, back bar abilities that still have time left stay visible. Casting Fatecarver no longer hides those timers. PC and console.
+
 ## Version 7.2.8.5
 
 ### Fixed

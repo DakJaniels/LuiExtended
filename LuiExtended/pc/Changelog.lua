@@ -39,6 +39,14 @@ local LUIE_CHANGELOG_SCENE_NAME = "LUIE_Changelog"
 -- -----------------------------------------------------------------------------
 local changelogMessages =
 {
+    -- Version Header 7.2.8.6
+    "|cFFA500LuiExtended Version 7.2.8.6|r",
+    "",
+    -- Fix
+    "|cFFFF00Fix:|r",
+    "|t12:12:EsoUI/Art/Miscellaneous/bullet.dds|t Action Bar: Stamina |cFFFFFFPragmatic Fatecarver|r no longer shows the Crux timer and stack count on that slot. The slot tracks the channel, the same as the other Fatecarver morphs. PC and console.",
+    "|t12:12:EsoUI/Art/Miscellaneous/bullet.dds|t Action Bar: With |cFFFFFFBack Bar - Hide Inactive Slots|r on, back bar abilities that still have time left stay visible. Casting Fatecarver no longer hides those timers. PC and console.",
+    "",
     -- Version Header 7.2.8.5
     "|cFFA500LuiExtended Version 7.2.8.5|r",
     "",
