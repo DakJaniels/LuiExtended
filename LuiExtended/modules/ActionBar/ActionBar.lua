@@ -1977,8 +1977,8 @@ function ActionBar.OnUpdate(currentTimeMS)
         local remain = effectEndTimeMs - currentTimeMS
         local frontSlotNum = g_toggledSlotsFront[highlightAbilityId]
         local backSlotNum = g_toggledSlotsBack[highlightAbilityId]
-        local frontToggle = frontSlotNum and g_uiCustomToggle[frontSlotNum]
-        local backToggle = backSlotNum and g_uiCustomToggle[backSlotNum]
+        local frontToggleControl = frontSlotNum and GetCustomToggleControl(frontSlotNum)
+        local backToggleControl = backSlotNum and GetCustomToggleControl(backSlotNum)
         -- Update Label (FRONT)
         if effectEndTimeMs < currentTimeMS then
             if  (g_barCombatStackNoExpire[highlightAbilityId] or IsGrimFocusTrack(highlightAbilityId))
@@ -1987,10 +1987,10 @@ function ActionBar.OnUpdate(currentTimeMS)
                 MarkSlotHasLiveLuiRemain(frontSlotNum)
                 MarkSlotHasLiveLuiRemain(backSlotNum)
             else
-                if frontToggle then
+                if frontToggleControl then
                     ActionBar.HideSlot(frontSlotNum, highlightAbilityId)
                 end
-                if backToggle then
+                if backToggleControl then
                     ActionBar.HideSlot(backSlotNum, highlightAbilityId)
                 end
                 g_toggledSlotsRemain[highlightAbilityId] = nil
