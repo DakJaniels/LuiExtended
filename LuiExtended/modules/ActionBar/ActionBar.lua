@@ -2002,11 +2002,11 @@ function ActionBar.OnUpdate(currentTimeMS)
         end
         -- Update Label (BACK)
         if ActionBar.SV.BarShowLabel and remain then
-            if frontToggle then
-                frontToggle.label:SetText(SetBarRemainLabel(remain, highlightAbilityId))
+            if frontToggleControl then
+                frontToggleControl.label:SetText(SetBarRemainLabel(remain, highlightAbilityId))
             end
-            if backToggle then
-                backToggle.label:SetText(SetBarRemainLabel(remain, highlightAbilityId))
+            if backToggleControl then
+                backToggleControl.label:SetText(SetBarRemainLabel(remain, highlightAbilityId))
             end
         end
     end
