@@ -14,6 +14,8 @@ local LUIE = LUIE
 local ChatAnnouncements = LUIE.ChatAnnouncements
 
 local LOOT_TOTAL_STRING_ID = LUIE_STRING_CA_LOOT_MESSAGE_TOTAL
+local GetString = GetString
+local pairs = pairs
 local lootMessageTotalText = GetString(LOOT_TOTAL_STRING_ID)
 
 --- @type table<string, integer|string>

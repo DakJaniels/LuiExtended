@@ -9,6 +9,7 @@ local LUIE = LUIE
 local MiniMap = LUIE.MiniMap
 
 local eventManager = GetEventManager()
+local GetMapName = GetMapName
 
 local MAP_TRIGGER_COMMANDS =
 {

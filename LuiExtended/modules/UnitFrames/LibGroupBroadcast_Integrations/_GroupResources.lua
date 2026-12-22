@@ -32,6 +32,8 @@ local GroupResourcesManager = {}
 UnitFrames.GroupResources = GroupResourcesManager
 
 local Shared = UnitFrames.LibGroupBroadcastShared
+local BOTTOMLEFT = BOTTOMLEFT
+local TOPLEFT = TOPLEFT
 
 local isInitialized = false
 

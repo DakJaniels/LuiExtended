@@ -23,6 +23,7 @@ local table_sort = table.sort
 local GetAbilityName = GetAbilityName
 local IsBlockActive = IsBlockActive
 local IsPlayerStunned = IsPlayerStunned
+local pairs = pairs
 
 -- Matches SpellCastBuffs.xml ZO_DefaultCooldown alpha="0.5" (cooldown base alpha lives in SpellCastBuffs.ApplyBuffIconDisplayAlpha)
 local BUFF_ICON_FADEOUT_MS = 2000

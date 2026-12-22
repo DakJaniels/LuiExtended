@@ -15,6 +15,19 @@ local eventManager = GetEventManager()
 
 local XP_BAR_COLORS = ZO_XP_BAR_GRADIENT_COLORS[2]
 local CP_BAR_COLORS = ZO_CP_BAR_GRADIENT_COLORS
+local GetPlayerChampionPointsEarned = GetPlayerChampionPointsEarned
+local GetPlayerChampionXP = GetPlayerChampionXP
+local ZO_CommaDelimitNumber = ZO_CommaDelimitNumber
+local zo_strformat = zo_strformat
+local BOTTOM = BOTTOM
+local CENTER = CENTER
+local COMBAT_MECHANIC_FLAGS_HEALTH = COMBAT_MECHANIC_FLAGS_HEALTH
+local COMBAT_MECHANIC_FLAGS_MOUNT_STAMINA = COMBAT_MECHANIC_FLAGS_MOUNT_STAMINA
+local COMBAT_MECHANIC_FLAGS_WEREWOLF = COMBAT_MECHANIC_FLAGS_WEREWOLF
+local EVENT_POWER_UPDATE = EVENT_POWER_UPDATE
+local RIGHT = RIGHT
+local ZO_VETERANCY_MANAGER = ZO_VETERANCY_MANAGER
+local InformationTooltip = InformationTooltip
 local VETERANCY_BAR_COLORS = ZO_SKILL_XP_BAR_GRADIENT_COLORS[2]
 
 local g_PendingUpdateChampionXP = { flag = false, delay = 5000, name = moduleName .. "PendingChampionXP" }
@@ -136,15 +149,15 @@ function UnitFrames.AltBar_OnMouseEnterVeterancy(control)
     local bodyFont = LUIE.Font.GetTooltipBodyFont()
     if ZO_VETERANCY_MANAGER:IsOnMaxRank() then
         InformationTooltip:AddLine(zo_strformat(SI_VETERANCY_ACTIVE_MAX_RANK_TOOLTIP,
-            ZO_VETERANCY_MANAGER:GetCurrentRank(),
-            ZO_CommaDelimitNumber(ZO_VETERANCY_MANAGER:GetCurrentTierProgress()),
-            ZO_CommaDelimitNumber(ZO_VETERANCY_MANAGER:GetCurrentTierTotal())), bodyFont)
+                                                ZO_VETERANCY_MANAGER:GetCurrentRank(),
+                                                ZO_CommaDelimitNumber(ZO_VETERANCY_MANAGER:GetCurrentTierProgress()),
+                                                ZO_CommaDelimitNumber(ZO_VETERANCY_MANAGER:GetCurrentTierTotal())), bodyFont)
     else
         InformationTooltip:AddLine(zo_strformat(SI_VETERANCY_ACTIVE_TOOLTIP,
-            ZO_VETERANCY_MANAGER:GetCurrentRank(),
-            ZO_VETERANCY_MANAGER:GetCurrentRankRawName(),
-            ZO_CommaDelimitNumber(ZO_VETERANCY_MANAGER:GetCurrentTierProgress()),
-            ZO_CommaDelimitNumber(ZO_VETERANCY_MANAGER:GetCurrentTierTotal())), bodyFont)
+                                                ZO_VETERANCY_MANAGER:GetCurrentRank(),
+                                                ZO_VETERANCY_MANAGER:GetCurrentRankRawName(),
+                                                ZO_CommaDelimitNumber(ZO_VETERANCY_MANAGER:GetCurrentTierProgress()),
+                                                ZO_CommaDelimitNumber(ZO_VETERANCY_MANAGER:GetCurrentTierTotal())), bodyFont)
     end
 end
 

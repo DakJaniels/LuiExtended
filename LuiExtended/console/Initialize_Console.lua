@@ -41,7 +41,7 @@ local function OnAddOnLoaded(eventId, addonName)
     -- Addon options
     LUIE.SV = ZO_SavedVars:NewAccountWide(LUIE.SVName, LUIE.SVVer, nil, LUIE.Defaults, LUIE.SavedVarsProfile)
     if LUIE.IsCharacterSpecificSavedVarsEnabled() then
-        LUIE.SV = ZO_SavedVars:New(LUIE.SVName, LUIE.SVVer, nil, LUIE.Defaults, LUIE.SavedVarsProfile)
+        LUIE.SV = LUIE.CreateCharacterSavedVars(LUIE.SVName, LUIE.Defaults)
     end
     LUIE.MigrateSplitModuleSavedVarsFromLuiESV()
     LUIE.RepairSplitModuleSavedVarsFromLegacy()
@@ -150,8 +150,7 @@ local function OnAddOnLoaded(eventId, addonName)
     end
     -- -----------------------------------------------------------------------------
     LUIE.ScheduleDebugEnvironmentReloadChat()
-    -- Dev locale audit: enable lang/_LocalizationCoverage_Dev.lua in LuiExtended.addon, then:
-    -- if LUIE_ScheduleLocalizationCoverageReport then LUIE_ScheduleLocalizationCoverageReport() end
+    -- -----------------------------------------------------------------------------
     eventManager:UnregisterForEvent(LUIE.name, eventId)
 end
 

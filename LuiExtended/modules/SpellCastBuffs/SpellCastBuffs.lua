@@ -24,6 +24,29 @@ local eventManager = GetEventManager()
 local sceneManager = SCENE_MANAGER
 
 local moduleName = SpellCastBuffs.moduleName
+local GetAbilityEffectDescription = GetAbilityEffectDescription
+local GetString = GetString
+local ipairs = ipairs
+local pairs = pairs
+local type = type
+local zo_floor = zo_floor
+local ZO_Tooltip_AddDivider = ZO_Tooltip_AddDivider
+local BOTTOM = BOTTOM
+local BOTTOMLEFT = BOTTOMLEFT
+local BOTTOMRIGHT = BOTTOMRIGHT
+local BUFF_EFFECT_TYPE_BUFF = BUFF_EFFECT_TYPE_BUFF
+local CENTER = CENTER
+local CT_TOPLEVELCONTROL = CT_TOPLEVELCONTROL
+local EVENT_COMBAT_EVENT = EVENT_COMBAT_EVENT
+local EVENT_EFFECT_CHANGED = EVENT_EFFECT_CHANGED
+local EVENT_POWER_UPDATE = EVENT_POWER_UPDATE
+local REGISTER_FILTER_UNIT_TAG = REGISTER_FILTER_UNIT_TAG
+local TOP = TOP
+local TOPLEFT = TOPLEFT
+local TOPRIGHT = TOPRIGHT
+local ZO_NORMAL_TEXT = ZO_NORMAL_TEXT
+local GuiRoot = GuiRoot
+local InformationTooltip = InformationTooltip
 local ABILITY_ID_LABEL_FIT_MARGIN = 0.92
 
 --- Full string width in UI units (LabelControl:GetStringWidth is layout-native; compare to GetWidth).
@@ -407,7 +430,7 @@ function SpellCastBuffs.Initialize(enabled)
     -- Load settings
     local isCharacterSpecific = LUIE.IsCharacterSpecificSavedVarsEnabled()
     if isCharacterSpecific then
-        SpellCastBuffs.SV = ZO_SavedVars:New(LUIE.ModuleSavedVarNames.SpellCastBuffs, LUIE.SVVer, nil, SpellCastBuffs.Defaults, LUIE.SavedVarsProfile)
+        SpellCastBuffs.SV = LUIE.CreateCharacterSavedVars(LUIE.ModuleSavedVarNames.SpellCastBuffs, SpellCastBuffs.Defaults)
     else
         SpellCastBuffs.SV = ZO_SavedVars:NewAccountWide(LUIE.ModuleSavedVarNames.SpellCastBuffs, LUIE.SVVer, nil, SpellCastBuffs.Defaults, LUIE.SavedVarsProfile)
     end
@@ -2777,13 +2800,13 @@ function SpellCastBuffs.MenuPreview()
     for i = 1, 5 do
         for c = 1, 6 do
             local context = routing[c]
-            local type = c < 4 and 1 or 2
+            local effectType = c < 4 and 1 or 2
             local name = ("Test Effect: " .. i)
             local duration = testEffectDurationList[i]
             SpellCastBuffs.EffectsList[context][abilityId] =
             {
                 target = SpellCastBuffs.DetermineTarget(context),
-                type = type,
+                type = effectType,
                 id = 16415,
                 name = name,
                 icon = icon,

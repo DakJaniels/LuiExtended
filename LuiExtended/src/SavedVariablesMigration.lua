@@ -6,58 +6,100 @@
 --- @class (partial) LuiExtended
 local LUIE = LUIE
 
+local GetDisplayName = GetDisplayName
 local GetString = GetString
+local ZO_DeepTableCopy = ZO_DeepTableCopy
 local zo_strformat = zo_strformat
 local pairs = pairs
 local ipairs = ipairs
 local type = type
 local tostring = tostring
 
---- @param dest table
---- @param src table
-local function ShallowMergeTableSkipVersion(dest, src)
-    for k, v in pairs(src) do
-        if k ~= "version" then
-            if type(v) == "table" then
-                if dest[k] == nil then
-                    dest[k] = {}
+--- Written by `ZO_SavedVars` into every character-id keyed leaf (see `GetNewSavedVars` in ZO_SavedVars.lua); per-character metadata, never settings.
+local LAST_CHARACTER_NAME_KEY = "$LastCharacterName"
+
+--- Saved-variable key for the logged-in character (matches `ZO_SavedVars:NewCharacterIdSettings`).
+--- @return string
+function LUIE.GetCharacterSavedVarsKey()
+    return GetCurrentCharacterId()
+end
+
+--- Character-specific saved vars keyed by character id. `ZO_SavedVars` moves an existing name-keyed leaf to the id key on creation.
+--- @param globalName string
+--- @param defaults table
+--- @param profile string|nil Defaults to `LUIE.SavedVarsProfile`.
+--- @return table
+function LUIE.CreateCharacterSavedVars(globalName, defaults, profile)
+    return ZO_SavedVars:NewCharacterIdSettings(globalName, LUIE.SVVer, nil, defaults, profile or LUIE.SavedVarsProfile)
+end
+
+--- Display label for a saved-vars bucket key: last known character name for id keys, the key itself otherwise.
+--- @param bucketKey string
+--- @param bucketTable table|nil
+--- @return string
+function LUIE.GetCharacterSavedVarsLabel(bucketKey, bucketTable)
+    if type(bucketTable) == "table" and type(bucketTable[LAST_CHARACTER_NAME_KEY]) == "string" then
+        return bucketTable[LAST_CHARACTER_NAME_KEY]
+    end
+    return bucketKey
+end
+
+--- Character name (as returned by `GetUnitName("player")`) to character id for every character on this account and server.
+--- @return table<string, string>
+local function GetCharacterIdsByName()
+    local characterIdsByName = {}
+    for characterIndex = 1, GetNumCharacters() do
+        local characterName, _, _, _, _, _, characterId = GetCharacterInfo(characterIndex)
+        characterIdsByName[zo_strformat("<<1>>", characterName)] = characterId
+    end
+    return characterIdsByName
+end
+
+--- @param destinationTable table
+--- @param sourceTable table
+local function ShallowMergeTableSkipVersion(destinationTable, sourceTable)
+    for key, value in pairs(sourceTable) do
+        if key ~= "version" and key ~= LAST_CHARACTER_NAME_KEY then
+            if type(value) == "table" then
+                if destinationTable[key] == nil then
+                    destinationTable[key] = {}
                 end
-                ZO_DeepTableCopy(v, dest[k])
+                ZO_DeepTableCopy(value, destinationTable[key])
             else
-                dest[k] = v
+                destinationTable[key] = value
             end
         end
     end
 end
 
 --- Merge keys from legacy display subtree into the megaserver row when both exist (fixes empty-shell @account rows created before legacy `Default` data was copied).
---- @param destSubtree table
---- @param srcSubtree table
-local function MergeDisplaySubtreeMissingFromLegacy(destSubtree, srcSubtree)
-    if type(destSubtree) ~= "table" or type(srcSubtree) ~= "table" then
+--- @param destinationSubtree table
+--- @param sourceSubtree table
+local function MergeDisplaySubtreeMissingFromLegacy(destinationSubtree, sourceSubtree)
+    if type(destinationSubtree) ~= "table" or type(sourceSubtree) ~= "table" then
         return
     end
-    for k, v in pairs(srcSubtree) do
-        if k == "$AccountWide" and type(v) == "table" then
-            if destSubtree[k] == nil then
-                destSubtree[k] = {}
-                ZO_DeepTableCopy(v, destSubtree[k])
+    for key, value in pairs(sourceSubtree) do
+        if key == "$AccountWide" and type(value) == "table" then
+            if destinationSubtree[key] == nil then
+                destinationSubtree[key] = {}
+                ZO_DeepTableCopy(value, destinationSubtree[key])
             else
-                ShallowMergeTableSkipVersion(destSubtree[k], v)
+                ShallowMergeTableSkipVersion(destinationSubtree[key], value)
             end
-        elseif type(v) == "table" and k ~= "$AccountWide" then
-            if destSubtree[k] == nil then
-                destSubtree[k] = {}
-                ZO_DeepTableCopy(v, destSubtree[k])
+        elseif type(value) == "table" and key ~= "$AccountWide" then
+            if destinationSubtree[key] == nil then
+                destinationSubtree[key] = {}
+                ZO_DeepTableCopy(value, destinationSubtree[key])
             else
-                ShallowMergeTableSkipVersion(destSubtree[k], v)
+                ShallowMergeTableSkipVersion(destinationSubtree[key], value)
             end
-        elseif destSubtree[k] == nil then
-            if type(v) == "table" then
-                destSubtree[k] = {}
-                ZO_DeepTableCopy(v, destSubtree[k])
+        elseif destinationSubtree[key] == nil then
+            if type(value) == "table" then
+                destinationSubtree[key] = {}
+                ZO_DeepTableCopy(value, destinationSubtree[key])
             else
-                destSubtree[k] = v
+                destinationSubtree[key] = value
             end
         end
     end
@@ -67,41 +109,41 @@ end
 --- Used for legacy keys that remain on core SV (e.g. `AdjustVars*`).
 --- @return table
 function LUIE.GetCoreAccountWideRawTable()
-    local root = _G[LUIE.SVName]
+    local savedVarsRoot = _G[LUIE.SVName]
     local profile = LUIE.SavedVarsProfile or LUIE.LegacySavedVarsProfile
-    local dn = GetDisplayName()
-    root[profile] = root[profile] or {}
-    root[profile][dn] = root[profile][dn] or {}
-    root[profile][dn]["$AccountWide"] = root[profile][dn]["$AccountWide"] or {}
-    return root[profile][dn]["$AccountWide"]
+    local displayName = GetDisplayName()
+    savedVarsRoot[profile] = savedVarsRoot[profile] or {}
+    savedVarsRoot[profile][displayName] = savedVarsRoot[profile][displayName] or {}
+    savedVarsRoot[profile][displayName]["$AccountWide"] = savedVarsRoot[profile][displayName]["$AccountWide"] or {}
+    return savedVarsRoot[profile][displayName]["$AccountWide"]
 end
 
 --- Account-wide toggle for per-character LuiExtended profiles (stored on `$AccountWide`, not on character core `LUIE.SV`).
 --- @return boolean
 function LUIE.IsCharacterSpecificSavedVarsEnabled()
-    local aw = LUIE.GetCoreAccountWideRawTable()
-    return aw.CharacterSpecificSV == true
+    local accountWideTable = LUIE.GetCoreAccountWideRawTable()
+    return accountWideTable.CharacterSpecificSV == true
 end
 
 --- If legacy ZO profile `"Default"` holds this @DisplayName, merge or copy into the megaserver profile branch.
 function LUIE.MigrateDisplaySubtreeFromLegacyProfile()
-    local root = _G[LUIE.SVName]
-    if not root then
+    local savedVarsRoot = _G[LUIE.SVName]
+    if not savedVarsRoot then
         return
     end
-    local legacy = LUIE.LegacySavedVarsProfile
-    local world = LUIE.SavedVarsProfile or LUIE.LegacySavedVarsProfile
-    local dn = GetDisplayName()
-    if not root[legacy] or not root[legacy][dn] then
+    local legacyProfile = LUIE.LegacySavedVarsProfile
+    local worldProfile = LUIE.SavedVarsProfile or LUIE.LegacySavedVarsProfile
+    local displayName = GetDisplayName()
+    if not savedVarsRoot[legacyProfile] or not savedVarsRoot[legacyProfile][displayName] then
         return
     end
-    if not root[world] or not root[world][dn] then
-        root[world] = root[world] or {}
-        root[world][dn] = {}
-        ZO_DeepTableCopy(root[legacy][dn], root[world][dn])
+    if not savedVarsRoot[worldProfile] or not savedVarsRoot[worldProfile][displayName] then
+        savedVarsRoot[worldProfile] = savedVarsRoot[worldProfile] or {}
+        savedVarsRoot[worldProfile][displayName] = {}
+        ZO_DeepTableCopy(savedVarsRoot[legacyProfile][displayName], savedVarsRoot[worldProfile][displayName])
         return
     end
-    MergeDisplaySubtreeMissingFromLegacy(root[world][dn], root[legacy][dn])
+    MergeDisplaySubtreeMissingFromLegacy(savedVarsRoot[worldProfile][displayName], savedVarsRoot[legacyProfile][displayName])
 end
 
 --- @param globalName string
@@ -109,11 +151,11 @@ end
 --- @param displayName string
 --- @return table|nil
 local function GetRawAccountWideLeaf(globalName, profile, displayName)
-    local g = _G[globalName]
-    if not g or not g[profile] or not g[profile][displayName] then
+    local savedVarsGlobal = _G[globalName]
+    if not savedVarsGlobal or not savedVarsGlobal[profile] or not savedVarsGlobal[profile][displayName] then
         return nil
     end
-    return g[profile][displayName]["$AccountWide"]
+    return savedVarsGlobal[profile][displayName]["$AccountWide"]
 end
 
 --- @param globalName string
@@ -122,11 +164,11 @@ end
 --- @param characterKey string
 --- @return table|nil
 local function GetRawCharacterLeaf(globalName, profile, displayName, characterKey)
-    local g = _G[globalName]
-    if not g or not g[profile] or not g[profile][displayName] then
+    local savedVarsGlobal = _G[globalName]
+    if not savedVarsGlobal or not savedVarsGlobal[profile] or not savedVarsGlobal[profile][displayName] then
         return nil
     end
-    return g[profile][displayName][characterKey]
+    return savedVarsGlobal[profile][displayName][characterKey]
 end
 
 --- @return table
@@ -146,91 +188,94 @@ local function BuildModuleDefaultsLookup()
 end
 
 --- Move each module namespace from one `LUIESV` profile row into split module globals, clearing keys on the legacy bucket.
---- @param luiRoot table
+--- @param coreSavedVarsRoot table
 --- @param profile string
---- @param charSpecific boolean
---- @param ver integer
+--- @param isCharacterSpecific boolean
+--- @param savedVarsVersion integer
 --- @param moduleDefaults table
---- @param dn string
-local function MigrateModuleNamespacesFromLuiESVProfile(luiRoot, profile, charSpecific, ver, moduleDefaults, dn)
+--- @param displayName string
+local function MigrateModuleNamespacesFromLuiESVProfile(coreSavedVarsRoot, profile, isCharacterSpecific, savedVarsVersion, moduleDefaults, displayName)
     for _, moduleKey in ipairs(LUIE.ModuleSavedVarNamespaceKeys) do
         local globalName = LUIE.ModuleSavedVarNames[moduleKey]
         local defaults = moduleDefaults[moduleKey]
         if globalName and defaults then
-            if charSpecific then
-                local displayRoot = luiRoot and luiRoot[profile] and luiRoot[profile][dn]
+            if isCharacterSpecific then
+                local displayRoot = coreSavedVarsRoot and coreSavedVarsRoot[profile] and coreSavedVarsRoot[profile][displayName]
                 if displayRoot then
-                    local proxy = ZO_SavedVars:New(globalName, ver, nil, defaults, profile)
+                    local moduleSavedVars = LUIE.CreateCharacterSavedVars(globalName, defaults, profile)
                     local playerName = GetUnitName("player")
-                    for charKey, charBucket in pairs(displayRoot) do
-                        if charKey ~= "$AccountWide" and type(charBucket) == "table" then
-                            local legacyMod = charBucket[moduleKey]
-                            if legacyMod and type(legacyMod) == "table" then
-                                if charKey == playerName then
-                                    ShallowMergeTableSkipVersion(proxy, legacyMod)
+                    local currentCharacterId = LUIE.GetCharacterSavedVarsKey()
+                    local characterIdsByName = GetCharacterIdsByName()
+                    for characterKey, characterBucket in pairs(displayRoot) do
+                        if characterKey ~= "$AccountWide" and type(characterBucket) == "table" then
+                            local legacyModuleTable = characterBucket[moduleKey]
+                            if legacyModuleTable and type(legacyModuleTable) == "table" then
+                                if characterKey == playerName or characterKey == currentCharacterId then
+                                    ShallowMergeTableSkipVersion(moduleSavedVars, legacyModuleTable)
                                 else
-                                    local g = _G[globalName]
-                                    g[profile] = g[profile] or {}
-                                    g[profile][dn] = g[profile][dn] or {}
-                                    if not g[profile][dn][charKey] then
-                                        g[profile][dn][charKey] = {}
+                                    local destinationKey = characterIdsByName[characterKey] or characterKey
+                                    local savedVarsGlobal = _G[globalName]
+                                    savedVarsGlobal[profile] = savedVarsGlobal[profile] or {}
+                                    savedVarsGlobal[profile][displayName] = savedVarsGlobal[profile][displayName] or {}
+                                    if not savedVarsGlobal[profile][displayName][destinationKey] then
+                                        savedVarsGlobal[profile][displayName][destinationKey] = {}
                                     end
-                                    local dest = g[profile][dn][charKey]
-                                    if dest.version == nil or dest.version < ver then
-                                        ZO_ClearTable(dest)
-                                        dest.version = ver
+                                    local characterDestination = savedVarsGlobal[profile][displayName][destinationKey]
+                                    if characterDestination.version == nil or characterDestination.version < savedVarsVersion then
+                                        ZO_ClearTable(characterDestination)
+                                        characterDestination.version = savedVarsVersion
                                     end
-                                    ShallowMergeTableSkipVersion(dest, legacyMod)
+                                    ShallowMergeTableSkipVersion(characterDestination, legacyModuleTable)
                                 end
-                                charBucket[moduleKey] = nil
+                                characterBucket[moduleKey] = nil
                             end
                         end
                     end
                 end
             else
-                local proxy = ZO_SavedVars:NewAccountWide(globalName, ver, nil, defaults, profile)
-                local legacyAw = GetRawAccountWideLeaf(LUIE.SVName, profile, dn)
-                local legacyMod = legacyAw and legacyAw[moduleKey]
-                if legacyMod and type(legacyMod) == "table" then
-                    ShallowMergeTableSkipVersion(proxy, legacyMod)
-                    legacyAw[moduleKey] = nil
+                local moduleSavedVars = ZO_SavedVars:NewAccountWide(globalName, savedVarsVersion, nil, defaults, profile)
+                local legacyAccountWideLeaf = GetRawAccountWideLeaf(LUIE.SVName, profile, displayName)
+                local legacyModuleTable = legacyAccountWideLeaf and legacyAccountWideLeaf[moduleKey]
+                if legacyModuleTable and type(legacyModuleTable) == "table" then
+                    ShallowMergeTableSkipVersion(moduleSavedVars, legacyModuleTable)
+                    legacyAccountWideLeaf[moduleKey] = nil
                 end
             end
         end
     end
 end
 
---- @param luiRoot table
+--- @param coreSavedVarsRoot table
 --- @param profile string
 --- @param displayName string
---- @param charSpecific boolean
+--- @param isCharacterSpecific boolean
 --- @return integer
-local function CountLegacyModuleNamespacesInLuiESVProfile(luiRoot, profile, displayName, charSpecific)
-    local displayRoot = luiRoot and luiRoot[profile] and luiRoot[profile][displayName]
+local function CountLegacyModuleNamespacesInLuiESVProfile(coreSavedVarsRoot, profile, displayName, isCharacterSpecific)
+    local displayRoot = coreSavedVarsRoot and coreSavedVarsRoot[profile] and coreSavedVarsRoot[profile][displayName]
     if not displayRoot then
         return 0
     end
-    local count = 0
-    local function countBucket(bucket)
+    local namespaceCount = 0
+    local function CountModuleNamespacesInBucket(bucket)
         if type(bucket) ~= "table" then
             return
         end
         for _, moduleKey in ipairs(LUIE.ModuleSavedVarNamespaceKeys) do
             if bucket[moduleKey] ~= nil then
-                count = count + 1
+                namespaceCount = namespaceCount + 1
             end
         end
     end
-    if charSpecific then
-        for charKey, charBucket in pairs(displayRoot) do
-            if charKey ~= "$AccountWide" and type(charBucket) == "table" then
-                countBucket(charBucket)
+    if isCharacterSpecific then
+        for characterKey, characterBucket in pairs(displayRoot) do
+            if characterKey ~= "$AccountWide" and type(characterBucket) == "table" then
+                CountModuleNamespacesInBucket(characterBucket)
             end
         end
     else
-        countBucket(displayRoot["$AccountWide"])
+        CountModuleNamespacesInBucket(displayRoot["$AccountWide"])
     end
-    return count
+    return namespaceCount
 end
 
 --- After core `LUIE.SV` exists: move each module namespace from `LUIESV` into its own global, then clear the old namespace key.
@@ -240,13 +285,13 @@ function LUIE.MigrateSplitModuleSavedVarsFromLuiESV()
     end
 
     local profile = LUIE.SavedVarsProfile or LUIE.LegacySavedVarsProfile
-    local dn = GetDisplayName()
-    local charSpecific = LUIE.IsCharacterSpecificSavedVarsEnabled()
-    local ver = LUIE.SVVer
+    local displayName = GetDisplayName()
+    local isCharacterSpecific = LUIE.IsCharacterSpecificSavedVarsEnabled()
+    local savedVarsVersion = LUIE.SVVer
     local moduleDefaults = BuildModuleDefaultsLookup()
-    local luiRoot = _G[LUIE.SVName]
+    local coreSavedVarsRoot = _G[LUIE.SVName]
 
-    MigrateModuleNamespacesFromLuiESVProfile(luiRoot, profile, charSpecific, ver, moduleDefaults, dn)
+    MigrateModuleNamespacesFromLuiESVProfile(coreSavedVarsRoot, profile, isCharacterSpecific, savedVarsVersion, moduleDefaults, displayName)
 
     LUIE.MarkMigrationDone("split_module_saved_vars_v1")
 end
@@ -260,27 +305,27 @@ function LUIE.RepairSplitModuleSavedVarsFromLegacy()
         return
     end
 
-    local luiRoot = _G[LUIE.SVName]
-    if not luiRoot then
+    local coreSavedVarsRoot = _G[LUIE.SVName]
+    if not coreSavedVarsRoot then
         return
     end
 
-    local charSpecific = LUIE.IsCharacterSpecificSavedVarsEnabled()
-    local ver = LUIE.SVVer
-    local dn = GetDisplayName()
+    local isCharacterSpecific = LUIE.IsCharacterSpecificSavedVarsEnabled()
+    local savedVarsVersion = LUIE.SVVer
+    local displayName = GetDisplayName()
     local moduleDefaults = BuildModuleDefaultsLookup()
-    local world = LUIE.SavedVarsProfile or LUIE.LegacySavedVarsProfile
-    local legacy = LUIE.LegacySavedVarsProfile
+    local worldProfile = LUIE.SavedVarsProfile or LUIE.LegacySavedVarsProfile
+    local legacyProfile = LUIE.LegacySavedVarsProfile
 
-    MigrateModuleNamespacesFromLuiESVProfile(luiRoot, world, charSpecific, ver, moduleDefaults, dn)
-    if legacy ~= world then
-        MigrateModuleNamespacesFromLuiESVProfile(luiRoot, legacy, charSpecific, ver, moduleDefaults, dn)
+    MigrateModuleNamespacesFromLuiESVProfile(coreSavedVarsRoot, worldProfile, isCharacterSpecific, savedVarsVersion, moduleDefaults, displayName)
+    if legacyProfile ~= worldProfile then
+        MigrateModuleNamespacesFromLuiESVProfile(coreSavedVarsRoot, legacyProfile, isCharacterSpecific, savedVarsVersion, moduleDefaults, displayName)
     end
 
-    if CountLegacyModuleNamespacesInLuiESVProfile(luiRoot, world, dn, charSpecific) > 0 then
+    if CountLegacyModuleNamespacesInLuiESVProfile(coreSavedVarsRoot, worldProfile, displayName, isCharacterSpecific) > 0 then
         return
     end
-    if legacy ~= world and CountLegacyModuleNamespacesInLuiESVProfile(luiRoot, legacy, dn, charSpecific) > 0 then
+    if legacyProfile ~= worldProfile and CountLegacyModuleNamespacesInLuiESVProfile(coreSavedVarsRoot, legacyProfile, displayName, isCharacterSpecific) > 0 then
         return
     end
 
@@ -293,17 +338,17 @@ function LUIE.LuiESVLegacyModuleNamespacesEmptyForDisplay(displayName)
     if not LUIE.SV then
         return true
     end
-    local luiRoot = _G[LUIE.SVName]
-    if not luiRoot then
+    local coreSavedVarsRoot = _G[LUIE.SVName]
+    if not coreSavedVarsRoot then
         return true
     end
-    local charSpecific = LUIE.IsCharacterSpecificSavedVarsEnabled()
-    local world = LUIE.SavedVarsProfile or LUIE.LegacySavedVarsProfile
-    local legacy = LUIE.LegacySavedVarsProfile
-    if CountLegacyModuleNamespacesInLuiESVProfile(luiRoot, world, displayName, charSpecific) > 0 then
+    local isCharacterSpecific = LUIE.IsCharacterSpecificSavedVarsEnabled()
+    local worldProfile = LUIE.SavedVarsProfile or LUIE.LegacySavedVarsProfile
+    local legacyProfile = LUIE.LegacySavedVarsProfile
+    if CountLegacyModuleNamespacesInLuiESVProfile(coreSavedVarsRoot, worldProfile, displayName, isCharacterSpecific) > 0 then
         return false
     end
-    if legacy ~= world and CountLegacyModuleNamespacesInLuiESVProfile(luiRoot, legacy, displayName, charSpecific) > 0 then
+    if legacyProfile ~= worldProfile and CountLegacyModuleNamespacesInLuiESVProfile(coreSavedVarsRoot, legacyProfile, displayName, isCharacterSpecific) > 0 then
         return false
     end
     return true
@@ -316,45 +361,45 @@ function LUIE.SavedVarsRawLeafNonVersionKeyCount(leaf)
     if type(leaf) ~= "table" then
         return 0
     end
-    local n = 0
-    for k in pairs(leaf) do
-        if k ~= "version" then
-            n = n + 1
+    local nonVersionKeyCount = 0
+    for key in pairs(leaf) do
+        if key ~= "version" and key ~= LAST_CHARACTER_NAME_KEY then
+            nonVersionKeyCount = nonVersionKeyCount + 1
         end
     end
-    return n
+    return nonVersionKeyCount
 end
 
 --- Print SavedVariables migration diagnostics to chat (`/luie svstatus`).
 function LUIE.PrintSavedVariablesMigrationStatus()
-    local mig = LUIE.SV and LUIE.SV.Migrations
-    local function mkey(k)
-        return mig and mig[k] == true and "true" or "false"
+    local migrations = LUIE.SV and LUIE.SV.Migrations
+    local function GetMigrationFlagText(migrationKey)
+        return migrations and migrations[migrationKey] == true and "true" or "false"
     end
 
-    local world = LUIE.SavedVarsProfile or LUIE.LegacySavedVarsProfile
-    local legacy = LUIE.LegacySavedVarsProfile
-    local dn = GetDisplayName()
-    local charSpec = LUIE.IsCharacterSpecificSavedVarsEnabled()
+    local worldProfile = LUIE.SavedVarsProfile or LUIE.LegacySavedVarsProfile
+    local legacyProfile = LUIE.LegacySavedVarsProfile
+    local displayName = GetDisplayName()
+    local isCharacterSpecific = LUIE.IsCharacterSpecificSavedVarsEnabled()
 
     LUIE.ChatOutput:Print(GetString(LUIE_STRING_SV_STATUS_HEADER), true)
-    LUIE.ChatOutput:Print(zo_strformat(GetString(LUIE_STRING_SV_STATUS_WORLD_PROFILE), tostring(world)), true)
-    LUIE.ChatOutput:Print(zo_strformat(GetString(LUIE_STRING_SV_STATUS_DISPLAY_NAME), dn), true)
-    LUIE.ChatOutput:Print(zo_strformat(GetString(LUIE_STRING_SV_STATUS_CHAR_SPECIFIC), tostring(charSpec)), true)
-    LUIE.ChatOutput:Print(zo_strformat(GetString(LUIE_STRING_SV_STATUS_SPLIT_V1), mkey("split_module_saved_vars_v1")), true)
-    LUIE.ChatOutput:Print(zo_strformat(GetString(LUIE_STRING_SV_STATUS_SPLIT_V2), mkey("split_module_saved_vars_v2")), true)
-    LUIE.ChatOutput:Print(zo_strformat(GetString(LUIE_STRING_SV_STATUS_PRUNED_V1), mkey("lui_pruned_legacy_default_profile_v1")), true)
+    LUIE.ChatOutput:Print(zo_strformat(GetString(LUIE_STRING_SV_STATUS_WORLD_PROFILE), tostring(worldProfile)), true)
+    LUIE.ChatOutput:Print(zo_strformat(GetString(LUIE_STRING_SV_STATUS_DISPLAY_NAME), displayName), true)
+    LUIE.ChatOutput:Print(zo_strformat(GetString(LUIE_STRING_SV_STATUS_CHAR_SPECIFIC), tostring(isCharacterSpecific)), true)
+    LUIE.ChatOutput:Print(zo_strformat(GetString(LUIE_STRING_SV_STATUS_SPLIT_V1), GetMigrationFlagText("split_module_saved_vars_v1")), true)
+    LUIE.ChatOutput:Print(zo_strformat(GetString(LUIE_STRING_SV_STATUS_SPLIT_V2), GetMigrationFlagText("split_module_saved_vars_v2")), true)
+    LUIE.ChatOutput:Print(zo_strformat(GetString(LUIE_STRING_SV_STATUS_PRUNED_V1), GetMigrationFlagText("lui_pruned_legacy_default_profile_v1")), true)
 
-    local luiRoot = _G[LUIE.SVName]
-    if type(luiRoot) == "table" then
-        local hasDefault = luiRoot[legacy] ~= nil and luiRoot[legacy][dn] ~= nil
-        local hasWorld = luiRoot[world] ~= nil and luiRoot[world][dn] ~= nil
-        LUIE.ChatOutput:Print(zo_strformat(GetString(LUIE_STRING_SV_STATUS_DEFAULT_EXISTS), tostring(hasDefault)), true)
-        LUIE.ChatOutput:Print(zo_strformat(GetString(LUIE_STRING_SV_STATUS_WORLD_EXISTS), tostring(world), tostring(hasWorld)), true)
-        local cDef = CountLegacyModuleNamespacesInLuiESVProfile(luiRoot, legacy, dn, charSpec)
-        local cWorld = CountLegacyModuleNamespacesInLuiESVProfile(luiRoot, world, dn, charSpec)
-        LUIE.ChatOutput:Print(zo_strformat(GetString(LUIE_STRING_SV_STATUS_LEGACY_NS_DEFAULT), tostring(cDef)), true)
-        LUIE.ChatOutput:Print(zo_strformat(GetString(LUIE_STRING_SV_STATUS_LEGACY_NS_WORLD), tostring(cWorld)), true)
+    local coreSavedVarsRoot = _G[LUIE.SVName]
+    if type(coreSavedVarsRoot) == "table" then
+        local hasLegacyProfileBranch = coreSavedVarsRoot[legacyProfile] ~= nil and coreSavedVarsRoot[legacyProfile][displayName] ~= nil
+        local hasWorldProfileBranch = coreSavedVarsRoot[worldProfile] ~= nil and coreSavedVarsRoot[worldProfile][displayName] ~= nil
+        LUIE.ChatOutput:Print(zo_strformat(GetString(LUIE_STRING_SV_STATUS_DEFAULT_EXISTS), tostring(hasLegacyProfileBranch)), true)
+        LUIE.ChatOutput:Print(zo_strformat(GetString(LUIE_STRING_SV_STATUS_WORLD_EXISTS), tostring(worldProfile), tostring(hasWorldProfileBranch)), true)
+        local legacyProfileNamespaceCount = CountLegacyModuleNamespacesInLuiESVProfile(coreSavedVarsRoot, legacyProfile, displayName, isCharacterSpecific)
+        local worldProfileNamespaceCount = CountLegacyModuleNamespacesInLuiESVProfile(coreSavedVarsRoot, worldProfile, displayName, isCharacterSpecific)
+        LUIE.ChatOutput:Print(zo_strformat(GetString(LUIE_STRING_SV_STATUS_LEGACY_NS_DEFAULT), tostring(legacyProfileNamespaceCount)), true)
+        LUIE.ChatOutput:Print(zo_strformat(GetString(LUIE_STRING_SV_STATUS_LEGACY_NS_WORLD), tostring(worldProfileNamespaceCount)), true)
     else
         LUIE.ChatOutput:Print(GetString(LUIE_STRING_SV_STATUS_ROOT_MISSING), true)
     end
@@ -363,13 +408,13 @@ function LUIE.PrintSavedVariablesMigrationStatus()
         local globalName = LUIE.ModuleSavedVarNames[moduleKey]
         if globalName then
             local leaf
-            if charSpec then
-                leaf = GetRawCharacterLeaf(globalName, world, dn, GetUnitName("player"))
+            if isCharacterSpecific then
+                leaf = GetRawCharacterLeaf(globalName, worldProfile, displayName, LUIE.GetCharacterSavedVarsKey())
             else
-                leaf = GetRawAccountWideLeaf(globalName, world, dn)
+                leaf = GetRawAccountWideLeaf(globalName, worldProfile, displayName)
             end
-            local n = LUIE.SavedVarsRawLeafNonVersionKeyCount(leaf)
-            LUIE.ChatOutput:Print(zo_strformat(GetString(LUIE_STRING_SV_STATUS_RAW_LEAF_KEYS), globalName, tostring(n)), true)
+            local nonVersionKeyCount = LUIE.SavedVarsRawLeafNonVersionKeyCount(leaf)
+            LUIE.ChatOutput:Print(zo_strformat(GetString(LUIE_STRING_SV_STATUS_RAW_LEAF_KEYS), globalName, tostring(nonVersionKeyCount)), true)
         end
     end
 end
@@ -388,27 +433,27 @@ function LUIE.PruneLegacyLuiESVDefaultProfileBranch()
         return
     end
 
-    local root = _G[LUIE.SVName]
-    if not root then
+    local savedVarsRoot = _G[LUIE.SVName]
+    if not savedVarsRoot then
         return
     end
 
-    local legacy = LUIE.LegacySavedVarsProfile
-    local world = LUIE.SavedVarsProfile or LUIE.LegacySavedVarsProfile
-    local dn = GetDisplayName()
+    local legacyProfile = LUIE.LegacySavedVarsProfile
+    local worldProfile = LUIE.SavedVarsProfile or LUIE.LegacySavedVarsProfile
+    local displayName = GetDisplayName()
 
-    if legacy == world then
+    if legacyProfile == worldProfile then
         LUIE.MarkMigrationDone("lui_pruned_legacy_default_profile_v1")
         return
     end
 
     -- Do not drop the legacy branch unless the megaserver profile has a subtree for this @name (avoids wiping the only copy).
-    if not (root[world] and root[world][dn]) then
+    if not (savedVarsRoot[worldProfile] and savedVarsRoot[worldProfile][displayName]) then
         return
     end
 
-    if root[legacy] and root[legacy][dn] then
-        root[legacy][dn] = nil
+    if savedVarsRoot[legacyProfile] and savedVarsRoot[legacyProfile][displayName] then
+        savedVarsRoot[legacyProfile][displayName] = nil
     end
 
     LUIE.MarkMigrationDone("lui_pruned_legacy_default_profile_v1")
@@ -427,7 +472,7 @@ end
 --- @return table|nil
 function LUIE.GetRawModuleCharacterLeaf(globalName)
     local profile = LUIE.SavedVarsProfile or LUIE.LegacySavedVarsProfile
-    return GetRawCharacterLeaf(globalName, profile, GetDisplayName(), GetUnitName("player"))
+    return GetRawCharacterLeaf(globalName, profile, GetDisplayName(), LUIE.GetCharacterSavedVarsKey())
 end
 
 --- When character profiles were enabled but modules still bound account-wide, module data may only exist on `$AccountWide` split leaves. Seed the current character raw leaf from account-wide for keys not yet present (does not overwrite).
@@ -437,25 +482,25 @@ function LUIE.SeedCharacterModuleSavedVarsFromAccountWide()
     end
 
     local profile = LUIE.SavedVarsProfile or LUIE.LegacySavedVarsProfile
-    local dn = GetDisplayName()
-    local charKey = GetUnitName("player")
+    local displayName = GetDisplayName()
+    local characterKey = LUIE.GetCharacterSavedVarsKey()
 
     for _, moduleKey in ipairs(LUIE.ModuleSavedVarNamespaceKeys) do
         local globalName = LUIE.ModuleSavedVarNames[moduleKey]
         if globalName then
-            local srcAw = GetRawAccountWideLeaf(globalName, profile, dn)
-            if type(srcAw) == "table" and LUIE.SavedVarsRawLeafNonVersionKeyCount(srcAw) > 0 then
-                local charLeaf = GetRawCharacterLeaf(globalName, profile, dn, charKey)
-                local charKeyCount = LUIE.SavedVarsRawLeafNonVersionKeyCount(charLeaf)
-                if charLeaf == nil or charKeyCount == 0 then
-                    local g = _G[globalName]
-                    g[profile] = g[profile] or {}
-                    g[profile][dn] = g[profile][dn] or {}
-                    if charLeaf == nil then
-                        g[profile][dn][charKey] = {}
-                        charLeaf = g[profile][dn][charKey]
+            local accountWideLeaf = GetRawAccountWideLeaf(globalName, profile, displayName)
+            if type(accountWideLeaf) == "table" and LUIE.SavedVarsRawLeafNonVersionKeyCount(accountWideLeaf) > 0 then
+                local characterLeaf = GetRawCharacterLeaf(globalName, profile, displayName, characterKey)
+                local characterLeafKeyCount = LUIE.SavedVarsRawLeafNonVersionKeyCount(characterLeaf)
+                if characterLeaf == nil or characterLeafKeyCount == 0 then
+                    local savedVarsGlobal = _G[globalName]
+                    savedVarsGlobal[profile] = savedVarsGlobal[profile] or {}
+                    savedVarsGlobal[profile][displayName] = savedVarsGlobal[profile][displayName] or {}
+                    if characterLeaf == nil then
+                        savedVarsGlobal[profile][displayName][characterKey] = {}
+                        characterLeaf = savedVarsGlobal[profile][displayName][characterKey]
                     end
-                    ShallowMergeTableSkipVersion(charLeaf, srcAw)
+                    ShallowMergeTableSkipVersion(characterLeaf, accountWideLeaf)
                 end
             end
         end
@@ -482,47 +527,47 @@ function LUIE.MigrateChatOutputToCore()
     end
 
     LUIE.SV.ChatOutput = LUIE.SV.ChatOutput or {}
-    local dest = LUIE.SV.ChatOutput
+    local chatOutputSettings = LUIE.SV.ChatOutput
 
     local globalName = LUIE.ModuleSavedVarNames.ChatAnnouncements
-    local src = LUIE.GetRawModuleAccountWideLeaf(globalName)
+    local legacyChatSettings = LUIE.GetRawModuleAccountWideLeaf(globalName)
     if LUIE.IsCharacterSpecificSavedVarsEnabled() then
-        local charSrc = LUIE.GetRawModuleCharacterLeaf(globalName)
-        if charSrc then
-            src = charSrc
+        local characterChatSettings = LUIE.GetRawModuleCharacterLeaf(globalName)
+        if characterChatSettings then
+            legacyChatSettings = characterChatSettings
         end
     end
 
-    if type(src) == "table" then
+    if type(legacyChatSettings) == "table" then
         for _, key in ipairs(CHAT_OUTPUT_MIGRATION_KEYS) do
-            if src[key] ~= nil then
-                dest[key] = src[key]
+            if legacyChatSettings[key] ~= nil then
+                chatOutputSettings[key] = legacyChatSettings[key]
             end
         end
-        if type(src.ChatTab) == "table" then
-            dest.ChatTab = dest.ChatTab or {}
-            ZO_DeepTableCopy(src.ChatTab, dest.ChatTab)
+        if type(legacyChatSettings.ChatTab) == "table" then
+            chatOutputSettings.ChatTab = chatOutputSettings.ChatTab or {}
+            ZO_DeepTableCopy(legacyChatSettings.ChatTab, chatOutputSettings.ChatTab)
         end
-        if type(src.TimeStampColor) == "table" then
-            dest.TimeStampColor = { unpack(src.TimeStampColor) }
+        if type(legacyChatSettings.TimeStampColor) == "table" then
+            chatOutputSettings.TimeStampColor = { unpack(legacyChatSettings.TimeStampColor) }
         end
-        if type(src.Social) == "table" then
-            dest.Social = dest.Social or {}
-            if src.Social.FriendStatusCA ~= nil then
-                dest.Social.FriendStatusCA = src.Social.FriendStatusCA
+        if type(legacyChatSettings.Social) == "table" then
+            chatOutputSettings.Social = chatOutputSettings.Social or {}
+            if legacyChatSettings.Social.FriendStatusCA ~= nil then
+                chatOutputSettings.Social.FriendStatusCA = legacyChatSettings.Social.FriendStatusCA
             end
-            if src.Social.FriendIgnoreCA ~= nil then
-                dest.Social.FriendIgnoreCA = src.Social.FriendIgnoreCA
+            if legacyChatSettings.Social.FriendIgnoreCA ~= nil then
+                chatOutputSettings.Social.FriendIgnoreCA = legacyChatSettings.Social.FriendIgnoreCA
             end
         end
     end
 
-    dest.Social = dest.Social or {}
-    if dest.Social.FriendStatusCA == nil then
-        dest.Social.FriendStatusCA = LUIE.Defaults.ChatOutput.Social.FriendStatusCA
+    chatOutputSettings.Social = chatOutputSettings.Social or {}
+    if chatOutputSettings.Social.FriendStatusCA == nil then
+        chatOutputSettings.Social.FriendStatusCA = LUIE.Defaults.ChatOutput.Social.FriendStatusCA
     end
-    if dest.Social.FriendIgnoreCA == nil then
-        dest.Social.FriendIgnoreCA = LUIE.Defaults.ChatOutput.Social.FriendIgnoreCA
+    if chatOutputSettings.Social.FriendIgnoreCA == nil then
+        chatOutputSettings.Social.FriendIgnoreCA = LUIE.Defaults.ChatOutput.Social.FriendIgnoreCA
     end
 
     LUIE.MarkMigrationDone("chat_output_to_core")
@@ -534,38 +579,38 @@ function LUIE.MigrateTempSlashAlertsToChatAnnouncements()
         return
     end
 
-    local core = LUIE.GetCoreAccountWideRawTable()
+    local coreAccountWideTable = LUIE.GetCoreAccountWideRawTable()
     local globalName = LUIE.ModuleSavedVarNames.ChatAnnouncements
     local profile = LUIE.SavedVarsProfile or LUIE.LegacySavedVarsProfile
     local defaults = LUIE.ChatAnnouncements.Defaults
-    local dest
+    local chatAnnouncementsSavedVars
     if LUIE.IsCharacterSpecificSavedVarsEnabled() then
-        dest = ZO_SavedVars:New(globalName, LUIE.SVVer, nil, defaults, profile)
+        chatAnnouncementsSavedVars = LUIE.CreateCharacterSavedVars(globalName, defaults, profile)
     else
-        dest = ZO_SavedVars:NewAccountWide(globalName, LUIE.SVVer, nil, defaults, profile)
+        chatAnnouncementsSavedVars = ZO_SavedVars:NewAccountWide(globalName, LUIE.SVVer, nil, defaults, profile)
     end
 
-    dest.Notify = dest.Notify or {}
-    local notify = dest.Notify
+    chatAnnouncementsSavedVars.Notify = chatAnnouncementsSavedVars.Notify or {}
+    local notifySettings = chatAnnouncementsSavedVars.Notify
 
-    if core.TempAlertHome == true then
-        notify.SlashHomeAlert = true
-        notify.SlashHomeCA = true
+    if coreAccountWideTable.TempAlertHome == true then
+        notifySettings.SlashHomeAlert = true
+        notifySettings.SlashHomeCA = true
     end
-    if core.TempAlertCampaign == true then
-        notify.SlashCampaignAlert = true
-        notify.SlashCampaignCA = true
-        notify.CampaignQueueAlert = true
-        notify.CampaignQueueCA = true
+    if coreAccountWideTable.TempAlertCampaign == true then
+        notifySettings.SlashCampaignAlert = true
+        notifySettings.SlashCampaignCA = true
+        notifySettings.CampaignQueueAlert = true
+        notifySettings.CampaignQueueCA = true
     end
-    if core.TempAlertOutfit == true then
-        notify.OutfitEquipAlert = true
-        notify.OutfitEquipCA = true
+    if coreAccountWideTable.TempAlertOutfit == true then
+        notifySettings.OutfitEquipAlert = true
+        notifySettings.OutfitEquipCA = true
     end
 
-    core.TempAlertHome = nil
-    core.TempAlertCampaign = nil
-    core.TempAlertOutfit = nil
+    coreAccountWideTable.TempAlertHome = nil
+    coreAccountWideTable.TempAlertCampaign = nil
+    coreAccountWideTable.TempAlertOutfit = nil
     if LUIE.SV then
         LUIE.SV.TempAlertHome = nil
         LUIE.SV.TempAlertCampaign = nil

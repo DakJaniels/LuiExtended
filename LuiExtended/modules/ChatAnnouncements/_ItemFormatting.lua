@@ -8,6 +8,8 @@ local LUIE = LUIE
 
 --- @class (partial) LUIE.ChatAnnouncements
 local ChatAnnouncements = LUIE.ChatAnnouncements
+local GetString = GetString
+local zo_strformat = zo_strformat
 
 local itemFormatStrText1Text2ItemstyleFormat = GetString(SI_ITEM_FORMAT_STR_TEXT1_TEXT2_ITEMSTYLE)
 local itemFormatStrText1Text2Format = GetString(SI_ITEM_FORMAT_STR_TEXT1_TEXT2)
@@ -122,6 +124,16 @@ function ChatAnnouncements.GetItemLinkSetCollectionStatus(itemLink)
                 return 1
             end
         end
+        local itemUseType = GetItemLinkItemUseType(itemLink)
+        if itemUseType == ITEM_USE_TYPE_RECIPE then
+            return IsItemLinkRecipeKnown(itemLink) and 2 or 1
+        elseif itemUseType == ITEM_USE_TYPE_BOOK and IsItemLinkBookPartOfCollection(itemLink) then
+            return IsItemLinkBookKnown(itemLink) and 2 or 1
+        elseif itemUseType == ITEM_USE_TYPE_CRAFTED_ABILITY then
+            return IsCraftedAbilityUnlocked(GetItemLinkItemUseReferenceId(itemLink)) and 2 or 1
+        elseif itemUseType == ITEM_USE_TYPE_CRAFTED_ABILITY_SCRIPT then
+            return IsCraftedAbilityScriptUnlocked(GetItemLinkItemUseReferenceId(itemLink)) and 2 or 1
+        end
         return 0
     end
 end
@@ -129,7 +141,7 @@ end
 --- @param itemLink string
 --- @return string
 function ChatAnnouncements.GetFormattedCollectionStatusIcon(itemLink)
-    if not ChatAnnouncements.SV.Inventory.LootShowCollectionStatus or not itemLink or itemLink == "" then
+    if not ChatAnnouncements.SV.Inventory.LootShowCollectionStatus then
         return ""
     end
     local status = ChatAnnouncements.GetItemLinkSetCollectionStatus(itemLink)
@@ -272,12 +284,11 @@ end
 --- @param logPrefix string
 --- @param gainOrLoss integer
 --- @param groupLoot boolean
---- @param showCollectionStatus boolean|nil
 --- @return string itemString
 --- @return string formattedTotal
 --- @return string formattedRecipient
 --- @return string color
-function ChatAnnouncements.BuildLootItemDisplayString(icon, stack, itemType, itemLink, receivedBy, logPrefix, gainOrLoss, groupLoot, showCollectionStatus)
+function ChatAnnouncements.BuildLootItemDisplayString(icon, stack, itemType, itemLink, receivedBy, logPrefix, gainOrLoss, groupLoot)
     local formattedIcon = (ChatAnnouncements.SV.Inventory.LootIcons and icon ~= "") and zo_strformat("<<1>> ", zo_iconFormat(icon, 16, 16)) or ""
     local color = ChatAnnouncements.GetLootGainOrLossColorHex(gainOrLoss)
     local formattedRecipient = ChatAnnouncements.FormatLootRecipient(receivedBy)
@@ -308,7 +319,7 @@ function ChatAnnouncements.BuildLootItemDisplayString(icon, stack, itemType, ite
         end
     end
 
-    local formattedCollectionStatus = (showCollectionStatus and ChatAnnouncements.GetFormattedCollectionStatusIcon(itemLink)) or ""
+    local formattedCollectionStatus = ChatAnnouncements.GetFormattedCollectionStatusIcon(itemLink)
     local itemString = string_format("%s%s%s%s%s%s%s%s", formattedIcon, formattedCollectionStatus, itemLink, formattedQuantity, formattedArmorType, formattedTrait, formattedStyle, formattedItemType)
 
     return itemString, formattedTotal, formattedRecipient, color

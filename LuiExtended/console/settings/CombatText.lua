@@ -17,6 +17,9 @@ local LHAS = LibHarvensAddonSettings
 
 local type, pairs = type, pairs
 local zo_strformat = zo_strformat
+local GetString = GetString
+local ipairs = ipairs
+local zo_clamp = zo_clamp
 
 local animationTypeLabels =
 {
@@ -2145,20 +2148,20 @@ function CombatText.CreateConsoleSettings()
         settings[#settings + 1] = SettingsAPI:ConsoleFontDeferLabelSetting()
 
         settings[#settings + 1] = SettingsAPI:CreateOptionSelectButton(
-        {
-            kind = "face",
-            label = GetString(LUIE_STRING_LAM_FONT),
-            tooltip = GetString(LUIE_STRING_LAM_CT_FONT_FACE_TP),
-            items = fontItems,
-            getFunction = function ()
-                return SettingsAPI:LHASDropdownGetData(Settings.fontFace)
-            end,
-            setFunction = function (combobox, value, item)
-                Settings.fontFace = item.data or item.name or value
-                SettingsAPI:MarkFontDeferred("combatText")
-            end,
-            default = SettingsAPI:LHASDropdownGetData(Defaults.fontFace)
-        })
+            {
+                kind = "face",
+                label = GetString(LUIE_STRING_LAM_FONT),
+                tooltip = GetString(LUIE_STRING_LAM_CT_FONT_FACE_TP),
+                items = fontItems,
+                getFunction = function ()
+                    return SettingsAPI:LHASDropdownGetData(Settings.fontFace)
+                end,
+                setFunction = function (combobox, value, item)
+                    Settings.fontFace = item.data or item.name or value
+                    SettingsAPI:MarkFontDeferred("combatText")
+                end,
+                default = SettingsAPI:LHASDropdownGetData(Defaults.fontFace)
+            })
 
         settings[#settings + 1] =
         {
@@ -2180,20 +2183,20 @@ function CombatText.CreateConsoleSettings()
         }
 
         settings[#settings + 1] = SettingsAPI:CreateOptionSelectButton(
-        {
-            kind = "style",
-            label = GetString(LUIE_STRING_LAM_FONT_STYLE),
-            tooltip = GetString(LUIE_STRING_LAM_CT_FONT_STYLE_TP),
-            items = fontStyleItems,
-            getFunction = function ()
-                return SettingsAPI:LHASDropdownGetData(Settings.fontStyle)
-            end,
-            setFunction = function (combobox, value, item)
-                Settings.fontStyle = item.data
-                SettingsAPI:MarkFontDeferred("combatText")
-            end,
-            default = SettingsAPI:LHASDropdownGetData(Defaults.fontStyle)
-        })
+            {
+                kind = "style",
+                label = GetString(LUIE_STRING_LAM_FONT_STYLE),
+                tooltip = GetString(LUIE_STRING_LAM_CT_FONT_STYLE_TP),
+                items = fontStyleItems,
+                getFunction = function ()
+                    return SettingsAPI:LHASDropdownGetData(Settings.fontStyle)
+                end,
+                setFunction = function (combobox, value, item)
+                    Settings.fontStyle = item.data
+                    SettingsAPI:MarkFontDeferred("combatText")
+                end,
+                default = SettingsAPI:LHASDropdownGetData(Defaults.fontStyle)
+            })
     end)
 
     -- Build Animation Options Section

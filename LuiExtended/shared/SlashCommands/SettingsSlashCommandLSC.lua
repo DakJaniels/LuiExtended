@@ -8,6 +8,7 @@ local LUIE = LUIE
 --- @class (partial) LUIE.SlashCommandRegistry
 local SlashCommandRegistry = LUIE.SlashCommandRegistry
 local slashCommandRegistrationNamespace = SlashCommandRegistry.RegistrationNamespace
+local GetString = GetString
 
 local PANEL_SLASH_COMMANDS =
 {
@@ -81,6 +82,7 @@ function SlashCommandRegistry.WrapModuleExtraSlashCommands()
     end
     if LUIE.SV.UnitFrames_Enabled then
         SlashCommandRegistry.WrapExisting(slashCommandRegistrationNamespace.ModuleExtra, "/luiefoodbuff", GetString(LUIE_STRING_LSC_LUIEFOODBUFF))
+        SlashCommandRegistry.WrapExisting(slashCommandRegistrationNamespace.ModuleExtra, "/luieaddpets", GetString(LUIE_STRING_LSC_LUIEADDPETS))
     end
 end
 

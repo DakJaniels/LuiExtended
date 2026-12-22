@@ -23,6 +23,19 @@ local ACTION_RESULT_AREA_EFFECT = 669966
 
 -- Load LibHarvensAddonSettings
 local LHAS = LibHarvensAddonSettings
+local GetString = GetString
+local ACTION_RESULT_CHARMED = ACTION_RESULT_CHARMED
+local ACTION_RESULT_DISORIENTED = ACTION_RESULT_DISORIENTED
+local ACTION_RESULT_FEARED = ACTION_RESULT_FEARED
+local ACTION_RESULT_IMMUNE = ACTION_RESULT_IMMUNE
+local ACTION_RESULT_KNOCKBACK = ACTION_RESULT_KNOCKBACK
+local ACTION_RESULT_LEVITATED = ACTION_RESULT_LEVITATED
+local ACTION_RESULT_ROOTED = ACTION_RESULT_ROOTED
+local ACTION_RESULT_SILENCED = ACTION_RESULT_SILENCED
+local ACTION_RESULT_SNARED = ACTION_RESULT_SNARED
+local ACTION_RESULT_STAGGERED = ACTION_RESULT_STAGGERED
+local ACTION_RESULT_STUNNED = ACTION_RESULT_STUNNED
+local GuiRoot = GuiRoot
 
 function CombatInfo.CreateConsoleSettings()
     local Defaults = CombatInfo.Defaults
@@ -251,24 +264,24 @@ function CombatInfo.CreateConsoleSettings()
         }
 
         settings[#settings + 1] = SettingsAPI:CreateOptionSelectButton(
-        {
-            kind = "face",
-            label = GetString(LUIE_STRING_LAM_FONT),
-            tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_FONTFACE_TP),
-            items = fontItems,
-            getFunction = function ()
-                return Settings.alerts.toggles.alertFontFace
-            end,
-            setFunction = function (combobox, value, item)
-                Settings.alerts.toggles.alertFontFace = item.data
-                SettingsAPI:MarkFontDeferred("combatInfo")
-                AbilityAlerts.ResetAlertSize()
-            end,
-            disable = function ()
-                return not Settings.alerts.toggles.alertEnable
-            end,
-            default = Defaults.alerts.toggles.alertFontFace
-        })
+            {
+                kind = "face",
+                label = GetString(LUIE_STRING_LAM_FONT),
+                tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_FONTFACE_TP),
+                items = fontItems,
+                getFunction = function ()
+                    return Settings.alerts.toggles.alertFontFace
+                end,
+                setFunction = function (combobox, value, item)
+                    Settings.alerts.toggles.alertFontFace = item.data
+                    SettingsAPI:MarkFontDeferred("combatInfo")
+                    AbilityAlerts.ResetAlertSize()
+                end,
+                disable = function ()
+                    return not Settings.alerts.toggles.alertEnable
+                end,
+                default = Defaults.alerts.toggles.alertFontFace
+            })
 
         settings[#settings + 1] =
         {
@@ -294,30 +307,30 @@ function CombatInfo.CreateConsoleSettings()
         }
 
         settings[#settings + 1] = SettingsAPI:CreateOptionSelectButton(
-        {
-            kind = "style",
-            label = GetString(LUIE_STRING_LAM_FONT_STYLE),
-            tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_FONTSTYLE_TP),
-            items = fontStyleItems,
-            getFunction = function ()
-                local value = Settings.alerts.toggles.alertFontStyle
-                for i, choiceValue in ipairs(LUIE.FONT_STYLE_CHOICES_VALUES) do
-                    if choiceValue == value then
-                        return LUIE.FONT_STYLE_CHOICES[i]
+            {
+                kind = "style",
+                label = GetString(LUIE_STRING_LAM_FONT_STYLE),
+                tooltip = GetString(LUIE_STRING_LAM_CI_ALERT_FONTSTYLE_TP),
+                items = fontStyleItems,
+                getFunction = function ()
+                    local value = Settings.alerts.toggles.alertFontStyle
+                    for i, choiceValue in ipairs(LUIE.FONT_STYLE_CHOICES_VALUES) do
+                        if choiceValue == value then
+                            return LUIE.FONT_STYLE_CHOICES[i]
+                        end
                     end
-                end
-                return LUIE.FONT_STYLE_CHOICES[1]
-            end,
-            setFunction = function (combobox, value, item)
-                Settings.alerts.toggles.alertFontStyle = item.data
-                SettingsAPI:MarkFontDeferred("combatInfo")
-                AbilityAlerts.ResetAlertSize()
-            end,
-            disable = function ()
-                return not Settings.alerts.toggles.alertEnable
-            end,
-            default = Defaults.alerts.toggles.alertFontStyle
-        })
+                    return LUIE.FONT_STYLE_CHOICES[1]
+                end,
+                setFunction = function (combobox, value, item)
+                    Settings.alerts.toggles.alertFontStyle = item.data
+                    SettingsAPI:MarkFontDeferred("combatInfo")
+                    AbilityAlerts.ResetAlertSize()
+                end,
+                disable = function ()
+                    return not Settings.alerts.toggles.alertEnable
+                end,
+                default = Defaults.alerts.toggles.alertFontStyle
+            })
 
         settings[#settings + 1] =
         {
@@ -1457,21 +1470,21 @@ function CombatInfo.CreateConsoleSettings()
         }
 
         settings[#settings + 1] = SettingsAPI:CreateOptionSelectButton(
-        {
-            label = "  ",
-            title = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_ST),
-            items = soundItems,
-            getFunction = function ()
-                return Settings.alerts.sounds.sound_st
-            end,
-            setFunction = function (combobox, value, item)
-                Settings.alerts.sounds.sound_st = item.data
-                AbilityAlerts.PreviewAlertSound(item.data)
-            end,
-            disable = function ()
-                return not (Settings.alerts.toggles.sound_stEnable and Settings.alerts.toggles.alertEnable)
-            end
-        })
+            {
+                label = "  ",
+                title = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_ST),
+                items = soundItems,
+                getFunction = function ()
+                    return Settings.alerts.sounds.sound_st
+                end,
+                setFunction = function (combobox, value, item)
+                    Settings.alerts.sounds.sound_st = item.data
+                    AbilityAlerts.PreviewAlertSound(item.data)
+                end,
+                disable = function ()
+                    return not (Settings.alerts.toggles.sound_stEnable and Settings.alerts.toggles.alertEnable)
+                end
+            })
 
         -- Sound Options - Single Target CC
         settings[#settings + 1] =
@@ -1492,21 +1505,21 @@ function CombatInfo.CreateConsoleSettings()
         }
 
         settings[#settings + 1] = SettingsAPI:CreateOptionSelectButton(
-        {
-            label = "  ",
-            title = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_ST_CC),
-            items = soundItems,
-            getFunction = function ()
-                return Settings.alerts.sounds.sound_st_cc
-            end,
-            setFunction = function (combobox, value, item)
-                Settings.alerts.sounds.sound_st_cc = item.data
-                AbilityAlerts.PreviewAlertSound(item.data)
-            end,
-            disable = function ()
-                return not (Settings.alerts.toggles.sound_st_ccEnable and Settings.alerts.toggles.alertEnable)
-            end
-        })
+            {
+                label = "  ",
+                title = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_ST_CC),
+                items = soundItems,
+                getFunction = function ()
+                    return Settings.alerts.sounds.sound_st_cc
+                end,
+                setFunction = function (combobox, value, item)
+                    Settings.alerts.sounds.sound_st_cc = item.data
+                    AbilityAlerts.PreviewAlertSound(item.data)
+                end,
+                disable = function ()
+                    return not (Settings.alerts.toggles.sound_st_ccEnable and Settings.alerts.toggles.alertEnable)
+                end
+            })
 
         -- Sound Options - AOE
         settings[#settings + 1] =
@@ -1527,21 +1540,21 @@ function CombatInfo.CreateConsoleSettings()
         }
 
         settings[#settings + 1] = SettingsAPI:CreateOptionSelectButton(
-        {
-            label = "  ",
-            title = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_ST_AOE),
-            items = soundItems,
-            getFunction = function ()
-                return Settings.alerts.sounds.sound_aoe
-            end,
-            setFunction = function (combobox, value, item)
-                Settings.alerts.sounds.sound_aoe = item.data
-                AbilityAlerts.PreviewAlertSound(item.data)
-            end,
-            disable = function ()
-                return not (Settings.alerts.toggles.sound_aoeEnable and Settings.alerts.toggles.alertEnable)
-            end
-        })
+            {
+                label = "  ",
+                title = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_ST_AOE),
+                items = soundItems,
+                getFunction = function ()
+                    return Settings.alerts.sounds.sound_aoe
+                end,
+                setFunction = function (combobox, value, item)
+                    Settings.alerts.sounds.sound_aoe = item.data
+                    AbilityAlerts.PreviewAlertSound(item.data)
+                end,
+                disable = function ()
+                    return not (Settings.alerts.toggles.sound_aoeEnable and Settings.alerts.toggles.alertEnable)
+                end
+            })
 
         -- Sound Options - AOE CC
         settings[#settings + 1] =
@@ -1562,21 +1575,21 @@ function CombatInfo.CreateConsoleSettings()
         }
 
         settings[#settings + 1] = SettingsAPI:CreateOptionSelectButton(
-        {
-            label = "  ",
-            title = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_ST_AOE_CC),
-            items = soundItems,
-            getFunction = function ()
-                return Settings.alerts.sounds.sound_aoe_cc
-            end,
-            setFunction = function (combobox, value, item)
-                Settings.alerts.sounds.sound_aoe_cc = item.data
-                AbilityAlerts.PreviewAlertSound(item.data)
-            end,
-            disable = function ()
-                return not (Settings.alerts.toggles.sound_aoe_ccEnable and Settings.alerts.toggles.alertEnable)
-            end
-        })
+            {
+                label = "  ",
+                title = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_ST_AOE_CC),
+                items = soundItems,
+                getFunction = function ()
+                    return Settings.alerts.sounds.sound_aoe_cc
+                end,
+                setFunction = function (combobox, value, item)
+                    Settings.alerts.sounds.sound_aoe_cc = item.data
+                    AbilityAlerts.PreviewAlertSound(item.data)
+                end,
+                disable = function ()
+                    return not (Settings.alerts.toggles.sound_aoe_ccEnable and Settings.alerts.toggles.alertEnable)
+                end
+            })
 
         -- Sound Options - POWER ATTACK
         settings[#settings + 1] =
@@ -1597,21 +1610,21 @@ function CombatInfo.CreateConsoleSettings()
         }
 
         settings[#settings + 1] = SettingsAPI:CreateOptionSelectButton(
-        {
-            label = "  ",
-            title = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_ST_POWER_ATTACK),
-            items = soundItems,
-            getFunction = function ()
-                return Settings.alerts.sounds.sound_powerattack
-            end,
-            setFunction = function (combobox, value, item)
-                Settings.alerts.sounds.sound_powerattack = item.data
-                AbilityAlerts.PreviewAlertSound(item.data)
-            end,
-            disable = function ()
-                return not (Settings.alerts.toggles.sound_powerattackEnable and Settings.alerts.toggles.alertEnable)
-            end
-        })
+            {
+                label = "  ",
+                title = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_ST_POWER_ATTACK),
+                items = soundItems,
+                getFunction = function ()
+                    return Settings.alerts.sounds.sound_powerattack
+                end,
+                setFunction = function (combobox, value, item)
+                    Settings.alerts.sounds.sound_powerattack = item.data
+                    AbilityAlerts.PreviewAlertSound(item.data)
+                end,
+                disable = function ()
+                    return not (Settings.alerts.toggles.sound_powerattackEnable and Settings.alerts.toggles.alertEnable)
+                end
+            })
 
         -- Sound Options - RADIAL AVOID
         settings[#settings + 1] =
@@ -1632,21 +1645,21 @@ function CombatInfo.CreateConsoleSettings()
         }
 
         settings[#settings + 1] = SettingsAPI:CreateOptionSelectButton(
-        {
-            label = "  ",
-            title = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_ST_RADIAL_AVOID),
-            items = soundItems,
-            getFunction = function ()
-                return Settings.alerts.sounds.sound_radial
-            end,
-            setFunction = function (combobox, value, item)
-                Settings.alerts.sounds.sound_radial = item.data
-                AbilityAlerts.PreviewAlertSound(item.data)
-            end,
-            disable = function ()
-                return not (Settings.alerts.toggles.sound_radialEnable and Settings.alerts.toggles.alertEnable)
-            end
-        })
+            {
+                label = "  ",
+                title = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_ST_RADIAL_AVOID),
+                items = soundItems,
+                getFunction = function ()
+                    return Settings.alerts.sounds.sound_radial
+                end,
+                setFunction = function (combobox, value, item)
+                    Settings.alerts.sounds.sound_radial = item.data
+                    AbilityAlerts.PreviewAlertSound(item.data)
+                end,
+                disable = function ()
+                    return not (Settings.alerts.toggles.sound_radialEnable and Settings.alerts.toggles.alertEnable)
+                end
+            })
 
         -- Sound Options - GROUND TRAVEL
         settings[#settings + 1] =
@@ -1667,21 +1680,21 @@ function CombatInfo.CreateConsoleSettings()
         }
 
         settings[#settings + 1] = SettingsAPI:CreateOptionSelectButton(
-        {
-            label = "  ",
-            title = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_GROUND_TRAVEL),
-            items = soundItems,
-            getFunction = function ()
-                return Settings.alerts.sounds.sound_travel
-            end,
-            setFunction = function (combobox, value, item)
-                Settings.alerts.sounds.sound_travel = item.data
-                AbilityAlerts.PreviewAlertSound(item.data)
-            end,
-            disable = function ()
-                return not (Settings.alerts.toggles.sound_travelEnable and Settings.alerts.toggles.alertEnable)
-            end
-        })
+            {
+                label = "  ",
+                title = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_GROUND_TRAVEL),
+                items = soundItems,
+                getFunction = function ()
+                    return Settings.alerts.sounds.sound_travel
+                end,
+                setFunction = function (combobox, value, item)
+                    Settings.alerts.sounds.sound_travel = item.data
+                    AbilityAlerts.PreviewAlertSound(item.data)
+                end,
+                disable = function ()
+                    return not (Settings.alerts.toggles.sound_travelEnable and Settings.alerts.toggles.alertEnable)
+                end
+            })
 
         -- Sound Options - GROUND TRAVEL CC
         settings[#settings + 1] =
@@ -1702,21 +1715,21 @@ function CombatInfo.CreateConsoleSettings()
         }
 
         settings[#settings + 1] = SettingsAPI:CreateOptionSelectButton(
-        {
-            label = "  ",
-            title = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_GROUND_TRAVEL_CC),
-            items = soundItems,
-            getFunction = function ()
-                return Settings.alerts.sounds.sound_travel_cc
-            end,
-            setFunction = function (combobox, value, item)
-                Settings.alerts.sounds.sound_travel_cc = item.data
-                AbilityAlerts.PreviewAlertSound(item.data)
-            end,
-            disable = function ()
-                return not (Settings.alerts.toggles.sound_travel_ccEnable and Settings.alerts.toggles.alertEnable)
-            end
-        })
+            {
+                label = "  ",
+                title = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_GROUND_TRAVEL_CC),
+                items = soundItems,
+                getFunction = function ()
+                    return Settings.alerts.sounds.sound_travel_cc
+                end,
+                setFunction = function (combobox, value, item)
+                    Settings.alerts.sounds.sound_travel_cc = item.data
+                    AbilityAlerts.PreviewAlertSound(item.data)
+                end,
+                disable = function ()
+                    return not (Settings.alerts.toggles.sound_travel_ccEnable and Settings.alerts.toggles.alertEnable)
+                end
+            })
 
         -- Sound Options - GROUND
         settings[#settings + 1] =
@@ -1737,21 +1750,21 @@ function CombatInfo.CreateConsoleSettings()
         }
 
         settings[#settings + 1] = SettingsAPI:CreateOptionSelectButton(
-        {
-            label = "  ",
-            title = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_GROUND),
-            items = soundItems,
-            getFunction = function ()
-                return Settings.alerts.sounds.sound_ground
-            end,
-            setFunction = function (combobox, value, item)
-                Settings.alerts.sounds.sound_ground = item.data
-                AbilityAlerts.PreviewAlertSound(item.data)
-            end,
-            disable = function ()
-                return not (Settings.alerts.toggles.sound_groundEnable and Settings.alerts.toggles.alertEnable)
-            end
-        })
+            {
+                label = "  ",
+                title = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_GROUND),
+                items = soundItems,
+                getFunction = function ()
+                    return Settings.alerts.sounds.sound_ground
+                end,
+                setFunction = function (combobox, value, item)
+                    Settings.alerts.sounds.sound_ground = item.data
+                    AbilityAlerts.PreviewAlertSound(item.data)
+                end,
+                disable = function ()
+                    return not (Settings.alerts.toggles.sound_groundEnable and Settings.alerts.toggles.alertEnable)
+                end
+            })
 
         -- Sound Options - METEOR
         settings[#settings + 1] =
@@ -1772,21 +1785,21 @@ function CombatInfo.CreateConsoleSettings()
         }
 
         settings[#settings + 1] = SettingsAPI:CreateOptionSelectButton(
-        {
-            label = "  ",
-            title = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_METEOR),
-            items = soundItems,
-            getFunction = function ()
-                return Settings.alerts.sounds.sound_meteor
-            end,
-            setFunction = function (combobox, value, item)
-                Settings.alerts.sounds.sound_meteor = item.data
-                AbilityAlerts.PreviewAlertSound(item.data)
-            end,
-            disable = function ()
-                return not (Settings.alerts.toggles.sound_meteorEnable and Settings.alerts.toggles.alertEnable)
-            end
-        })
+            {
+                label = "  ",
+                title = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_METEOR),
+                items = soundItems,
+                getFunction = function ()
+                    return Settings.alerts.sounds.sound_meteor
+                end,
+                setFunction = function (combobox, value, item)
+                    Settings.alerts.sounds.sound_meteor = item.data
+                    AbilityAlerts.PreviewAlertSound(item.data)
+                end,
+                disable = function ()
+                    return not (Settings.alerts.toggles.sound_meteorEnable and Settings.alerts.toggles.alertEnable)
+                end
+            })
 
         -- Sound Options - UNMIT ST
         settings[#settings + 1] =
@@ -1807,21 +1820,21 @@ function CombatInfo.CreateConsoleSettings()
         }
 
         settings[#settings + 1] = SettingsAPI:CreateOptionSelectButton(
-        {
-            label = "  ",
-            title = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_UNMIT),
-            items = soundItems,
-            getFunction = function ()
-                return Settings.alerts.sounds.sound_unmit_st
-            end,
-            setFunction = function (combobox, value, item)
-                Settings.alerts.sounds.sound_unmit_st = item.data
-                AbilityAlerts.PreviewAlertSound(item.data)
-            end,
-            disable = function ()
-                return not (Settings.alerts.toggles.sound_unmit_stEnable and Settings.alerts.toggles.alertEnable)
-            end
-        })
+            {
+                label = "  ",
+                title = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_UNMIT),
+                items = soundItems,
+                getFunction = function ()
+                    return Settings.alerts.sounds.sound_unmit_st
+                end,
+                setFunction = function (combobox, value, item)
+                    Settings.alerts.sounds.sound_unmit_st = item.data
+                    AbilityAlerts.PreviewAlertSound(item.data)
+                end,
+                disable = function ()
+                    return not (Settings.alerts.toggles.sound_unmit_stEnable and Settings.alerts.toggles.alertEnable)
+                end
+            })
 
         -- Sound Options - UNMIT AOE
         settings[#settings + 1] =
@@ -1842,21 +1855,21 @@ function CombatInfo.CreateConsoleSettings()
         }
 
         settings[#settings + 1] = SettingsAPI:CreateOptionSelectButton(
-        {
-            label = "  ",
-            title = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_UNMIT_AOE),
-            items = soundItems,
-            getFunction = function ()
-                return Settings.alerts.sounds.sound_unmit_aoe
-            end,
-            setFunction = function (combobox, value, item)
-                Settings.alerts.sounds.sound_unmit_aoe = item.data
-                AbilityAlerts.PreviewAlertSound(item.data)
-            end,
-            disable = function ()
-                return not (Settings.alerts.toggles.sound_unmit_aoeEnable and Settings.alerts.toggles.alertEnable)
-            end
-        })
+            {
+                label = "  ",
+                title = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_UNMIT_AOE),
+                items = soundItems,
+                getFunction = function ()
+                    return Settings.alerts.sounds.sound_unmit_aoe
+                end,
+                setFunction = function (combobox, value, item)
+                    Settings.alerts.sounds.sound_unmit_aoe = item.data
+                    AbilityAlerts.PreviewAlertSound(item.data)
+                end,
+                disable = function ()
+                    return not (Settings.alerts.toggles.sound_unmit_aoeEnable and Settings.alerts.toggles.alertEnable)
+                end
+            })
 
         -- Sound Options - POWER DAMAGE
         settings[#settings + 1] =
@@ -1877,21 +1890,21 @@ function CombatInfo.CreateConsoleSettings()
         }
 
         settings[#settings + 1] = SettingsAPI:CreateOptionSelectButton(
-        {
-            label = "  ",
-            title = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_POWER_DAMAGE),
-            items = soundItems,
-            getFunction = function ()
-                return Settings.alerts.sounds.sound_power_damage
-            end,
-            setFunction = function (combobox, value, item)
-                Settings.alerts.sounds.sound_power_damage = item.data
-                AbilityAlerts.PreviewAlertSound(item.data)
-            end,
-            disable = function ()
-                return not (Settings.alerts.toggles.sound_power_damageEnable and Settings.alerts.toggles.alertEnable)
-            end
-        })
+            {
+                label = "  ",
+                title = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_POWER_DAMAGE),
+                items = soundItems,
+                getFunction = function ()
+                    return Settings.alerts.sounds.sound_power_damage
+                end,
+                setFunction = function (combobox, value, item)
+                    Settings.alerts.sounds.sound_power_damage = item.data
+                    AbilityAlerts.PreviewAlertSound(item.data)
+                end,
+                disable = function ()
+                    return not (Settings.alerts.toggles.sound_power_damageEnable and Settings.alerts.toggles.alertEnable)
+                end
+            })
 
         -- Sound Options - POWER DEFENSE
         settings[#settings + 1] =
@@ -1912,21 +1925,21 @@ function CombatInfo.CreateConsoleSettings()
         }
 
         settings[#settings + 1] = SettingsAPI:CreateOptionSelectButton(
-        {
-            label = "  ",
-            title = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_POWER_DEFENSE),
-            items = soundItems,
-            getFunction = function ()
-                return Settings.alerts.sounds.sound_power_buff
-            end,
-            setFunction = function (combobox, value, item)
-                Settings.alerts.sounds.sound_power_buff = item.data
-                AbilityAlerts.PreviewAlertSound(item.data)
-            end,
-            disable = function ()
-                return not (Settings.alerts.toggles.sound_power_buffEnable and Settings.alerts.toggles.alertEnable)
-            end
-        })
+            {
+                label = "  ",
+                title = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_POWER_DEFENSE),
+                items = soundItems,
+                getFunction = function ()
+                    return Settings.alerts.sounds.sound_power_buff
+                end,
+                setFunction = function (combobox, value, item)
+                    Settings.alerts.sounds.sound_power_buff = item.data
+                    AbilityAlerts.PreviewAlertSound(item.data)
+                end,
+                disable = function ()
+                    return not (Settings.alerts.toggles.sound_power_buffEnable and Settings.alerts.toggles.alertEnable)
+                end
+            })
 
         -- Sound Options - SUMMON
         settings[#settings + 1] =
@@ -1947,21 +1960,21 @@ function CombatInfo.CreateConsoleSettings()
         }
 
         settings[#settings + 1] = SettingsAPI:CreateOptionSelectButton(
-        {
-            label = "  ",
-            title = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_SUMMON),
-            items = soundItems,
-            getFunction = function ()
-                return Settings.alerts.sounds.sound_summon
-            end,
-            setFunction = function (combobox, value, item)
-                Settings.alerts.sounds.sound_summon = item.data
-                AbilityAlerts.PreviewAlertSound(item.data)
-            end,
-            disable = function ()
-                return not (Settings.alerts.toggles.sound_summonEnable and Settings.alerts.toggles.alertEnable)
-            end
-        })
+            {
+                label = "  ",
+                title = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_SUMMON),
+                items = soundItems,
+                getFunction = function ()
+                    return Settings.alerts.sounds.sound_summon
+                end,
+                setFunction = function (combobox, value, item)
+                    Settings.alerts.sounds.sound_summon = item.data
+                    AbilityAlerts.PreviewAlertSound(item.data)
+                end,
+                disable = function ()
+                    return not (Settings.alerts.toggles.sound_summonEnable and Settings.alerts.toggles.alertEnable)
+                end
+            })
 
         -- Sound Options - DESTROY
         settings[#settings + 1] =
@@ -1982,21 +1995,21 @@ function CombatInfo.CreateConsoleSettings()
         }
 
         settings[#settings + 1] = SettingsAPI:CreateOptionSelectButton(
-        {
-            label = "  ",
-            title = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_DESTROY),
-            items = soundItems,
-            getFunction = function ()
-                return Settings.alerts.sounds.sound_destroy
-            end,
-            setFunction = function (combobox, value, item)
-                Settings.alerts.sounds.sound_destroy = item.data
-                AbilityAlerts.PreviewAlertSound(item.data)
-            end,
-            disable = function ()
-                return not (Settings.alerts.toggles.sound_destroyEnable and Settings.alerts.toggles.alertEnable)
-            end
-        })
+            {
+                label = "  ",
+                title = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_DESTROY),
+                items = soundItems,
+                getFunction = function ()
+                    return Settings.alerts.sounds.sound_destroy
+                end,
+                setFunction = function (combobox, value, item)
+                    Settings.alerts.sounds.sound_destroy = item.data
+                    AbilityAlerts.PreviewAlertSound(item.data)
+                end,
+                disable = function ()
+                    return not (Settings.alerts.toggles.sound_destroyEnable and Settings.alerts.toggles.alertEnable)
+                end
+            })
 
         -- Sound Options - HEAL
         settings[#settings + 1] =
@@ -2017,21 +2030,21 @@ function CombatInfo.CreateConsoleSettings()
         }
 
         settings[#settings + 1] = SettingsAPI:CreateOptionSelectButton(
-        {
-            label = "  ",
-            title = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_HEAL),
-            items = soundItems,
-            getFunction = function ()
-                return Settings.alerts.sounds.sound_heal
-            end,
-            setFunction = function (combobox, value, item)
-                Settings.alerts.sounds.sound_heal = item.data
-                AbilityAlerts.PreviewAlertSound(item.data)
-            end,
-            disable = function ()
-                return not (Settings.alerts.toggles.sound_healEnable and Settings.alerts.toggles.alertEnable)
-            end
-        })
+            {
+                label = "  ",
+                title = GetString(LUIE_STRING_LAM_CI_ALERT_SOUND_HEAL),
+                items = soundItems,
+                getFunction = function ()
+                    return Settings.alerts.sounds.sound_heal
+                end,
+                setFunction = function (combobox, value, item)
+                    Settings.alerts.sounds.sound_heal = item.data
+                    AbilityAlerts.PreviewAlertSound(item.data)
+                end,
+                disable = function ()
+                    return not (Settings.alerts.toggles.sound_healEnable and Settings.alerts.toggles.alertEnable)
+                end
+            })
     end)
 
     -- Build Crowd Control Tracker Section
@@ -2294,21 +2307,21 @@ function CombatInfo.CreateConsoleSettings()
         }
 
         settings[#settings + 1] = SettingsAPI:CreateOptionSelectButton(
-        {
-            label = "  ",
-            title = GetString(LUIE_STRING_LAM_CI_CCT_SOUND),
-            items = soundItems,
-            getFunction = function ()
-                return Settings.cct.playSoundOption
-            end,
-            setFunction = function (combobox, value, item)
-                Settings.cct.playSoundOption = item.data
-                AbilityAlerts.PreviewAlertSound(item.data)
-            end,
-            disable = function ()
-                return not (Settings.cct.playSound and Settings.cct.enabled)
-            end
-        })
+            {
+                label = "  ",
+                title = GetString(LUIE_STRING_LAM_CI_CCT_SOUND),
+                items = soundItems,
+                getFunction = function ()
+                    return Settings.cct.playSoundOption
+                end,
+                setFunction = function (combobox, value, item)
+                    Settings.cct.playSoundOption = item.data
+                    AbilityAlerts.PreviewAlertSound(item.data)
+                end,
+                disable = function ()
+                    return not (Settings.cct.playSound and Settings.cct.enabled)
+                end
+            })
 
         settings[#settings + 1] =
         {
@@ -2767,21 +2780,21 @@ function CombatInfo.CreateConsoleSettings()
         }
 
         settings[#settings + 1] = SettingsAPI:CreateOptionSelectButton(
-        {
-            label = "  ",
-            title = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_AOE_SOUND), GetString(LUIE_STRING_LAM_CI_CCT_AOE_TIER_PLAYER_ULT)),
-            items = soundItems,
-            getFunction = function ()
-                return Settings.cct.aoePlayerUltimateSound
-            end,
-            setFunction = function (combobox, value, item)
-                Settings.cct.aoePlayerUltimateSound = item.data
-                AbilityAlerts.PreviewAlertSound(item.data)
-            end,
-            disable = function ()
-                return not (Settings.cct.showAoe and Settings.cct.aoePlayerUltimate and Settings.cct.aoePlayerUltimateSoundToggle and Settings.cct.enabled)
-            end
-        })
+            {
+                label = "  ",
+                title = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_AOE_SOUND), GetString(LUIE_STRING_LAM_CI_CCT_AOE_TIER_PLAYER_ULT)),
+                items = soundItems,
+                getFunction = function ()
+                    return Settings.cct.aoePlayerUltimateSound
+                end,
+                setFunction = function (combobox, value, item)
+                    Settings.cct.aoePlayerUltimateSound = item.data
+                    AbilityAlerts.PreviewAlertSound(item.data)
+                end,
+                disable = function ()
+                    return not (Settings.cct.showAoe and Settings.cct.aoePlayerUltimate and Settings.cct.aoePlayerUltimateSoundToggle and Settings.cct.enabled)
+                end
+            })
 
         -- AOE Display Options - Player Normal
         settings[#settings + 1] =
@@ -2820,21 +2833,21 @@ function CombatInfo.CreateConsoleSettings()
         }
 
         settings[#settings + 1] = SettingsAPI:CreateOptionSelectButton(
-        {
-            label = "  ",
-            title = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_AOE_SOUND), GetString(LUIE_STRING_LAM_CI_CCT_AOE_TIER_PLAYER_NORM)),
-            items = soundItems,
-            getFunction = function ()
-                return Settings.cct.aoePlayerNormalSound
-            end,
-            setFunction = function (combobox, value, item)
-                Settings.cct.aoePlayerNormalSound = item.data
-                AbilityAlerts.PreviewAlertSound(item.data)
-            end,
-            disable = function ()
-                return not (Settings.cct.showAoe and Settings.cct.aoePlayerNormal and Settings.cct.aoePlayerNormalSoundToggle and Settings.cct.enabled)
-            end
-        })
+            {
+                label = "  ",
+                title = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_AOE_SOUND), GetString(LUIE_STRING_LAM_CI_CCT_AOE_TIER_PLAYER_NORM)),
+                items = soundItems,
+                getFunction = function ()
+                    return Settings.cct.aoePlayerNormalSound
+                end,
+                setFunction = function (combobox, value, item)
+                    Settings.cct.aoePlayerNormalSound = item.data
+                    AbilityAlerts.PreviewAlertSound(item.data)
+                end,
+                disable = function ()
+                    return not (Settings.cct.showAoe and Settings.cct.aoePlayerNormal and Settings.cct.aoePlayerNormalSoundToggle and Settings.cct.enabled)
+                end
+            })
 
         -- AOE Display Options - Player Set
         settings[#settings + 1] =
@@ -2873,21 +2886,21 @@ function CombatInfo.CreateConsoleSettings()
         }
 
         settings[#settings + 1] = SettingsAPI:CreateOptionSelectButton(
-        {
-            label = "  ",
-            title = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_AOE_SOUND), GetString(LUIE_STRING_LAM_CI_CCT_AOE_TIER_PLAYER_SET)),
-            items = soundItems,
-            getFunction = function ()
-                return Settings.cct.aoePlayerSetSound
-            end,
-            setFunction = function (combobox, value, item)
-                Settings.cct.aoePlayerSetSound = item.data
-                AbilityAlerts.PreviewAlertSound(item.data)
-            end,
-            disable = function ()
-                return not (Settings.cct.showAoe and Settings.cct.aoePlayerSet and Settings.cct.aoePlayerSetSoundToggle and Settings.cct.enabled)
-            end
-        })
+            {
+                label = "  ",
+                title = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_AOE_SOUND), GetString(LUIE_STRING_LAM_CI_CCT_AOE_TIER_PLAYER_SET)),
+                items = soundItems,
+                getFunction = function ()
+                    return Settings.cct.aoePlayerSetSound
+                end,
+                setFunction = function (combobox, value, item)
+                    Settings.cct.aoePlayerSetSound = item.data
+                    AbilityAlerts.PreviewAlertSound(item.data)
+                end,
+                disable = function ()
+                    return not (Settings.cct.showAoe and Settings.cct.aoePlayerSet and Settings.cct.aoePlayerSetSoundToggle and Settings.cct.enabled)
+                end
+            })
 
         -- AOE Display Options - Trap
         settings[#settings + 1] =
@@ -2926,21 +2939,21 @@ function CombatInfo.CreateConsoleSettings()
         }
 
         settings[#settings + 1] = SettingsAPI:CreateOptionSelectButton(
-        {
-            label = "  ",
-            title = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_AOE_SOUND), GetString(LUIE_STRING_LAM_CI_CCT_AOE_TIER_TRAP)),
-            items = soundItems,
-            getFunction = function ()
-                return Settings.cct.aoeTrapsSound
-            end,
-            setFunction = function (combobox, value, item)
-                Settings.cct.aoeTrapsSound = item.data
-                AbilityAlerts.PreviewAlertSound(item.data)
-            end,
-            disable = function ()
-                return not (Settings.cct.showAoe and Settings.cct.aoeTraps and Settings.cct.aoeTrapsSoundToggle and Settings.cct.enabled)
-            end
-        })
+            {
+                label = "  ",
+                title = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_AOE_SOUND), GetString(LUIE_STRING_LAM_CI_CCT_AOE_TIER_TRAP)),
+                items = soundItems,
+                getFunction = function ()
+                    return Settings.cct.aoeTrapsSound
+                end,
+                setFunction = function (combobox, value, item)
+                    Settings.cct.aoeTrapsSound = item.data
+                    AbilityAlerts.PreviewAlertSound(item.data)
+                end,
+                disable = function ()
+                    return not (Settings.cct.showAoe and Settings.cct.aoeTraps and Settings.cct.aoeTrapsSoundToggle and Settings.cct.enabled)
+                end
+            })
 
         -- AOE Display Options - NPC Boss
         settings[#settings + 1] =
@@ -2979,21 +2992,21 @@ function CombatInfo.CreateConsoleSettings()
         }
 
         settings[#settings + 1] = SettingsAPI:CreateOptionSelectButton(
-        {
-            label = "  ",
-            title = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_AOE_SOUND), GetString(LUIE_STRING_LAM_CI_CCT_AOE_TIER_NPC_BOSS)),
-            items = soundItems,
-            getFunction = function ()
-                return Settings.cct.aoeNPCBossSound
-            end,
-            setFunction = function (combobox, value, item)
-                Settings.cct.aoeNPCBossSound = item.data
-                AbilityAlerts.PreviewAlertSound(item.data)
-            end,
-            disable = function ()
-                return not (Settings.cct.showAoe and Settings.cct.aoeNPCBoss and Settings.cct.aoeNPCBossSoundToggle and Settings.cct.enabled)
-            end
-        })
+            {
+                label = "  ",
+                title = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_AOE_SOUND), GetString(LUIE_STRING_LAM_CI_CCT_AOE_TIER_NPC_BOSS)),
+                items = soundItems,
+                getFunction = function ()
+                    return Settings.cct.aoeNPCBossSound
+                end,
+                setFunction = function (combobox, value, item)
+                    Settings.cct.aoeNPCBossSound = item.data
+                    AbilityAlerts.PreviewAlertSound(item.data)
+                end,
+                disable = function ()
+                    return not (Settings.cct.showAoe and Settings.cct.aoeNPCBoss and Settings.cct.aoeNPCBossSoundToggle and Settings.cct.enabled)
+                end
+            })
 
         -- AOE Display Options - NPC Elite
         settings[#settings + 1] =
@@ -3032,21 +3045,21 @@ function CombatInfo.CreateConsoleSettings()
         }
 
         settings[#settings + 1] = SettingsAPI:CreateOptionSelectButton(
-        {
-            label = "  ",
-            title = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_AOE_SOUND), GetString(LUIE_STRING_LAM_CI_CCT_AOE_TIER_NPC_ELITE)),
-            items = soundItems,
-            getFunction = function ()
-                return Settings.cct.aoeNPCEliteSound
-            end,
-            setFunction = function (combobox, value, item)
-                Settings.cct.aoeNPCEliteSound = item.data
-                AbilityAlerts.PreviewAlertSound(item.data)
-            end,
-            disable = function ()
-                return not (Settings.cct.showAoe and Settings.cct.aoeNPCElite and Settings.cct.aoeNPCEliteSoundToggle and Settings.cct.enabled)
-            end
-        })
+            {
+                label = "  ",
+                title = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_AOE_SOUND), GetString(LUIE_STRING_LAM_CI_CCT_AOE_TIER_NPC_ELITE)),
+                items = soundItems,
+                getFunction = function ()
+                    return Settings.cct.aoeNPCEliteSound
+                end,
+                setFunction = function (combobox, value, item)
+                    Settings.cct.aoeNPCEliteSound = item.data
+                    AbilityAlerts.PreviewAlertSound(item.data)
+                end,
+                disable = function ()
+                    return not (Settings.cct.showAoe and Settings.cct.aoeNPCElite and Settings.cct.aoeNPCEliteSoundToggle and Settings.cct.enabled)
+                end
+            })
 
         -- AOE Display Options - NPC Normal
         settings[#settings + 1] =
@@ -3085,21 +3098,21 @@ function CombatInfo.CreateConsoleSettings()
         }
 
         settings[#settings + 1] = SettingsAPI:CreateOptionSelectButton(
-        {
-            label = "  ",
-            title = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_AOE_SOUND), GetString(LUIE_STRING_LAM_CI_CCT_AOE_TIER_NPC_NORMAL)),
-            items = soundItems,
-            getFunction = function ()
-                return Settings.cct.aoeNPCNormalSound
-            end,
-            setFunction = function (combobox, value, item)
-                Settings.cct.aoeNPCNormalSound = item.data
-                AbilityAlerts.PreviewAlertSound(item.data)
-            end,
-            disable = function ()
-                return not (Settings.cct.showAoe and Settings.cct.aoeNPCNormal and Settings.cct.aoeNPCNormalSoundToggle and Settings.cct.enabled)
-            end
-        })
+            {
+                label = "  ",
+                title = zo_strformat(GetString(LUIE_STRING_LAM_CI_CCT_AOE_SOUND), GetString(LUIE_STRING_LAM_CI_CCT_AOE_TIER_NPC_NORMAL)),
+                items = soundItems,
+                getFunction = function ()
+                    return Settings.cct.aoeNPCNormalSound
+                end,
+                setFunction = function (combobox, value, item)
+                    Settings.cct.aoeNPCNormalSound = item.data
+                    AbilityAlerts.PreviewAlertSound(item.data)
+                end,
+                disable = function ()
+                    return not (Settings.cct.showAoe and Settings.cct.aoeNPCNormal and Settings.cct.aoeNPCNormalSoundToggle and Settings.cct.enabled)
+                end
+            })
     end)
 
     -- Build Block Indicator Section
@@ -3160,45 +3173,45 @@ function CombatInfo.CreateConsoleSettings()
             end,
         }
         settings[#settings + 1] = SettingsAPI:CreateOptionSelectButton(
-        {
-            kind = "face",
-            label = GetString(LUIE_STRING_LAM_CI_BLOCK_FONT_FACE),
-            items = fontItems,
-            getFunction = function ()
-                return Settings.block.blockIndicatorFontFace
-            end,
-            setFunction = function (combobox, value, item)
-                Settings.block.blockIndicatorFontFace = value
-                SettingsAPI:MarkFontDeferred("combatInfo")
-            end,
-            default = Defaults.block.blockIndicatorFontFace,
-            disable = function ()
-                return not Settings.block.enabled
-            end,
-        })
+            {
+                kind = "face",
+                label = GetString(LUIE_STRING_LAM_CI_BLOCK_FONT_FACE),
+                items = fontItems,
+                getFunction = function ()
+                    return Settings.block.blockIndicatorFontFace
+                end,
+                setFunction = function (combobox, value, item)
+                    Settings.block.blockIndicatorFontFace = value
+                    SettingsAPI:MarkFontDeferred("combatInfo")
+                end,
+                default = Defaults.block.blockIndicatorFontFace,
+                disable = function ()
+                    return not Settings.block.enabled
+                end,
+            })
         settings[#settings + 1] = SettingsAPI:CreateOptionSelectButton(
-        {
-            kind = "style",
-            label = GetString(LUIE_STRING_LAM_CI_BLOCK_FONT_STYLE),
-            items = fontStyleItems,
-            getFunction = function ()
-                local value = Settings.block.blockIndicatorFontStyle
-                for i, choiceValue in ipairs(LUIE.FONT_STYLE_CHOICES_VALUES) do
-                    if choiceValue == value then
-                        return LUIE.FONT_STYLE_CHOICES[i]
+            {
+                kind = "style",
+                label = GetString(LUIE_STRING_LAM_CI_BLOCK_FONT_STYLE),
+                items = fontStyleItems,
+                getFunction = function ()
+                    local value = Settings.block.blockIndicatorFontStyle
+                    for i, choiceValue in ipairs(LUIE.FONT_STYLE_CHOICES_VALUES) do
+                        if choiceValue == value then
+                            return LUIE.FONT_STYLE_CHOICES[i]
+                        end
                     end
-                end
-                return LUIE.FONT_STYLE_CHOICES[1]
-            end,
-            setFunction = function (combobox, value, item)
-                Settings.block.blockIndicatorFontStyle = item.data
-                SettingsAPI:MarkFontDeferred("combatInfo")
-            end,
-            default = Defaults.block.blockIndicatorFontStyle,
-            disable = function ()
-                return not Settings.block.enabled
-            end,
-        })
+                    return LUIE.FONT_STYLE_CHOICES[1]
+                end,
+                setFunction = function (combobox, value, item)
+                    Settings.block.blockIndicatorFontStyle = item.data
+                    SettingsAPI:MarkFontDeferred("combatInfo")
+                end,
+                default = Defaults.block.blockIndicatorFontStyle,
+                disable = function ()
+                    return not Settings.block.enabled
+                end,
+            })
         settings[#settings + 1] =
         {
             type = LHAS.ST_SLIDER,
@@ -3284,45 +3297,45 @@ function CombatInfo.CreateConsoleSettings()
             end,
         }
         settings[#settings + 1] = SettingsAPI:CreateOptionSelectButton(
-        {
-            kind = "face",
-            label = GetString(LUIE_STRING_LAM_CI_BLOODLORD_FONT_FACE),
-            items = fontItems,
-            getFunction = function ()
-                return Settings.block.bloodlordEmbraceFontFace
-            end,
-            setFunction = function (combobox, value, item)
-                Settings.block.bloodlordEmbraceFontFace = value
-                SettingsAPI:MarkFontDeferred("combatInfo")
-            end,
-            default = Defaults.block.bloodlordEmbraceFontFace,
-            disable = function ()
-                return not Settings.block.enabled
-            end,
-        })
+            {
+                kind = "face",
+                label = GetString(LUIE_STRING_LAM_CI_BLOODLORD_FONT_FACE),
+                items = fontItems,
+                getFunction = function ()
+                    return Settings.block.bloodlordEmbraceFontFace
+                end,
+                setFunction = function (combobox, value, item)
+                    Settings.block.bloodlordEmbraceFontFace = value
+                    SettingsAPI:MarkFontDeferred("combatInfo")
+                end,
+                default = Defaults.block.bloodlordEmbraceFontFace,
+                disable = function ()
+                    return not Settings.block.enabled
+                end,
+            })
         settings[#settings + 1] = SettingsAPI:CreateOptionSelectButton(
-        {
-            kind = "style",
-            label = GetString(LUIE_STRING_LAM_CI_BLOODLORD_FONT_STYLE),
-            items = fontStyleItems,
-            getFunction = function ()
-                local value = Settings.block.bloodlordEmbraceFontStyle
-                for i, choiceValue in ipairs(LUIE.FONT_STYLE_CHOICES_VALUES) do
-                    if choiceValue == value then
-                        return LUIE.FONT_STYLE_CHOICES[i]
+            {
+                kind = "style",
+                label = GetString(LUIE_STRING_LAM_CI_BLOODLORD_FONT_STYLE),
+                items = fontStyleItems,
+                getFunction = function ()
+                    local value = Settings.block.bloodlordEmbraceFontStyle
+                    for i, choiceValue in ipairs(LUIE.FONT_STYLE_CHOICES_VALUES) do
+                        if choiceValue == value then
+                            return LUIE.FONT_STYLE_CHOICES[i]
+                        end
                     end
-                end
-                return LUIE.FONT_STYLE_CHOICES[1]
-            end,
-            setFunction = function (combobox, value, item)
-                Settings.block.bloodlordEmbraceFontStyle = item.data
-                SettingsAPI:MarkFontDeferred("combatInfo")
-            end,
-            default = Defaults.block.bloodlordEmbraceFontStyle,
-            disable = function ()
-                return not Settings.block.enabled
-            end,
-        })
+                    return LUIE.FONT_STYLE_CHOICES[1]
+                end,
+                setFunction = function (combobox, value, item)
+                    Settings.block.bloodlordEmbraceFontStyle = item.data
+                    SettingsAPI:MarkFontDeferred("combatInfo")
+                end,
+                default = Defaults.block.bloodlordEmbraceFontStyle,
+                disable = function ()
+                    return not Settings.block.enabled
+                end,
+            })
         settings[#settings + 1] =
         {
             type = LHAS.ST_SLIDER,

@@ -9,6 +9,9 @@ local LUIE = LUIE
 -- Unit Frames namespace
 --- @class (partial) UnitFrames
 local UnitFrames = LUIE.UnitFrames
+local AddMenuItem = AddMenuItem
+local GetString = GetString
+local MENU_ADD_OPTION_LABEL = MENU_ADD_OPTION_LABEL
 
 --- Small-group / raid unit backdrop or top-info strip (`control`, `topInfo`) - `defaultUnitTag` set in CustomFrames build and refreshed in `_MenuFunctions.lua`.
 --- @class UnitFrames.GroupFrameInteractionControl : Control

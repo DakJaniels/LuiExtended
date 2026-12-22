@@ -13,6 +13,7 @@ SlashCommands.__index = SlashCommands
 LUIE.SlashCommands = SlashCommands
 
 local pairs = pairs
+local SLASH_COMMANDS = SLASH_COMMANDS
 
 SlashCommands.Enabled = false
 SlashCommands.Defaults =
@@ -67,7 +68,7 @@ function SlashCommands.Initialize(enabled)
     -- Load Settings
     local isCharacterSpecific = LUIE.IsCharacterSpecificSavedVarsEnabled()
     if isCharacterSpecific then
-        SlashCommands.SV = ZO_SavedVars:New(LUIE.ModuleSavedVarNames.SlashCommands, LUIE.SVVer, nil, SlashCommands.Defaults, LUIE.SavedVarsProfile)
+        SlashCommands.SV = LUIE.CreateCharacterSavedVars(LUIE.ModuleSavedVarNames.SlashCommands, SlashCommands.Defaults)
     else
         SlashCommands.SV = ZO_SavedVars:NewAccountWide(LUIE.ModuleSavedVarNames.SlashCommands, LUIE.SVVer, nil, SlashCommands.Defaults, LUIE.SavedVarsProfile)
     end

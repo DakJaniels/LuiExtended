@@ -19,6 +19,9 @@ local ColorizeColors = ChatAnnouncements.Colors
 local string_format = string.format
 
 local eventManager = GetEventManager()
+local ZO_CommaDelimitDecimalNumber = ZO_CommaDelimitDecimalNumber
+local zo_strformat = zo_strformat
+local PROGRESS_REASON_KILL = PROGRESS_REASON_KILL
 
 local moduleName = LUIE.name .. "ChatAnnouncements"
 
@@ -66,7 +69,7 @@ end
 --- @param championPoints integer
 function ChatAnnouncements.OnExperienceGain(eventId, reason, level, previousExperience, currentExperience, championPoints)
     -- d("Experience Gain) previousExperience: " .. previousExperience .. " --- " .. "currentExperience: " .. currentExperience)
-    if ChatAnnouncements.SV.XP.Experience and (not (ChatAnnouncements.SV.XP.ExperienceHideCombat and reason == PROGRESS_REASON_KILL) or not reason == PROGRESS_REASON_KILL) then
+    if ChatAnnouncements.SV.XP.Experience and (not (ChatAnnouncements.SV.XP.ExperienceHideCombat and reason == PROGRESS_REASON_KILL) or reason ~= PROGRESS_REASON_KILL) then
         local change = currentExperience - previousExperience -- Change in Experience Points on gaining them
 
         -- If throttle is enabled, save value and end function here

@@ -20,7 +20,7 @@ local function LoadSavedVars()
     -- Addon options
     LUIE.SV = ZO_SavedVars:NewAccountWide(LUIE.SVName, LUIE.SVVer, nil, LUIE.Defaults, profile)
     if LUIE.IsCharacterSpecificSavedVarsEnabled() then
-        LUIE.SV = ZO_SavedVars:New(LUIE.SVName, LUIE.SVVer, nil, LUIE.Defaults, profile)
+        LUIE.SV = LUIE.CreateCharacterSavedVars(LUIE.SVName, LUIE.Defaults, profile)
     end
     -- -----------------------------------------------------------------------------
 
@@ -177,9 +177,7 @@ local function OnAddOnLoaded(eventId, addonName)
     -- Register global event listeners
     RegisterEvents()
     LUIE.ScheduleDebugEnvironmentReloadChat()
-    -- Dev locale audit: enable lang/_LocalizationCoverage_Dev.lua in LuiExtended.addon, then:
-    -- if LUIE_ScheduleLocalizationCoverageReport then LUIE_ScheduleLocalizationCoverageReport() end
-    --
+    -- -----------------------------------------------------------------------------
     eventManager:UnregisterForEvent(LUIE.name, eventId)
 end
 

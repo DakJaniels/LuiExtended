@@ -24,6 +24,11 @@ local eventManager = GetEventManager()
 local moduleName = UnitFrames.moduleName
 
 local HOTBAR = HOTBAR_CATEGORY_COMPANION
+local ipairs = ipairs
+local tostring = tostring
+local ZO_ClearTable = ZO_ClearTable
+local TOPLEFT = TOPLEFT
+local AbilityTooltip = AbilityTooltip
 -- Companion bar: five actives (FIRST..ULTIMATE-1) plus ultimate at ACTION_BAR_ULTIMATE_SLOT_INDEX + 1 (see ActionBar.lua).
 local FIRST_SLOT = ACTION_BAR_FIRST_NORMAL_SLOT_INDEX + 1
 local LAST_SLOT = ACTION_BAR_ULTIMATE_SLOT_INDEX + 1
@@ -1103,10 +1108,10 @@ function CompanionAbilityTrack:BindSlotControls(frameData)
         local interruptBackdrop = container:GetNamedChild("_SlotBuiltinInterrupt")
         if interruptBackdrop and not self.row.slots[BUILTIN_INTERRUPT_SLOT_KEY] then
             self.row.slots[BUILTIN_INTERRUPT_SLOT_KEY] = CompanionAbilitySlot:New(interruptBackdrop,
-                                                                                       {
-                                                                                           kind = "builtin",
-                                                                                           abilityId = BUILTIN_INTERRUPT_ABILITY_ID,
-                                                                                       })
+                                                                                  {
+                                                                                      kind = "builtin",
+                                                                                      abilityId = BUILTIN_INTERRUPT_ABILITY_ID,
+                                                                                  })
             local interruptSlot = self.row.slots[BUILTIN_INTERRUPT_SLOT_KEY]
             if interruptSlot then
                 interruptSlot:ApplyLabelFonts(iconSize)
@@ -1118,10 +1123,10 @@ function CompanionAbilityTrack:BindSlotControls(frameData)
         if not self.row.slots[slotIndex] then
             local backdrop = GetHotbarSlotBackdrop(container, slotIndex)
             self.row.slots[slotIndex] = CompanionAbilitySlot:New(backdrop,
-                                                                      {
-                                                                          kind = "hotbar",
-                                                                          slotIndex = slotIndex,
-                                                                      })
+                                                                 {
+                                                                     kind = "hotbar",
+                                                                     slotIndex = slotIndex,
+                                                                 })
             local slot = self.row.slots[slotIndex]
             if slot then
                 slot:ApplyLabelFonts(iconSize)

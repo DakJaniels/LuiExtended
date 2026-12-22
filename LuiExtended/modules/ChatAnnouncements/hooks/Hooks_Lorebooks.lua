@@ -27,6 +27,9 @@ local ChatOutput = LUIE.ChatOutput
 local string_format = string.format
 local table_insert = table.insert
 local windowManager = GetWindowManager()
+local ZO_PreHook = ZO_PreHook
+local zo_strformat = zo_strformat
+local SOUNDS = SOUNDS
 
 --- @param ctx CAHookContext
 function ChatAnnouncements.Hooks.RegisterLorebooks(ctx)

@@ -9,12 +9,14 @@ local LUIE = LUIE
 local pairs = pairs
 local ipairs = ipairs
 local type = type
-local table_concat = table.concat
 local table_sort = table.sort
 
 -- Load LibHarvensAddonSettings
 local LHAS = LibHarvensAddonSettings
 local SettingsAPI = LUIE.ConsoleSettingsAPI
+local GetDisplayName = GetDisplayName
+local GetString = GetString
+local zo_strformat = zo_strformat
 
 -- Create Settings Menu
 function LUIE.CreateConsoleSettings()
@@ -141,7 +143,7 @@ function LUIE.CreateConsoleSettings()
         end
         local aw = core[tgtProfile][tgtAcc]["$AccountWide"]
         local isChar = aw.CharacterSpecificSV
-        local tgtBucket = isChar and GetUnitName("player") or "$AccountWide"
+        local tgtBucket = isChar and LUIE.GetCharacterSavedVarsKey() or "$AccountWide"
         return tgtProfile, tgtAcc, tgtBucket, isChar
     end
 
@@ -154,6 +156,7 @@ function LUIE.CreateConsoleSettings()
         end
         local tgtP, tgtA, _, isCharSpec = ProfileCopyGetTargetTriple()
         local playerName = GetUnitName("player")
+        local currentCharacterId = LUIE.GetCharacterSavedVarsKey()
         local seen = {}
         for _, gn in ipairs(ProfileCopyEnumGlobalNames()) do
             local g = _G[gn]
@@ -162,10 +165,12 @@ function LUIE.CreateConsoleSettings()
                 if type(acctBranch) == "table" then
                     for bucketKey, vars in pairs(acctBranch) do
                         if type(bucketKey) == "string" and type(vars) == "table" and vars.version == LUIE.SVVer then
-                            if not (isCharSpec and tgtP and serverProfile == tgtP and accountName == tgtA and bucketKey == playerName) then
+                            if not (isCharSpec and tgtP and serverProfile == tgtP and accountName == tgtA and (bucketKey == playerName or bucketKey == currentCharacterId)) then
                                 if not seen[bucketKey] then
-                                    seen[bucketKey] = true
                                     values[#values + 1] = bucketKey
+                                end
+                                if not seen[bucketKey] or seen[bucketKey] == bucketKey then
+                                    seen[bucketKey] = LUIE.GetCharacterSavedVarsLabel(bucketKey, vars)
                                 end
                             end
                         end
@@ -180,14 +185,14 @@ function LUIE.CreateConsoleSettings()
             if b == "$AccountWide" then
                 return false
             end
-            return a < b
+            return seen[a] < seen[b]
         end)
         for i = 1, #values do
             local k = values[i]
             if k == "$AccountWide" then
                 labels[i] = zo_strformat("<<1>> (<<2>>)", GetString(LUIE_STRING_LAM_SVPROFILE_COPY_BUCKET_ACCOUNTWIDE), accountName)
             else
-                labels[i] = k
+                labels[i] = seen[k]
             end
         end
         return labels, values
@@ -202,6 +207,7 @@ function LUIE.CreateConsoleSettings()
         end
         local tgtP, tgtA, _, isCharSpec = ProfileCopyGetTargetTriple()
         local playerName = GetUnitName("player")
+        local currentCharacterId = LUIE.GetCharacterSavedVarsKey()
         local seen = {}
         for _, gn in ipairs(ProfileCopyEnumGlobalNames()) do
             local g = _G[gn]
@@ -210,10 +216,12 @@ function LUIE.CreateConsoleSettings()
                 if type(acctBranch) == "table" then
                     for bucketKey, vars in pairs(acctBranch) do
                         if bucketKey ~= "$AccountWide" and type(bucketKey) == "string" and type(vars) == "table" and vars.version == LUIE.SVVer then
-                            if not (isCharSpec and tgtP and serverProfile == tgtP and accountName == tgtA and bucketKey == playerName) then
+                            if not (isCharSpec and tgtP and serverProfile == tgtP and accountName == tgtA and (bucketKey == playerName or bucketKey == currentCharacterId)) then
                                 if not seen[bucketKey] then
-                                    seen[bucketKey] = true
                                     values[#values + 1] = bucketKey
+                                end
+                                if not seen[bucketKey] or seen[bucketKey] == bucketKey then
+                                    seen[bucketKey] = LUIE.GetCharacterSavedVarsLabel(bucketKey, vars)
                                 end
                             end
                         end
@@ -221,9 +229,11 @@ function LUIE.CreateConsoleSettings()
                 end
             end
         end
-        table_sort(values)
+        table_sort(values, function (a, b)
+            return seen[a] < seen[b]
+        end)
         for i = 1, #values do
-            labels[i] = values[i]
+            labels[i] = seen[values[i]]
         end
         return labels, values
     end
@@ -317,17 +327,24 @@ function LUIE.CreateConsoleSettings()
 
     -- Called from Menu by either reset current character or reset account wide settings button.
     local function DeleteCurrentProfile(account)
-        local deleteProfile
+        local profile = ProfileCopyCurrentProfile()
+        local displayName = GetDisplayName()
+        local bucketKey = account and "$AccountWide" or LUIE.GetCharacterSavedVarsKey()
+        local preservedCharacterSpecificSV
         if account then
-            deleteProfile = table_concat({ "$AccountWide (", GetDisplayName(), ")" })
-        else
-            deleteProfile = GetUnitName("player")
+            local core = _G[LUIE.SVName]
+            local accountWideTable = core and core[profile] and core[profile][displayName] and core[profile][displayName]["$AccountWide"]
+            preservedCharacterSpecificSV = accountWideTable and accountWideTable.CharacterSpecificSV
         end
-        for accountName, data in pairs(_G[LUIE.SVName][LUIE.SavedVarsProfile or LUIE.LegacySavedVarsProfile]) do
-            if data[deleteProfile] then
-                data[deleteProfile] = nil
-                break
+        for _, globalName in ipairs(ProfileCopyEnumGlobalNames()) do
+            local savedVarsGlobal = _G[globalName]
+            local accountBranch = type(savedVarsGlobal) == "table" and savedVarsGlobal[profile] and savedVarsGlobal[profile][displayName]
+            if type(accountBranch) == "table" then
+                accountBranch[bucketKey] = nil
             end
+        end
+        if preservedCharacterSpecificSV ~= nil then
+            _G[LUIE.SVName][profile][displayName]["$AccountWide"] = { version = LUIE.SVVer, CharacterSpecificSV = preservedCharacterSpecificSV }
         end
     end
 
@@ -528,43 +545,43 @@ function LUIE.CreateConsoleSettings()
 
     -- Source @account
     profileSectionRows[#profileSectionRows + 1] = SettingsAPI:CreateOptionSelectButton(
-    {
-        label = GetString(LUIE_STRING_LAM_SVPROFILE_COPY_ACCOUNT),
-        tooltip = GetString(LUIE_STRING_LAM_SVPROFILE_COPY_ACCOUNT_TP),
-        items = function ()
-            ProfileCopyRebuildAccountItems()
-            return accountItems
-        end,
-        getFunction = function ()
-            ProfileCopyRebuildAccountItems()
-            for i = 1, #accountItems do
-                if accountItems[i].data == copyPick_account then
-                    return accountItems[i].name
-                end
-            end
-            if #accountItems > 0 then
-                local preferred = GetDisplayName()
-                for j = 1, #accountItems do
-                    if accountItems[j].data == preferred then
-                        copyPick_account = preferred
-                        return accountItems[j].name
+        {
+            label = GetString(LUIE_STRING_LAM_SVPROFILE_COPY_ACCOUNT),
+            tooltip = GetString(LUIE_STRING_LAM_SVPROFILE_COPY_ACCOUNT_TP),
+            items = function ()
+                ProfileCopyRebuildAccountItems()
+                return accountItems
+            end,
+            getFunction = function ()
+                ProfileCopyRebuildAccountItems()
+                for i = 1, #accountItems do
+                    if accountItems[i].data == copyPick_account then
+                        return accountItems[i].name
                     end
                 end
-                copyPick_account = accountItems[1].data
-                return accountItems[1].name
+                if #accountItems > 0 then
+                    local preferred = GetDisplayName()
+                    for j = 1, #accountItems do
+                        if accountItems[j].data == preferred then
+                            copyPick_account = preferred
+                            return accountItems[j].name
+                        end
+                    end
+                    copyPick_account = accountItems[1].data
+                    return accountItems[1].name
+                end
+                return ""
+            end,
+            setFunction = function (combobox, value, item)
+                copyPick_account = item.data
+                copyPick_bucket = nil
+                if profileCopySplitSourceUI then
+                    copyPick_sourceKind = "accountwide"
+                    copyPick_characterName = nil
+                end
+                ProfileCopyRefreshBucketOrSplitPicks()
             end
-            return ""
-        end,
-        setFunction = function (combobox, value, item)
-            copyPick_account = item.data
-            copyPick_bucket = nil
-            if profileCopySplitSourceUI then
-                copyPick_sourceKind = "accountwide"
-                copyPick_characterName = nil
-            end
-            ProfileCopyRefreshBucketOrSplitPicks()
-        end
-    })
+        })
 
     if profileCopySplitSourceUI then
         profileSectionRows[#profileSectionRows + 1] =
@@ -595,75 +612,75 @@ function LUIE.CreateConsoleSettings()
         }
 
         profileSectionRows[#profileSectionRows + 1] = SettingsAPI:CreateOptionSelectButton(
-        {
-            label = GetString(LUIE_STRING_LAM_SVPROFILE_COPY_SOURCE_CHARACTER),
-            tooltip = GetString(LUIE_STRING_LAM_SVPROFILE_COPY_SOURCE_CHARACTER_TP),
-            items = function ()
-                ProfileCopyRebuildCharacterItems()
-                return characterItems
-            end,
-            getFunction = function ()
-                ProfileCopyRebuildCharacterItems()
-                local _, values = ProfileCopyBuildCharacterRowChoices()
-                if #values == 0 then
-                    return ""
-                end
-                if (copyPick_sourceKind or "accountwide") ~= "character" then
-                    return characterItems[1] and characterItems[1].name or values[1]
-                end
-                for i = 1, #characterItems do
-                    if characterItems[i].data == copyPick_characterName then
-                        return characterItems[i].name
+            {
+                label = GetString(LUIE_STRING_LAM_SVPROFILE_COPY_SOURCE_CHARACTER),
+                tooltip = GetString(LUIE_STRING_LAM_SVPROFILE_COPY_SOURCE_CHARACTER_TP),
+                items = function ()
+                    ProfileCopyRebuildCharacterItems()
+                    return characterItems
+                end,
+                getFunction = function ()
+                    ProfileCopyRebuildCharacterItems()
+                    local _, values = ProfileCopyBuildCharacterRowChoices()
+                    if #values == 0 then
+                        return ""
                     end
+                    if (copyPick_sourceKind or "accountwide") ~= "character" then
+                        return characterItems[1] and characterItems[1].name or values[1]
+                    end
+                    for i = 1, #characterItems do
+                        if characterItems[i].data == copyPick_characterName then
+                            return characterItems[i].name
+                        end
+                    end
+                    copyPick_characterName = characterItems[1].data
+                    return characterItems[1].name
+                end,
+                setFunction = function (combobox, value, item)
+                    copyPick_characterName = item.data
+                end,
+                disable = function ()
+                    return (copyPick_sourceKind or "accountwide") ~= "character"
                 end
-                copyPick_characterName = characterItems[1].data
-                return characterItems[1].name
-            end,
-            setFunction = function (combobox, value, item)
-                copyPick_characterName = item.data
-            end,
-            disable = function ()
-                return (copyPick_sourceKind or "accountwide") ~= "character"
-            end
-        })
+            })
     else
         -- Source row ($AccountWide or character) - single list when not using character-specific saved vars
         profileSectionRows[#profileSectionRows + 1] = SettingsAPI:CreateOptionSelectButton(
-        {
-            label = GetString(LUIE_STRING_LAM_SVPROFILE_COPY_BUCKET),
-            tooltip = GetString(LUIE_STRING_LAM_SVPROFILE_COPY_BUCKET_TP),
-            items = function ()
-                ProfileCopyRebuildBucketItems()
-                return bucketItems
-            end,
-            getFunction = function ()
-                ProfileCopyRebuildBucketItems()
-                for i = 1, #bucketItems do
-                    if copyPick_bucket and bucketItems[i].data == copyPick_bucket then
-                        return bucketItems[i].name
+            {
+                label = GetString(LUIE_STRING_LAM_SVPROFILE_COPY_BUCKET),
+                tooltip = GetString(LUIE_STRING_LAM_SVPROFILE_COPY_BUCKET_TP),
+                items = function ()
+                    ProfileCopyRebuildBucketItems()
+                    return bucketItems
+                end,
+                getFunction = function ()
+                    ProfileCopyRebuildBucketItems()
+                    for i = 1, #bucketItems do
+                        if copyPick_bucket and bucketItems[i].data == copyPick_bucket then
+                            return bucketItems[i].name
+                        end
                     end
-                end
-                local _, bucketVals = ProfileCopyBuildBucketChoices()
-                if #bucketVals == 0 then
-                    return ""
-                end
-                if ProfileCopyValueInList(bucketVals, "$AccountWide") then
-                    copyPick_bucket = "$AccountWide"
-                else
-                    copyPick_bucket = bucketVals[1]
-                end
-                for j = 1, #bucketItems do
-                    if bucketItems[j].data == copyPick_bucket then
-                        return bucketItems[j].name
+                    local _, bucketVals = ProfileCopyBuildBucketChoices()
+                    if #bucketVals == 0 then
+                        return ""
                     end
+                    if ProfileCopyValueInList(bucketVals, "$AccountWide") then
+                        copyPick_bucket = "$AccountWide"
+                    else
+                        copyPick_bucket = bucketVals[1]
+                    end
+                    for j = 1, #bucketItems do
+                        if bucketItems[j].data == copyPick_bucket then
+                            return bucketItems[j].name
+                        end
+                    end
+                    copyPick_bucket = bucketItems[1].data
+                    return bucketItems[1].name
+                end,
+                setFunction = function (combobox, value, item)
+                    copyPick_bucket = item.data
                 end
-                copyPick_bucket = bucketItems[1].data
-                return bucketItems[1].name
-            end,
-            setFunction = function (combobox, value, item)
-                copyPick_bucket = item.data
-            end
-        })
+            })
     end
 
     -- Copy Profile Button

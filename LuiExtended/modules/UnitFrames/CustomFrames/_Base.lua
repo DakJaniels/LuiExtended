@@ -11,6 +11,13 @@ local UnitFrames = LUIE.UnitFrames
 
 --- @type LUIE.CustomFramesShared
 local Shared = LUIE.CustomFramesShared
+local BOTTOMRIGHT = BOTTOMRIGHT
+local CENTER = CENTER
+local COMBAT_MECHANIC_FLAGS_HEALTH = COMBAT_MECHANIC_FLAGS_HEALTH
+local DL_OVERLAY = DL_OVERLAY
+local DT_HIGH = DT_HIGH
+local TOPLEFT = TOPLEFT
+local string = string
 
 --- @class UnitFrames.PooledCustomFrameDataObject : ZO_InitializingObject
 local PooledCustomFrameDataObject = ZO_InitializingObject:Subclass()

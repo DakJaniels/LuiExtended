@@ -133,8 +133,7 @@ end
 --- @param groupLoot? boolean
 --- @param alwaysFirst? boolean
 --- @param delay? boolean
---- @param showCollectionStatus? boolean
-function ChatAnnouncements.ItemPrinter(icon, stack, itemType, itemId, itemLink, receivedBy, logPrefix, gainOrLoss, filter, groupLoot, alwaysFirst, delay, showCollectionStatus)
+function ChatAnnouncements.ItemPrinter(icon, stack, itemType, itemId, itemLink, receivedBy, logPrefix, gainOrLoss, filter, groupLoot, alwaysFirst, delay)
     if filter then
         if not ChatAnnouncements.ItemFilter(itemType, itemId, itemLink, false) then
             return
@@ -147,7 +146,7 @@ function ChatAnnouncements.ItemPrinter(icon, stack, itemType, itemId, itemLink, 
 
     logPrefix = ChatAnnouncements.ResolveLootLogPrefix(logPrefix)
 
-    local itemString, formattedTotal, formattedRecipient, color = ChatAnnouncements.BuildLootItemDisplayString(icon, stack, itemType, itemLink, receivedBy, logPrefix, gainOrLoss, groupLoot, showCollectionStatus)
+    local itemString, formattedTotal, formattedRecipient, color = ChatAnnouncements.BuildLootItemDisplayString(icon, stack, itemType, itemLink, receivedBy, logPrefix, gainOrLoss, groupLoot)
 
     local delayTimer = DEFAULT_PRINTER_DELAY_MS
     local messageType = alwaysFirst and "CONTAINER" or "LOOT"

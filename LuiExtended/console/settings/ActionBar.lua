@@ -336,19 +336,19 @@ function ActionBar.CreateConsoleSettings()
         }
 
         settings[#settings + 1] = SettingsAPI:CreateOptionSelectButton(
-        {
-            kind = "face",
-            label = GetString(LUIE_STRING_LAM_FONT),
-            tooltip = GetString(LUIE_STRING_LAM_AB_SHARED_FONT_TP),
-            items = fontItems,
-            getFunction = function () return Settings.UltimateFontFace end,
-            setFunction = function (combobox, value, item)
-                Settings.UltimateFontFace = item.data
-                SettingsAPI:MarkFontDeferred("actionBar")
-            end,
-            default = Defaults.UltimateFontFace,
-            disable = function () return not (LUIE.SV.ActionBar_Enabled and Settings.UltimatePctEnabled) end
-        })
+            {
+                kind = "face",
+                label = GetString(LUIE_STRING_LAM_FONT),
+                tooltip = GetString(LUIE_STRING_LAM_AB_SHARED_FONT_TP),
+                items = fontItems,
+                getFunction = function () return Settings.UltimateFontFace end,
+                setFunction = function (combobox, value, item)
+                    Settings.UltimateFontFace = item.data
+                    SettingsAPI:MarkFontDeferred("actionBar")
+                end,
+                default = Defaults.UltimateFontFace,
+                disable = function () return not (LUIE.SV.ActionBar_Enabled and Settings.UltimatePctEnabled) end
+            })
 
         settings[#settings + 1] =
         {
@@ -369,27 +369,27 @@ function ActionBar.CreateConsoleSettings()
         }
 
         settings[#settings + 1] = SettingsAPI:CreateOptionSelectButton(
-        {
-            kind = "style",
-            label = GetString(LUIE_STRING_LAM_FONT_STYLE),
-            tooltip = GetString(LUIE_STRING_LAM_AB_SHARED_FONTSTYLE_TP),
-            items = fontStyleItems,
-            getFunction = function ()
-                local value = Settings.UltimateFontStyle
-                for i, choiceValue in ipairs(LUIE.FONT_STYLE_CHOICES_VALUES) do
-                    if choiceValue == value then
-                        return LUIE.FONT_STYLE_CHOICES[i]
+            {
+                kind = "style",
+                label = GetString(LUIE_STRING_LAM_FONT_STYLE),
+                tooltip = GetString(LUIE_STRING_LAM_AB_SHARED_FONTSTYLE_TP),
+                items = fontStyleItems,
+                getFunction = function ()
+                    local value = Settings.UltimateFontStyle
+                    for i, choiceValue in ipairs(LUIE.FONT_STYLE_CHOICES_VALUES) do
+                        if choiceValue == value then
+                            return LUIE.FONT_STYLE_CHOICES[i]
+                        end
                     end
-                end
-                return LUIE.FONT_STYLE_CHOICES[1]
-            end,
-            setFunction = function (combobox, value, item)
-                Settings.UltimateFontStyle = item.data
-                SettingsAPI:MarkFontDeferred("actionBar")
-            end,
-            default = Defaults.UltimateFontStyle,
-            disable = function () return not (LUIE.SV.ActionBar_Enabled and Settings.UltimatePctEnabled) end
-        })
+                    return LUIE.FONT_STYLE_CHOICES[1]
+                end,
+                setFunction = function (combobox, value, item)
+                    Settings.UltimateFontStyle = item.data
+                    SettingsAPI:MarkFontDeferred("actionBar")
+                end,
+                default = Defaults.UltimateFontStyle,
+                disable = function () return not (LUIE.SV.ActionBar_Enabled and Settings.UltimatePctEnabled) end
+            })
 
         settings[#settings + 1] =
         {
@@ -482,19 +482,19 @@ function ActionBar.CreateConsoleSettings()
         }
 
         settings[#settings + 1] = SettingsAPI:CreateOptionSelectButton(
-        {
-            kind = "face",
-            label = GetString(LUIE_STRING_LAM_FONT),
-            tooltip = GetString(LUIE_STRING_LAM_AB_SHARED_FONT_TP),
-            items = fontItems,
-            getFunction = function () return Settings.CompanionUltimateFontFace end,
-            setFunction = function (combobox, value, item)
-                Settings.CompanionUltimateFontFace = item.data
-                SettingsAPI:MarkFontDeferred("actionBar")
-            end,
-            default = Defaults.CompanionUltimateFontFace,
-            disable = function () return not (LUIE.SV.ActionBar_Enabled and Settings.CompanionUltimatePctEnabled) end
-        })
+            {
+                kind = "face",
+                label = GetString(LUIE_STRING_LAM_FONT),
+                tooltip = GetString(LUIE_STRING_LAM_AB_SHARED_FONT_TP),
+                items = fontItems,
+                getFunction = function () return Settings.CompanionUltimateFontFace end,
+                setFunction = function (combobox, value, item)
+                    Settings.CompanionUltimateFontFace = item.data
+                    SettingsAPI:MarkFontDeferred("actionBar")
+                end,
+                default = Defaults.CompanionUltimateFontFace,
+                disable = function () return not (LUIE.SV.ActionBar_Enabled and Settings.CompanionUltimatePctEnabled) end
+            })
 
         settings[#settings + 1] =
         {
@@ -515,27 +515,27 @@ function ActionBar.CreateConsoleSettings()
         }
 
         settings[#settings + 1] = SettingsAPI:CreateOptionSelectButton(
-        {
-            kind = "style",
-            label = GetString(LUIE_STRING_LAM_FONT_STYLE),
-            tooltip = GetString(LUIE_STRING_LAM_AB_SHARED_FONTSTYLE_TP),
-            items = fontStyleItems,
-            getFunction = function ()
-                local value = Settings.CompanionUltimateFontStyle
-                for i, choiceValue in ipairs(LUIE.FONT_STYLE_CHOICES_VALUES) do
-                    if choiceValue == value then
-                        return LUIE.FONT_STYLE_CHOICES[i]
+            {
+                kind = "style",
+                label = GetString(LUIE_STRING_LAM_FONT_STYLE),
+                tooltip = GetString(LUIE_STRING_LAM_AB_SHARED_FONTSTYLE_TP),
+                items = fontStyleItems,
+                getFunction = function ()
+                    local value = Settings.CompanionUltimateFontStyle
+                    for i, choiceValue in ipairs(LUIE.FONT_STYLE_CHOICES_VALUES) do
+                        if choiceValue == value then
+                            return LUIE.FONT_STYLE_CHOICES[i]
+                        end
                     end
-                end
-                return LUIE.FONT_STYLE_CHOICES[1]
-            end,
-            setFunction = function (combobox, value, item)
-                Settings.CompanionUltimateFontStyle = item.data
-                SettingsAPI:MarkFontDeferred("actionBar")
-            end,
-            default = Defaults.CompanionUltimateFontStyle,
-            disable = function () return not (LUIE.SV.ActionBar_Enabled and Settings.CompanionUltimatePctEnabled) end
-        })
+                    return LUIE.FONT_STYLE_CHOICES[1]
+                end,
+                setFunction = function (combobox, value, item)
+                    Settings.CompanionUltimateFontStyle = item.data
+                    SettingsAPI:MarkFontDeferred("actionBar")
+                end,
+                default = Defaults.CompanionUltimateFontStyle,
+                disable = function () return not (LUIE.SV.ActionBar_Enabled and Settings.CompanionUltimatePctEnabled) end
+            })
 
         settings[#settings + 1] =
         {
@@ -594,18 +594,18 @@ function ActionBar.CreateConsoleSettings()
         }
 
         settings[#settings + 1] = SettingsAPI:CreateOptionSelectButton(
-        {
-            label = GetString(LUIE_STRING_LAM_AB_BAR_PROCSOUNDCHOICE),
-            tooltip = GetString(LUIE_STRING_LAM_AB_BAR_PROCSOUNDCHOICE_TP),
-            items = soundItems,
-            getFunction = function () return Settings.ProcSoundName end,
-            setFunction = function (combobox, value, item)
-                Settings.ProcSoundName = item.data
-                ActionBar.ApplyProcSound(true)
-            end,
-            default = Defaults.ProcSoundName,
-            disable = function () return not (Settings.ShowTriggered and Settings.ProcEnableSound and LUIE.SV.ActionBar_Enabled) end
-        })
+            {
+                label = GetString(LUIE_STRING_LAM_AB_BAR_PROCSOUNDCHOICE),
+                tooltip = GetString(LUIE_STRING_LAM_AB_BAR_PROCSOUNDCHOICE_TP),
+                items = soundItems,
+                getFunction = function () return Settings.ProcSoundName end,
+                setFunction = function (combobox, value, item)
+                    Settings.ProcSoundName = item.data
+                    ActionBar.ApplyProcSound(true)
+                end,
+                default = Defaults.ProcSoundName,
+                disable = function () return not (Settings.ShowTriggered and Settings.ProcEnableSound and LUIE.SV.ActionBar_Enabled) end
+            })
 
         settings[#settings + 1] =
         {
@@ -684,19 +684,19 @@ function ActionBar.CreateConsoleSettings()
         }
 
         settings[#settings + 1] = SettingsAPI:CreateOptionSelectButton(
-        {
-            kind = "face",
-            label = GetString(LUIE_STRING_LAM_FONT),
-            tooltip = GetString(LUIE_STRING_LAM_AB_SHARED_FONT_TP),
-            items = fontItems,
-            getFunction = function () return Settings.BarFontFace end,
-            setFunction = function (combobox, value, item)
-                Settings.BarFontFace = item.data
-                SettingsAPI:MarkFontDeferred("actionBar")
-            end,
-            default = Defaults.BarFontFace,
-            disable = function () return not (LUIE.SV.ActionBar_Enabled and Settings.BarShowLabel and (Settings.ShowTriggered or Settings.ShowToggled)) end
-        })
+            {
+                kind = "face",
+                label = GetString(LUIE_STRING_LAM_FONT),
+                tooltip = GetString(LUIE_STRING_LAM_AB_SHARED_FONT_TP),
+                items = fontItems,
+                getFunction = function () return Settings.BarFontFace end,
+                setFunction = function (combobox, value, item)
+                    Settings.BarFontFace = item.data
+                    SettingsAPI:MarkFontDeferred("actionBar")
+                end,
+                default = Defaults.BarFontFace,
+                disable = function () return not (LUIE.SV.ActionBar_Enabled and Settings.BarShowLabel and (Settings.ShowTriggered or Settings.ShowToggled)) end
+            })
 
         settings[#settings + 1] =
         {
@@ -717,27 +717,27 @@ function ActionBar.CreateConsoleSettings()
         }
 
         settings[#settings + 1] = SettingsAPI:CreateOptionSelectButton(
-        {
-            kind = "style",
-            label = GetString(LUIE_STRING_LAM_FONT_STYLE),
-            tooltip = GetString(LUIE_STRING_LAM_AB_SHARED_FONTSTYLE_TP),
-            items = fontStyleItems,
-            getFunction = function ()
-                local value = Settings.BarFontStyle
-                for i, choiceValue in ipairs(LUIE.FONT_STYLE_CHOICES_VALUES) do
-                    if choiceValue == value then
-                        return LUIE.FONT_STYLE_CHOICES[i]
+            {
+                kind = "style",
+                label = GetString(LUIE_STRING_LAM_FONT_STYLE),
+                tooltip = GetString(LUIE_STRING_LAM_AB_SHARED_FONTSTYLE_TP),
+                items = fontStyleItems,
+                getFunction = function ()
+                    local value = Settings.BarFontStyle
+                    for i, choiceValue in ipairs(LUIE.FONT_STYLE_CHOICES_VALUES) do
+                        if choiceValue == value then
+                            return LUIE.FONT_STYLE_CHOICES[i]
+                        end
                     end
-                end
-                return LUIE.FONT_STYLE_CHOICES[1]
-            end,
-            setFunction = function (combobox, value, item)
-                Settings.BarFontStyle = item.data
-                SettingsAPI:MarkFontDeferred("actionBar")
-            end,
-            default = Defaults.BarFontStyle,
-            disable = function () return not (LUIE.SV.ActionBar_Enabled and Settings.BarShowLabel and (Settings.ShowTriggered or Settings.ShowToggled)) end
-        })
+                    return LUIE.FONT_STYLE_CHOICES[1]
+                end,
+                setFunction = function (combobox, value, item)
+                    Settings.BarFontStyle = item.data
+                    SettingsAPI:MarkFontDeferred("actionBar")
+                end,
+                default = Defaults.BarFontStyle,
+                disable = function () return not (LUIE.SV.ActionBar_Enabled and Settings.BarShowLabel and (Settings.ShowTriggered or Settings.ShowToggled)) end
+            })
 
         settings[#settings + 1] =
         {
@@ -898,19 +898,19 @@ function ActionBar.CreateConsoleSettings()
         }
 
         settings[#settings + 1] = SettingsAPI:CreateOptionSelectButton(
-        {
-            kind = "face",
-            label = GetString(LUIE_STRING_LAM_FONT),
-            tooltip = GetString(LUIE_STRING_LAM_AB_SHARED_FONT_TP),
-            items = fontItems,
-            getFunction = function () return Settings.PotionTimerFontFace end,
-            setFunction = function (combobox, value, item)
-                Settings.PotionTimerFontFace = item.data
-                SettingsAPI:MarkFontDeferred("actionBar")
-            end,
-            default = Defaults.PotionTimerFontFace,
-            disable = function () return not (LUIE.SV.ActionBar_Enabled and Settings.PotionTimerShow) end
-        })
+            {
+                kind = "face",
+                label = GetString(LUIE_STRING_LAM_FONT),
+                tooltip = GetString(LUIE_STRING_LAM_AB_SHARED_FONT_TP),
+                items = fontItems,
+                getFunction = function () return Settings.PotionTimerFontFace end,
+                setFunction = function (combobox, value, item)
+                    Settings.PotionTimerFontFace = item.data
+                    SettingsAPI:MarkFontDeferred("actionBar")
+                end,
+                default = Defaults.PotionTimerFontFace,
+                disable = function () return not (LUIE.SV.ActionBar_Enabled and Settings.PotionTimerShow) end
+            })
 
         settings[#settings + 1] =
         {
@@ -931,27 +931,27 @@ function ActionBar.CreateConsoleSettings()
         }
 
         settings[#settings + 1] = SettingsAPI:CreateOptionSelectButton(
-        {
-            kind = "style",
-            label = GetString(LUIE_STRING_LAM_FONT_STYLE),
-            tooltip = GetString(LUIE_STRING_LAM_AB_SHARED_FONTSTYLE_TP),
-            items = fontStyleItems,
-            getFunction = function ()
-                local value = Settings.PotionTimerFontStyle
-                for i, choiceValue in ipairs(LUIE.FONT_STYLE_CHOICES_VALUES) do
-                    if choiceValue == value then
-                        return LUIE.FONT_STYLE_CHOICES[i]
+            {
+                kind = "style",
+                label = GetString(LUIE_STRING_LAM_FONT_STYLE),
+                tooltip = GetString(LUIE_STRING_LAM_AB_SHARED_FONTSTYLE_TP),
+                items = fontStyleItems,
+                getFunction = function ()
+                    local value = Settings.PotionTimerFontStyle
+                    for i, choiceValue in ipairs(LUIE.FONT_STYLE_CHOICES_VALUES) do
+                        if choiceValue == value then
+                            return LUIE.FONT_STYLE_CHOICES[i]
+                        end
                     end
-                end
-                return LUIE.FONT_STYLE_CHOICES[1]
-            end,
-            setFunction = function (combobox, value, item)
-                Settings.PotionTimerFontStyle = item.data
-                SettingsAPI:MarkFontDeferred("actionBar")
-            end,
-            default = Defaults.PotionTimerFontStyle,
-            disable = function () return not (LUIE.SV.ActionBar_Enabled and Settings.PotionTimerShow) end
-        })
+                    return LUIE.FONT_STYLE_CHOICES[1]
+                end,
+                setFunction = function (combobox, value, item)
+                    Settings.PotionTimerFontStyle = item.data
+                    SettingsAPI:MarkFontDeferred("actionBar")
+                end,
+                default = Defaults.PotionTimerFontStyle,
+                disable = function () return not (LUIE.SV.ActionBar_Enabled and Settings.PotionTimerShow) end
+            })
 
         settings[#settings + 1] =
         {
@@ -1200,20 +1200,20 @@ function ActionBar.CreateConsoleSettings()
         }
 
         settings[#settings + 1] = SettingsAPI:CreateOptionSelectButton(
-        {
-            kind = "face",
-            label = GetString(LUIE_STRING_LAM_AB_CASTBAR_FONTFACE),
-            tooltip = GetString(LUIE_STRING_LAM_AB_CASTBAR_FONTFACE_TP),
-            items = fontItems,
-            getFunction = function () return Settings.CastBarFontFace end,
-            setFunction = function (combobox, value, item)
-                Settings.CastBarFontFace = item.data
-                SettingsAPI:MarkFontDeferred("actionBar")
-                CastBar.UpdateCastBar()
-            end,
-            default = Defaults.CastBarFontFace,
-            disable = castBarFontDisabled,
-        })
+            {
+                kind = "face",
+                label = GetString(LUIE_STRING_LAM_AB_CASTBAR_FONTFACE),
+                tooltip = GetString(LUIE_STRING_LAM_AB_CASTBAR_FONTFACE_TP),
+                items = fontItems,
+                getFunction = function () return Settings.CastBarFontFace end,
+                setFunction = function (combobox, value, item)
+                    Settings.CastBarFontFace = item.data
+                    SettingsAPI:MarkFontDeferred("actionBar")
+                    CastBar.UpdateCastBar()
+                end,
+                default = Defaults.CastBarFontFace,
+                disable = castBarFontDisabled,
+            })
 
         settings[#settings + 1] =
         {
@@ -1235,43 +1235,43 @@ function ActionBar.CreateConsoleSettings()
         }
 
         settings[#settings + 1] = SettingsAPI:CreateOptionSelectButton(
-        {
-            kind = "style",
-            label = GetString(LUIE_STRING_LAM_AB_CASTBAR_FONTSTYLE),
-            tooltip = GetString(LUIE_STRING_LAM_AB_CASTBAR_FONTSTYLE_TP),
-            items = fontStyleItems,
-            getFunction = function ()
-                local value = Settings.CastBarFontStyle
-                for i, choiceValue in ipairs(LUIE.FONT_STYLE_CHOICES_VALUES) do
-                    if choiceValue == value then
-                        return LUIE.FONT_STYLE_CHOICES[i]
+            {
+                kind = "style",
+                label = GetString(LUIE_STRING_LAM_AB_CASTBAR_FONTSTYLE),
+                tooltip = GetString(LUIE_STRING_LAM_AB_CASTBAR_FONTSTYLE_TP),
+                items = fontStyleItems,
+                getFunction = function ()
+                    local value = Settings.CastBarFontStyle
+                    for i, choiceValue in ipairs(LUIE.FONT_STYLE_CHOICES_VALUES) do
+                        if choiceValue == value then
+                            return LUIE.FONT_STYLE_CHOICES[i]
+                        end
                     end
-                end
-                return LUIE.FONT_STYLE_CHOICES[1]
-            end,
-            setFunction = function (combobox, value, item)
-                Settings.CastBarFontStyle = item.data
-                SettingsAPI:MarkFontDeferred("actionBar")
-                CastBar.UpdateCastBar()
-            end,
-            default = Defaults.CastBarFontStyle,
-            disable = castBarFontDisabled,
-        })
+                    return LUIE.FONT_STYLE_CHOICES[1]
+                end,
+                setFunction = function (combobox, value, item)
+                    Settings.CastBarFontStyle = item.data
+                    SettingsAPI:MarkFontDeferred("actionBar")
+                    CastBar.UpdateCastBar()
+                end,
+                default = Defaults.CastBarFontStyle,
+                disable = castBarFontDisabled,
+            })
 
         settings[#settings + 1] = SettingsAPI:CreateOptionSelectButton(
-        {
-            kind = "texture",
-            label = GetString(LUIE_STRING_LAM_AB_CASTBAR_TEXTURE),
-            tooltip = GetString(LUIE_STRING_LAM_AB_CASTBAR_TEXTURE_TP),
-            items = statusbarItems,
-            getFunction = function () return Settings.CastBarTexture end,
-            setFunction = function (combobox, value, item)
-                Settings.CastBarTexture = item.data
-                CastBar.UpdateCastBar()
-            end,
-            default = Defaults.CastBarTexture,
-            disable = castBarOptionDisabled,
-        })
+            {
+                kind = "texture",
+                label = GetString(LUIE_STRING_LAM_AB_CASTBAR_TEXTURE),
+                tooltip = GetString(LUIE_STRING_LAM_AB_CASTBAR_TEXTURE_TP),
+                items = statusbarItems,
+                getFunction = function () return Settings.CastBarTexture end,
+                setFunction = function (combobox, value, item)
+                    Settings.CastBarTexture = item.data
+                    CastBar.UpdateCastBar()
+                end,
+                default = Defaults.CastBarTexture,
+                disable = castBarOptionDisabled,
+            })
 
         settings[#settings + 1] =
         {

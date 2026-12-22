@@ -11,6 +11,8 @@ local eventManager = GetEventManager()
 local PowerData = UnitFrames.CustomFramePowerData_Base
 --- @type LUIE.CustomFramesShared
 local Shared = LUIE.CustomFramesShared
+local next = next
+local COMBAT_MECHANIC_FLAGS_HEALTH = COMBAT_MECHANIC_FLAGS_HEALTH
 
 function UnitFrames.CustomFramesApplyShieldBarMode()
     local baseNameKey = nil

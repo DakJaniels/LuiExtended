@@ -31,6 +31,24 @@ local leaderIcons =
 }
 
 local moduleName = UnitFrames.moduleName
+local DoesUnitExist = DoesUnitExist
+local GetUnitName = GetUnitName
+local IsUnitDead = IsUnitDead
+local zo_max = zo_max
+local zo_strsub = zo_strsub
+local BOSS_RANK_ITERATION_BEGIN = BOSS_RANK_ITERATION_BEGIN
+local BOSS_RANK_ITERATION_END = BOSS_RANK_ITERATION_END
+local BOTTOM = BOTTOM
+local CENTER = CENTER
+local COMBAT_MECHANIC_FLAGS_HEALTH = COMBAT_MECHANIC_FLAGS_HEALTH
+local COMBAT_MECHANIC_FLAGS_MAGICKA = COMBAT_MECHANIC_FLAGS_MAGICKA
+local COMBAT_MECHANIC_FLAGS_STAMINA = COMBAT_MECHANIC_FLAGS_STAMINA
+local LEFT = LEFT
+local RIGHT = RIGHT
+local TOP = TOP
+local TOPLEFT = TOPLEFT
+local UNIT_REACTION_HOSTILE = UNIT_REACTION_HOSTILE
+local coroutine = coroutine
 
 
 -- local group
@@ -131,7 +149,7 @@ function UnitFrames.Initialize(enabled)
     -- Load settings
     local isCharacterSpecific = LUIE.IsCharacterSpecificSavedVarsEnabled()
     if isCharacterSpecific then
-        UnitFrames.SV = ZO_SavedVars:New(LUIE.ModuleSavedVarNames.UnitFrames, LUIE.SVVer, nil, UnitFrames.Defaults, LUIE.SavedVarsProfile)
+        UnitFrames.SV = LUIE.CreateCharacterSavedVars(LUIE.ModuleSavedVarNames.UnitFrames, UnitFrames.Defaults)
     else
         UnitFrames.SV = ZO_SavedVars:NewAccountWide(LUIE.ModuleSavedVarNames.UnitFrames, LUIE.SVVer, nil, UnitFrames.Defaults, LUIE.SavedVarsProfile)
     end
@@ -171,6 +189,7 @@ function UnitFrames.Initialize(enabled)
     UnitFrames.Enabled = true
     UnitFrames.GetCustomFramesManager()
     UnitFrames.RegisterDebugSlashCommands()
+    SLASH_COMMANDS["/luieaddpets"] = UnitFrames.AddCurrentPetsToWhitelist
 
     UnitFrames.InitializeBossThresholdCrutchCache()
 

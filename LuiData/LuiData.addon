@@ -5,7 +5,7 @@
 ## AddOnVersion: 7232
 ## Version: 7.2.3.2
 ## Description: Provides data for LuiExtended.
-## DependsOn: LuiMedia>=7133
+## DependsOn: LuiMedia>=7134
 ## IsLibrary: true
 
 lang/default.lua

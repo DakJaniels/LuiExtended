@@ -8,6 +8,43 @@ local LUIE = LUIE
 
 --- @class (partial) LUIE.ChatAnnouncements
 local ChatAnnouncements = LUIE.ChatAnnouncements
+local GetActiveCollectibleByType = GetActiveCollectibleByType
+local GetBagSize = GetBagSize
+local GetItemId = GetItemId
+local GetItemInfo = GetItemInfo
+local GetItemLink = GetItemLink
+local GetItemType = GetItemType
+local GetString = GetString
+local pairs = pairs
+local unpack = unpack
+local ZO_ColorDef = ZO_ColorDef
+local ZO_CommaDelimitDecimalNumber = ZO_CommaDelimitDecimalNumber
+local ZO_Currency_GetPlatformCurrencyIcon = ZO_Currency_GetPlatformCurrencyIcon
+local ZO_PreHook = ZO_PreHook
+local zo_strformat = zo_strformat
+local zo_strgsub = zo_strgsub
+local ACTIVITY_FINDER_STATUS_QUEUED = ACTIVITY_FINDER_STATUS_QUEUED
+local BAG_BACKPACK = BAG_BACKPACK
+local BAG_BANK = BAG_BANK
+local BAG_FURNITURE_VAULT = BAG_FURNITURE_VAULT
+local BAG_SUBSCRIBER_BANK = BAG_SUBSCRIBER_BANK
+local BAG_VIRTUAL = BAG_VIRTUAL
+local BAG_WORN = BAG_WORN
+local CENTER_SCREEN_ANNOUNCE_TYPE_COUNTDOWN = CENTER_SCREEN_ANNOUNCE_TYPE_COUNTDOWN
+local COLLECTIBLE_CATEGORY_TYPE_ABILITY_FX_OVERRIDE = COLLECTIBLE_CATEGORY_TYPE_ABILITY_FX_OVERRIDE
+local COLLECTIBLE_CATEGORY_TYPE_PLAYER_FX_OVERRIDE = COLLECTIBLE_CATEGORY_TYPE_PLAYER_FX_OVERRIDE
+local CURRENCY_CHANGE_REASON_KILL = CURRENCY_CHANGE_REASON_KILL
+local CURRENCY_CHANGE_REASON_LOOT = CURRENCY_CHANGE_REASON_LOOT
+local CURRENCY_CHANGE_REASON_PVP_KILL_TRANSFER = CURRENCY_CHANGE_REASON_PVP_KILL_TRANSFER
+local CURT_CROWN_GEMS = CURT_CROWN_GEMS
+local CURT_MONEY = CURT_MONEY
+local EVENT_INVENTORY_SINGLE_SLOT_UPDATE = EVENT_INVENTORY_SINGLE_SLOT_UPDATE
+local GAMEPLAY_ACTOR_CATEGORY_PLAYER = GAMEPLAY_ACTOR_CATEGORY_PLAYER
+local INVENTORY_UPDATE_REASON_DEFAULT = INVENTORY_UPDATE_REASON_DEFAULT
+local UI_ALERT_CATEGORY_ALERT = UI_ALERT_CATEGORY_ALERT
+local ZO_GAME_REPRESENTATIVE_TEXT = ZO_GAME_REPRESENTATIVE_TEXT
+local ZO_SELECTED_TEXT = ZO_SELECTED_TEXT
+local SOUNDS = SOUNDS
 
 local campaignBrowserQueuedFormat = GetString(SI_CAMPAIGN_BROWSER_QUEUED)
 local campaignBrowserReadyFormat = GetString(SI_CAMPAIGN_BROWSER_READY)
@@ -184,14 +221,14 @@ S.g_enchant_prefix_pos = {}
 S.g_enchant_prefix_neg = {}
 S.g_smithing_prefix_pos = {}
 S.g_smithing_prefix_neg = {}
-S.g_itemCounterGain = 0        -- Counter value for items created via crafting
-S.g_itemCounterGainTracker = 0 -- Tracker for how many items have been counted, when we reach a certain threshold, it is too many items to display so we cut the string off.
-S.g_itemStringGain = ""        -- Counter value for items created via crafting
-S.g_itemCounterLoss = 0        -- Counter value for items removed via crafting
-S.g_itemCounterLossTracker = 0 -- Tracker for how many items have been counted, when we reach a certain threshold, it is too many items to display so we cut the string off.
-S.g_itemStringLoss = ""        -- Combined string variable for items removed via crafting
-S.g_oldItem = {}               -- Saved old item for crafting upgrades
-S.g_improvementAttempt = nil   -- Slotted item captured when an improvement craft starts
+S.g_itemCounterGain = 0          -- Counter value for items created via crafting
+S.g_itemCounterGainTracker = 0   -- Tracker for how many items have been counted, when we reach a certain threshold, it is too many items to display so we cut the string off.
+S.g_itemStringGain = ""          -- Counter value for items created via crafting
+S.g_itemCounterLoss = 0          -- Counter value for items removed via crafting
+S.g_itemCounterLossTracker = 0   -- Tracker for how many items have been counted, when we reach a certain threshold, it is too many items to display so we cut the string off.
+S.g_itemStringLoss = ""          -- Combined string variable for items removed via crafting
+S.g_oldItem = {}                 -- Saved old item for crafting upgrades
+S.g_improvementAttempt = nil     -- Slotted item captured when an improvement craft starts
 S.g_improvementSucceeded = false -- Set when that slotted item's functional quality increases
 
 -- Mail
@@ -537,7 +574,7 @@ function ChatAnnouncements.Initialize(enabled)
     -- Load settings
     local isCharacterSpecific = LUIE.IsCharacterSpecificSavedVarsEnabled()
     if isCharacterSpecific then
-        ChatAnnouncements.SV = ZO_SavedVars:New(LUIE.ModuleSavedVarNames.ChatAnnouncements, LUIE.SVVer, nil, ChatAnnouncements.Defaults, LUIE.SavedVarsProfile)
+        ChatAnnouncements.SV = LUIE.CreateCharacterSavedVars(LUIE.ModuleSavedVarNames.ChatAnnouncements, ChatAnnouncements.Defaults)
     else
         ChatAnnouncements.SV = ZO_SavedVars:NewAccountWide(LUIE.ModuleSavedVarNames.ChatAnnouncements, LUIE.SVVer, nil, ChatAnnouncements.Defaults, LUIE.SavedVarsProfile)
     end
@@ -2350,11 +2387,12 @@ function ChatAnnouncements.OnBuybackItem(eventId, itemName, quantity, money, ite
     local type = "LUIE_CURRENCY_VENDOR"
     local messageChange = (money ~= 0 and ChatAnnouncements.SV.Inventory.LootVendorCurrency) and ChatAnnouncements.GetContextMessage("CurrencyMessageBuyback") or ChatAnnouncements.GetContextMessage("CurrencyMessageBuybackNoV")
     local itemCount = quantity > 1 and (" |cFFFFFFx" .. quantity .. "|r") or ""
+    local collectionStatusPrefix = ChatAnnouncements.GetFormattedCollectionStatusIcon(itemName)
     local carriedItem
     if ChatAnnouncements.SV.BracketOptionItem == 1 then
-        carriedItem = (formattedIcon .. itemName .. itemCount)
+        carriedItem = (formattedIcon .. collectionStatusPrefix .. itemName .. itemCount)
     else
-        carriedItem = (formattedIcon .. zo_strgsub(itemName, "^|H0", "|H1", 1) .. itemCount)
+        carriedItem = (formattedIcon .. collectionStatusPrefix .. zo_strgsub(itemName, "^|H0", "|H1", 1) .. itemCount)
     end
 
     local carriedItemTotal = ""
@@ -2492,11 +2530,12 @@ function ChatAnnouncements.OnBuyItem(eventId, itemName, entryType, quantity, mon
     local type = "LUIE_CURRENCY_VENDOR"
     local messageChange = ((money ~= 0 or specialCurrencyQuantity1 ~= 0 or specialCurrencyQuantity2 ~= 0) and ChatAnnouncements.SV.Inventory.LootVendorCurrency) and ChatAnnouncements.GetContextMessage("CurrencyMessageBuy") or ChatAnnouncements.GetContextMessage("CurrencyMessageBuyNoV")
     local itemCount = quantity > 1 and (" |cFFFFFFx" .. quantity .. "|r") or ""
+    local collectionStatusPrefix = ChatAnnouncements.GetFormattedCollectionStatusIcon(itemName)
     local carriedItem
     if ChatAnnouncements.SV.BracketOptionItem == 1 then
-        carriedItem = (formattedIcon .. itemName .. itemCount)
+        carriedItem = (formattedIcon .. collectionStatusPrefix .. itemName .. itemCount)
     else
-        carriedItem = (formattedIcon .. zo_strgsub(itemName, "^|H0", "|H1", 1) .. itemCount)
+        carriedItem = (formattedIcon .. collectionStatusPrefix .. zo_strgsub(itemName, "^|H0", "|H1", 1) .. itemCount)
     end
 
     local carriedItemTotal = ""
@@ -2545,11 +2584,12 @@ function ChatAnnouncements.OnSellItem(eventId, itemName, quantity, money)
         messageChange = (money ~= 0 and ChatAnnouncements.SV.Inventory.LootVendorCurrency) and ChatAnnouncements.GetContextMessage("CurrencyMessageSell") or ChatAnnouncements.GetContextMessage("CurrencyMessageSellNoV")
     end
     local itemCount = quantity > 1 and (" |cFFFFFFx" .. quantity .. "|r") or ""
+    local collectionStatusPrefix = ChatAnnouncements.GetFormattedCollectionStatusIcon(itemName)
     local carriedItem
     if ChatAnnouncements.SV.BracketOptionItem == 1 then
-        carriedItem = (formattedIcon .. itemName .. itemCount)
+        carriedItem = (formattedIcon .. collectionStatusPrefix .. itemName .. itemCount)
     else
-        carriedItem = (formattedIcon .. zo_strgsub(itemName, "^|H0", "|H1", 1) .. itemCount)
+        carriedItem = (formattedIcon .. collectionStatusPrefix .. zo_strgsub(itemName, "^|H0", "|H1", 1) .. itemCount)
     end
 
     local carriedItemTotal = ""
@@ -2582,7 +2622,7 @@ end
 --- @param result integer
 function ChatAnnouncements.TradingHouseResponseReceived(eventId, TradingHouseResult, result)
     -- Bail if a pending item isn't being sold
-    if not TradingHouseResult == TRADING_HOUSE_RESULT_POST_PENDING then
+    if TradingHouseResult ~= TRADING_HOUSE_RESULT_POST_PENDING then
         return
     end
     -- If we don't have both a valid saved currency transaction and saved message then bail out.
@@ -2604,12 +2644,13 @@ function ChatAnnouncements.TradingHouseResponseReceived(eventId, TradingHouseRes
     local stack = S.g_savedItem.stack
     local itemCount = stack > 1 and (" |cFFFFFFx" .. stack .. "|r") or ""
     local itemName = S.g_savedItem.itemLink
+    local collectionStatusPrefix = ChatAnnouncements.GetFormattedCollectionStatusIcon(itemName)
 
     local carriedItem
     if ChatAnnouncements.SV.BracketOptionItem == 1 then
-        carriedItem = (formattedIcon .. itemName .. itemCount)
+        carriedItem = (formattedIcon .. collectionStatusPrefix .. itemName .. itemCount)
     else
-        carriedItem = (formattedIcon .. zo_strgsub(itemName, "^|H0", "|H1", 1) .. itemCount)
+        carriedItem = (formattedIcon .. collectionStatusPrefix .. zo_strgsub(itemName, "^|H0", "|H1", 1) .. itemCount)
     end
 
     local carriedItemTotal = ""
@@ -2707,10 +2748,11 @@ local function BuildGemExtractCarriedItem(savedItem)
     local stack = savedItem.stack or 1
     local itemCountPrefix = stack > 1 and ("|cFFFFFFx" .. stack .. "|r ") or ""
     local itemName = savedItem.itemLink or ""
+    local collectionStatusPrefix = ChatAnnouncements.GetFormattedCollectionStatusIcon(itemName)
     if ChatAnnouncements.SV.BracketOptionItem ~= 1 then
         itemName = zo_strgsub(itemName, "^|H0", "|H1", 1)
     end
-    return formattedIcon .. itemCountPrefix .. itemName
+    return formattedIcon .. collectionStatusPrefix .. itemCountPrefix .. itemName
 end
 
 local function SeedGemExtractCurrencyFromHook(gemCount)

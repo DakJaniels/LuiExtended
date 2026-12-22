@@ -12,6 +12,10 @@ local ChatOutput = LUIE.ChatOutput
 local zo_strformat = zo_strformat
 
 local pairs = pairs
+local GetString = GetString
+local PlaySound = PlaySound
+local UI_ALERT_CATEGORY_ERROR = UI_ALERT_CATEGORY_ERROR
+local SOUNDS = SOUNDS
 
 -- Slash Command to invite someone to a guild
 function SlashCommands.SlashGuildInvite(option)
@@ -177,9 +181,7 @@ function SlashCommands.SlashGuildKick(option)
         local displayName = GetGuildMemberInfo(guildnumber, i)
         local _, characterName = GetGuildMemberCharacterInfo(guildnumber, i)
         local compareDisplay = zo_strlower(displayName)
-        local compareCharacter = zo_strlower(characterName)
-
-        compareCharacter = StringOnlyGSUB(compareCharacter, "%^%a+", "")
+        local compareCharacter = zo_strlower(zo_strformat(SI_UNIT_NAME, characterName))
 
         g_guildNamesTable[i] =
         {

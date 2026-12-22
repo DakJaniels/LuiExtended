@@ -128,7 +128,7 @@ function I.FlushDelayedItemPoolInDisplayOrder(pool)
     for i = 1, #ids do
         local itemId = ids[i]
         local data = pool[itemId]
-        ChatAnnouncements.ItemPrinter(data.icon, data.stack, data.itemType, itemId, data.itemLink, data.receivedBy, data.logPrefix, data.gainOrLoss, data.filter, data.groupLoot, data.alwaysFirst, data.delay, data.showCollectionStatus)
+        ChatAnnouncements.ItemPrinter(data.icon, data.stack, data.itemType, itemId, data.itemLink, data.receivedBy, data.logPrefix, data.gainOrLoss, data.filter, data.groupLoot, data.alwaysFirst, data.delay)
     end
 end
 
@@ -145,8 +145,7 @@ end
 --- @param alwaysFirst? boolean
 --- @param delay? boolean
 --- @param lootMailId? id64
---- @param showCollectionStatus? boolean
-function ChatAnnouncements.ItemCounterDelay(icon, stack, itemType, itemId, itemLink, receivedBy, logPrefix, gainOrLoss, filter, groupLoot, alwaysFirst, delay, lootMailId, showCollectionStatus)
+function ChatAnnouncements.ItemCounterDelay(icon, stack, itemType, itemId, itemLink, receivedBy, logPrefix, gainOrLoss, filter, groupLoot, alwaysFirst, delay, lootMailId)
     -- Return if we have an invalid itemId or stack
     if itemId == 0 or not stack then
         -- if LUIE.IsDevDebugEnabled() then
@@ -184,7 +183,6 @@ function ChatAnnouncements.ItemCounterDelay(icon, stack, itemType, itemId, itemL
     -- Add stack counts if item exists in pool, with nil check
     if delayedItemPool[itemId] and delayedItemPool[itemId].stack then
         stack = delayedItemPool[itemId].stack + stack
-        showCollectionStatus = showCollectionStatus or delayedItemPool[itemId].showCollectionStatus
     end
 
     -- Save parameters to delayed item pool
@@ -201,7 +199,6 @@ function ChatAnnouncements.ItemCounterDelay(icon, stack, itemType, itemId, itemL
         groupLoot = groupLoot,
         alwaysFirst = alwaysFirst,
         delay = delay,
-        showCollectionStatus = showCollectionStatus,
     }
 
     -- Pass along all values to SendDelayedItems()

@@ -371,63 +371,63 @@ function UnitFrames.BuildLHASAppearanceCategoryRows(category, settings, defaults
     end
 
     rows[#rows + 1] = settingsAPI:CreateOptionSelectButton(
-    {
-        kind = "face",
-        label = GetString(LUIE_STRING_LAM_FONT),
-        tooltip = GetString(LUIE_STRING_LAM_UF_CFRAMES_FONT_TP),
-        items = settingsAPI:GetFontsList(),
-        getFunction = function ()
-            return { data = UnitFrames.GetCustomFrameAppearance(category).fontFace }
-        end,
-        setFunction = function (combobox, value, item)
-            GetAppearanceEntry(settings, category).fontFace = item.data or item.name or value
-            markFontDeferred()
-        end,
-        disable = disabledFunc,
-        default = settingsAPI:LHASDropdownGetData(defaultEntry.fontFace),
-    })
+        {
+            kind = "face",
+            label = GetString(LUIE_STRING_LAM_FONT),
+            tooltip = GetString(LUIE_STRING_LAM_UF_CFRAMES_FONT_TP),
+            items = settingsAPI:GetFontsList(),
+            getFunction = function ()
+                return { data = UnitFrames.GetCustomFrameAppearance(category).fontFace }
+            end,
+            setFunction = function (combobox, value, item)
+                GetAppearanceEntry(settings, category).fontFace = item.data or item.name or value
+                markFontDeferred()
+            end,
+            disable = disabledFunc,
+            default = settingsAPI:LHASDropdownGetData(defaultEntry.fontFace),
+        })
 
     rows[#rows + 1] = settingsAPI:CreateOptionSelectButton(
-    {
-        kind = "style",
-        label = GetString(LUIE_STRING_LAM_FONT_STYLE),
-        tooltip = GetString(LUIE_STRING_LAM_UF_CFRAMES_FONT_STYLE_TP),
-        items = function ()
-            local fontStyleItems = {}
-            for i, styleName in ipairs(LUIE.FONT_STYLE_CHOICES) do
-                fontStyleItems[i] = { name = styleName, data = LUIE.FONT_STYLE_CHOICES_VALUES[i] }
-            end
-            return fontStyleItems
-        end,
-        getFunction = function ()
-            return { data = UnitFrames.GetCustomFrameAppearance(category).fontStyle }
-        end,
-        setFunction = function (combobox, value, item)
-            GetAppearanceEntry(settings, category).fontStyle = item.data or item.name or value
-            markFontDeferred()
-        end,
-        default = settingsAPI:LHASDropdownGetData(defaultEntry.fontStyle),
-        disable = disabledFunc,
-    })
+        {
+            kind = "style",
+            label = GetString(LUIE_STRING_LAM_FONT_STYLE),
+            tooltip = GetString(LUIE_STRING_LAM_UF_CFRAMES_FONT_STYLE_TP),
+            items = function ()
+                local fontStyleItems = {}
+                for i, styleName in ipairs(LUIE.FONT_STYLE_CHOICES) do
+                    fontStyleItems[i] = { name = styleName, data = LUIE.FONT_STYLE_CHOICES_VALUES[i] }
+                end
+                return fontStyleItems
+            end,
+            getFunction = function ()
+                return { data = UnitFrames.GetCustomFrameAppearance(category).fontStyle }
+            end,
+            setFunction = function (combobox, value, item)
+                GetAppearanceEntry(settings, category).fontStyle = item.data or item.name or value
+                markFontDeferred()
+            end,
+            default = settingsAPI:LHASDropdownGetData(defaultEntry.fontStyle),
+            disable = disabledFunc,
+        })
 
     AppendLHASFontSizeRows(rows, category, settings, defaults, defaultEntry, disabledFunc, markFontDeferred)
 
     rows[#rows + 1] = settingsAPI:CreateOptionSelectButton(
-    {
-        kind = "texture",
-        label = GetString(LUIE_STRING_LAM_UF_CFRAMES_TEXTURE),
-        tooltip = GetString(LUIE_STRING_LAM_UF_CFRAMES_TEXTURE_TP),
-        items = settingsAPI:GetStatusbarTexturesList(),
-        getFunction = function ()
-            return { data = UnitFrames.GetCustomFrameAppearance(category).texture }
-        end,
-        setFunction = function (combobox, value, item)
-            GetAppearanceEntry(settings, category).texture = item.data or item.name or value
-            UnitFrames.CustomFramesApplyTextureForCategory(category)
-        end,
-        default = settingsAPI:LHASDropdownGetData(defaultEntry.texture),
-        disable = disabledFunc,
-    })
+        {
+            kind = "texture",
+            label = GetString(LUIE_STRING_LAM_UF_CFRAMES_TEXTURE),
+            tooltip = GetString(LUIE_STRING_LAM_UF_CFRAMES_TEXTURE_TP),
+            items = settingsAPI:GetStatusbarTexturesList(),
+            getFunction = function ()
+                return { data = UnitFrames.GetCustomFrameAppearance(category).texture }
+            end,
+            setFunction = function (combobox, value, item)
+                GetAppearanceEntry(settings, category).texture = item.data or item.name or value
+                UnitFrames.CustomFramesApplyTextureForCategory(category)
+            end,
+            default = settingsAPI:LHASDropdownGetData(defaultEntry.texture),
+            disable = disabledFunc,
+        })
 
     return rows
 end

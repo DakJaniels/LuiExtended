@@ -35,6 +35,13 @@ local ChatOutput = LUIE.ChatOutput
 local string_format = string.format
 local table_insert = table.insert
 local windowManager = GetWindowManager()
+local PlaySound = PlaySound
+local zo_iconFormat = zo_iconFormat
+local ZO_PreHook = ZO_PreHook
+local zo_strformat = zo_strformat
+local CSA_CATEGORY_LARGE_TEXT = CSA_CATEGORY_LARGE_TEXT
+local UI_ALERT_CATEGORY_ALERT = UI_ALERT_CATEGORY_ALERT
+local SOUNDS = SOUNDS
 
 -- CenterScreenAnnounceHandlers.lua file locals (not game globals)
 local CHAMPION_UNLOCKED_LIFESPAN_MS = 12000

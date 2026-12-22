@@ -13,6 +13,7 @@ LUIE.CombatTextCombatScrollEventViewer = CombatTextCombatScrollEventViewer
 
 local CombatTextConstants = LuiData.Data.CombatTextConstants
 local AbbreviateNumber = LUIE.AbbreviateNumber
+local TOP = TOP
 
 function CombatTextCombatScrollEventViewer:Initialize(poolManager, eventListener)
     LUIE.CombatTextEventViewer.Initialize(self, poolManager, eventListener)

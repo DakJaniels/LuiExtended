@@ -19,6 +19,7 @@ local abilityXpGainFormat = GetString(LUIE_STRING_CA_ABILITY_XP_GAIN)
 
 
 local ColorizeColors = ChatAnnouncements.Colors
+local zo_strformat = zo_strformat
 local COMPANION_NAME_COLOR = ZO_ColorDef:New(GetInterfaceColor(INTERFACE_COLOR_TYPE_UNIT_REACTION_COLOR, UNIT_REACTION_COLOR_COMPANION))
 
 local function GetFormattedCompanionName(companionId)

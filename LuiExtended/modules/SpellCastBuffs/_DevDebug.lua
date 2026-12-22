@@ -28,6 +28,8 @@ local DebugResults = Data.DebugResults
 
 local pairs = pairs
 local ipairs = ipairs
+local zo_strformat = zo_strformat
+local table = table
 local table_insert = table.insert
 local table_sort = table.sort
 local string_format = string.format

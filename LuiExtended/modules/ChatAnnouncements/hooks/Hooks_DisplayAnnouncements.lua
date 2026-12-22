@@ -34,6 +34,7 @@ local ChatOutput = LUIE.ChatOutput
 local string_format = string.format
 local table_insert = table.insert
 local windowManager = GetWindowManager()
+local SOUNDS = SOUNDS
 
 --- @param ctx CAHookContext
 function ChatAnnouncements.Hooks.RegisterDisplayAnnouncements(ctx)

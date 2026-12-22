@@ -7,6 +7,7 @@
 local LUIE = LUIE
 --- @class (partial) LUIE.MiniMap
 local MiniMap = LUIE.MiniMap
+local ZO_StateMachine_TriggerStateCallback = ZO_StateMachine_TriggerStateCallback
 
 -- Both state machines are plain ZO_StateMachine_Base instances (EsoUI/Libraries/ZO_StateMachine/ZO_StateMachine.lua):
 -- AddState / AddEdgeAutoName ("%s_TO_%s") / AddTrigger(name, ZO_StateMachine_TriggerStateCallback, command) fired via

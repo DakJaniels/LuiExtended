@@ -29,6 +29,9 @@ local GAMEPAD_CONSTANTS = ActionBar.GAMEPAD_CONSTANTS
 local KEYBOARD_CONSTANTS = ActionBar.KEYBOARD_CONSTANTS
 local ACTION_BUTTON_BORDERS = ActionBar.ACTION_BUTTON_BORDERS
 local BOUNCE_DURATION_MS = ActionBar.BOUNCE_DURATION_MS
+local GetSlotType = GetSlotType
+local HOTBAR_CATEGORY_BACKUP = HOTBAR_CATEGORY_BACKUP
+local AbilityTooltip = AbilityTooltip
 
 --- @type {[integer]:ActionButton}
 local g_backbarButtons = {}

@@ -14,6 +14,7 @@ local pairs = pairs
 local type = type
 local zo_strformat = zo_strformat
 local string_gsub = string.gsub
+local GetString = GetString
 
 -- ---------------------------------------------------------------------------------------
 -- SettingsAPI Class
@@ -868,7 +869,7 @@ local function SetupOptionSelectDialog(dialog)
         local currentValue = request.getFunction()
         for itemIndex = 1, #items do
             local item = items[itemIndex]
-            ---@type LUIE_OptionSelectEntryData
+            --- @type LUIE_OptionSelectEntryData
             local entryData = ZO_GamepadEntryData:New(item.name)
             entryData:SetFontScaleOnSelection(false)
             entryData:SetIconTintOnSelection(request.kind ~= "texture")
@@ -887,10 +888,11 @@ local function SetupOptionSelectDialog(dialog)
                 end
             end
             entryData.isActive = OptionSelectItemIsCurrent(item, currentValue)
-            table_insert(dialog.info.parametricList, {
-                template = OPTION_SELECT_ENTRY_TEMPLATE,
-                entryData = entryData,
-            })
+            table_insert(dialog.info.parametricList,
+                         {
+                             template = OPTION_SELECT_ENTRY_TEMPLATE,
+                             entryData = entryData,
+                         })
         end
     end
     dialog:setupFunc()
@@ -974,13 +976,13 @@ function SettingsAPI:CreateOptionSelectButton(params)
         end,
         clickHandler = function ()
             self:ShowOptionSelect(
-            {
-                title = params.title or params.label,
-                items = GetItems(),
-                getFunction = params.getFunction,
-                setFunction = params.setFunction,
-                kind = params.kind,
-            })
+                {
+                    title = params.title or params.label,
+                    items = GetItems(),
+                    getFunction = params.getFunction,
+                    setFunction = params.setFunction,
+                    kind = params.kind,
+                })
         end,
         disable = params.disable,
         default = params.default,

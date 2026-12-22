@@ -9,6 +9,7 @@ local LUIE = LUIE
 local MiniMap = LUIE.MiniMap
 
 local HudScene = LUIE.HudScene
+local SCENE_MANAGER = SCENE_MANAGER
 
 local WORLD_MAP_SCENE_NAME_KEYBOARD = "worldMap"
 local WORLD_MAP_SCENE_NAME_GAMEPAD = "gamepad_worldMap"

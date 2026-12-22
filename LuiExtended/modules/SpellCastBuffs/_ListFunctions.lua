@@ -24,6 +24,7 @@ local tonumber = tonumber
 -- SpellCastBuffs namespace
 --- @class (partial) LUIE.SpellCastBuffs
 local SpellCastBuffs = LUIE.SpellCastBuffs
+local pairs = pairs
 
 
 -- Bulk list add from menu buttons

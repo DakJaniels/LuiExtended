@@ -18,6 +18,7 @@ local BlacklistPresets = LuiData.Data.AbilityBlacklistPresets
 local type, pairs = type, pairs
 local zo_strformat = zo_strformat
 local table_insert = table.insert
+local GetString = GetString
 
 local g_BuffsMovingEnabled = false -- Helper local flag
 
@@ -1830,23 +1831,23 @@ function SpellCastBuffs.CreateConsoleSettings()
 
         -- Buff Label Font
         settings[#settings + 1] = SettingsAPI:CreateOptionSelectButton(
-        {
-            kind = "face",
-            label = GetString(LUIE_STRING_LAM_FONT),
-            tooltip = GetString(LUIE_STRING_LAM_BUFF_FONT_TP),
-            items = SettingsAPI:GetFontsList(),
-            getFunction = function ()
-                return Settings.BuffFontFace
-            end,
-            setFunction = function (combobox, value, item)
-                Settings.BuffFontFace = item.data or item.name or value
-                SettingsAPI:MarkFontDeferred("spellCastBuffs")
-            end,
-            default = Defaults.BuffFontFace,
-            disable = function ()
-                return not (Settings.RemainingText and LUIE.SV.SpellCastBuff_Enable)
-            end,
-        })
+            {
+                kind = "face",
+                label = GetString(LUIE_STRING_LAM_FONT),
+                tooltip = GetString(LUIE_STRING_LAM_BUFF_FONT_TP),
+                items = SettingsAPI:GetFontsList(),
+                getFunction = function ()
+                    return Settings.BuffFontFace
+                end,
+                setFunction = function (combobox, value, item)
+                    Settings.BuffFontFace = item.data or item.name or value
+                    SettingsAPI:MarkFontDeferred("spellCastBuffs")
+                end,
+                default = Defaults.BuffFontFace,
+                disable = function ()
+                    return not (Settings.RemainingText and LUIE.SV.SpellCastBuff_Enable)
+                end,
+            })
 
         -- Buff Font Size
         settings[#settings + 1] =
@@ -1873,28 +1874,28 @@ function SpellCastBuffs.CreateConsoleSettings()
 
         -- Buff Font Style
         settings[#settings + 1] = SettingsAPI:CreateOptionSelectButton(
-        {
-            kind = "style",
-            label = GetString(LUIE_STRING_LAM_FONT_STYLE),
-            tooltip = GetString(LUIE_STRING_LAM_BUFF_FONTSTYLE_TP),
-            items = fontStyleItems,
-            getFunction = function ()
-                for i, choiceValue in ipairs(LUIE.FONT_STYLE_CHOICES_VALUES) do
-                    if Settings.BuffFontStyle == choiceValue then
-                        return LUIE.FONT_STYLE_CHOICES[i]
+            {
+                kind = "style",
+                label = GetString(LUIE_STRING_LAM_FONT_STYLE),
+                tooltip = GetString(LUIE_STRING_LAM_BUFF_FONTSTYLE_TP),
+                items = fontStyleItems,
+                getFunction = function ()
+                    for i, choiceValue in ipairs(LUIE.FONT_STYLE_CHOICES_VALUES) do
+                        if Settings.BuffFontStyle == choiceValue then
+                            return LUIE.FONT_STYLE_CHOICES[i]
+                        end
                     end
-                end
-                return LUIE.FONT_STYLE_CHOICES[1]
-            end,
-            setFunction = function (combobox, value, item)
-                Settings.BuffFontStyle = item.data or item.name or value
-                SettingsAPI:MarkFontDeferred("spellCastBuffs")
-            end,
-            default = Defaults.BuffFontStyle,
-            disable = function ()
-                return not (Settings.RemainingText and LUIE.SV.SpellCastBuff_Enable)
-            end,
-        })
+                    return LUIE.FONT_STYLE_CHOICES[1]
+                end,
+                setFunction = function (combobox, value, item)
+                    Settings.BuffFontStyle = item.data or item.name or value
+                    SettingsAPI:MarkFontDeferred("spellCastBuffs")
+                end,
+                default = Defaults.BuffFontStyle,
+                disable = function ()
+                    return not (Settings.RemainingText and LUIE.SV.SpellCastBuff_Enable)
+                end,
+            })
 
         -- Buff Colored Label
         settings[#settings + 1] =
@@ -3041,9 +3042,9 @@ function SpellCastBuffs.CreateConsoleSettings()
             tooltip = GetString(LUIE_STRING_LAM_BUFF_SORTING_PROM_TIME_TP),
             items =
             {
-                { name = GetString(LUIE_STRING_LAM_BUFF_SORTING_PROM_TIME_CAST),     data = "Recently Cast"       },
-                { name = GetString(LUIE_STRING_LAM_BUFF_SORTING_PROM_TIME_SHORTEST), data = "Shortest Remaining"  },
-                { name = GetString(LUIE_STRING_LAM_BUFF_SORTING_PROM_TIME_LONGEST),  data = "Longest Remaining"   },
+                { name = GetString(LUIE_STRING_LAM_BUFF_SORTING_PROM_TIME_CAST),     data = "Recently Cast"      },
+                { name = GetString(LUIE_STRING_LAM_BUFF_SORTING_PROM_TIME_SHORTEST), data = "Shortest Remaining" },
+                { name = GetString(LUIE_STRING_LAM_BUFF_SORTING_PROM_TIME_LONGEST),  data = "Longest Remaining"  },
             },
             getFunction = function ()
                 return SettingsAPI:LHASDropdownGetData(SettingsAPI:NormalizeTokenChoice(Settings.ProminentTimeSort, { "Recently Cast", "Shortest Remaining", "Longest Remaining" }, Defaults.ProminentTimeSort or "Recently Cast"))
@@ -3637,23 +3638,23 @@ function SpellCastBuffs.CreateConsoleSettings()
 
         -- Prominent Buffs Label Font Face
         settings[#settings + 1] = SettingsAPI:CreateOptionSelectButton(
-        {
-            kind = "face",
-            label = GetString(LUIE_STRING_LAM_BUFF_PROM_FONTFACE),
-            tooltip = GetString(LUIE_STRING_LAM_BUFF_PROM_FONTFACE_TP),
-            items = SettingsAPI:GetFontsList(),
-            getFunction = function ()
-                return Settings.ProminentLabelFontFace
-            end,
-            setFunction = function (combobox, value, item)
-                Settings.ProminentLabelFontFace = item.data or item.name or value
-                SettingsAPI:MarkFontDeferred("spellCastBuffs")
-            end,
-            default = Defaults.ProminentLabelFontFace,
-            disable = function ()
-                return not (LUIE.SV.SpellCastBuff_Enable and Settings.ProminentLabel)
-            end,
-        })
+            {
+                kind = "face",
+                label = GetString(LUIE_STRING_LAM_BUFF_PROM_FONTFACE),
+                tooltip = GetString(LUIE_STRING_LAM_BUFF_PROM_FONTFACE_TP),
+                items = SettingsAPI:GetFontsList(),
+                getFunction = function ()
+                    return Settings.ProminentLabelFontFace
+                end,
+                setFunction = function (combobox, value, item)
+                    Settings.ProminentLabelFontFace = item.data or item.name or value
+                    SettingsAPI:MarkFontDeferred("spellCastBuffs")
+                end,
+                default = Defaults.ProminentLabelFontFace,
+                disable = function ()
+                    return not (LUIE.SV.SpellCastBuff_Enable and Settings.ProminentLabel)
+                end,
+            })
 
         -- Prominent Buffs Label Font Size
         settings[#settings + 1] =
@@ -3679,29 +3680,29 @@ function SpellCastBuffs.CreateConsoleSettings()
 
         -- Prominent Buffs Label Font Style
         settings[#settings + 1] = SettingsAPI:CreateOptionSelectButton(
-        {
-            kind = "style",
-            label = GetString(LUIE_STRING_LAM_BUFF_PROM_FONTSTYLE),
-            tooltip = GetString(LUIE_STRING_LAM_BUFF_PROM_FONTSTYLE_TP),
-            items = fontStyleItems,
-            getFunction = function ()
-                local v = Settings.ProminentLabelFontStyle
-                for i = 1, #fontStyleItems do
-                    if fontStyleItems[i].data == v then
-                        return fontStyleItems[i]
+            {
+                kind = "style",
+                label = GetString(LUIE_STRING_LAM_BUFF_PROM_FONTSTYLE),
+                tooltip = GetString(LUIE_STRING_LAM_BUFF_PROM_FONTSTYLE_TP),
+                items = fontStyleItems,
+                getFunction = function ()
+                    local v = Settings.ProminentLabelFontStyle
+                    for i = 1, #fontStyleItems do
+                        if fontStyleItems[i].data == v then
+                            return fontStyleItems[i]
+                        end
                     end
-                end
-                return fontStyleItems[1]
-            end,
-            setFunction = function (combobox, value, item)
-                Settings.ProminentLabelFontStyle = item.data or item.name or value
-                SettingsAPI:MarkFontDeferred("spellCastBuffs")
-            end,
-            default = Defaults.ProminentLabelFontStyle,
-            disable = function ()
-                return not (LUIE.SV.SpellCastBuff_Enable and Settings.ProminentLabel)
-            end,
-        })
+                    return fontStyleItems[1]
+                end,
+                setFunction = function (combobox, value, item)
+                    Settings.ProminentLabelFontStyle = item.data or item.name or value
+                    SettingsAPI:MarkFontDeferred("spellCastBuffs")
+                end,
+                default = Defaults.ProminentLabelFontStyle,
+                disable = function ()
+                    return not (LUIE.SV.SpellCastBuff_Enable and Settings.ProminentLabel)
+                end,
+            })
 
         -- Prominent Buffs Progress Bar
         settings[#settings + 1] =
@@ -3724,23 +3725,23 @@ function SpellCastBuffs.CreateConsoleSettings()
 
         -- Prominent Buffs Progress Bar Texture
         settings[#settings + 1] = SettingsAPI:CreateOptionSelectButton(
-        {
-            kind = "texture",
-            label = GetString(LUIE_STRING_LAM_BUFF_PROM_PROGRESSBAR_TEXTURE),
-            tooltip = GetString(LUIE_STRING_LAM_BUFF_PROM_PROGRESSBAR_TEXTURE_TP),
-            items = statusbarTextureItems,
-            getFunction = function ()
-                return Settings.ProminentProgressTexture
-            end,
-            setFunction = function (combobox, value, item)
-                Settings.ProminentProgressTexture = item.data or item.name or value
-                SpellCastBuffs.Reset()
-            end,
-            default = Defaults.ProminentProgressTexture,
-            disable = function ()
-                return not (LUIE.SV.SpellCastBuff_Enable and Settings.ProminentProgress)
-            end,
-        })
+            {
+                kind = "texture",
+                label = GetString(LUIE_STRING_LAM_BUFF_PROM_PROGRESSBAR_TEXTURE),
+                tooltip = GetString(LUIE_STRING_LAM_BUFF_PROM_PROGRESSBAR_TEXTURE_TP),
+                items = statusbarTextureItems,
+                getFunction = function ()
+                    return Settings.ProminentProgressTexture
+                end,
+                setFunction = function (combobox, value, item)
+                    Settings.ProminentProgressTexture = item.data or item.name or value
+                    SpellCastBuffs.Reset()
+                end,
+                default = Defaults.ProminentProgressTexture,
+                disable = function ()
+                    return not (LUIE.SV.SpellCastBuff_Enable and Settings.ProminentProgress)
+                end,
+            })
 
         -- Prominent Buffs Gradient Color 1
         settings[#settings + 1] =

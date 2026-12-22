@@ -20,6 +20,8 @@ local zo_strformat = zo_strformat
 local table = table
 local table_insert = table.insert
 local unpack = unpack
+local ipairs = ipairs
+local IsTimedActivitySystemAvailable = IsTimedActivitySystemAvailable
 
 
 ---

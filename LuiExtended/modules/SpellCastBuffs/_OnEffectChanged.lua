@@ -19,6 +19,7 @@ local zo_strformat = zo_strformat
 
 --- @type table<number, string>
 local oakensoul = Effects.IsOakenSoul
+local pairs = pairs
 
 --- @return boolean
 local function OakensoulEquipped()

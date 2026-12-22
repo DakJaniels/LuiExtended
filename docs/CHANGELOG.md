@@ -1,5 +1,42 @@
 # LuiExtended Changelog
 
+## Version 7.2.8.5
+
+### Fixed
+
+- MiniMap: **Show Player Pip** off now hides the player arrow. The camera direction cone stays visible while you are following. PC and console.
+
+## Version 7.2.8.4
+
+### Fixed
+
+- Buffs & Debuffs: Opening the character sheet no longer errors when Buffs & Debuffs is turned off. Hovering an active effect there no longer errors either. PC and console.
+
+## Version 7.2.8.3
+
+### New
+
+- Chat Announcements: Imperial Fragments print when they are rewarded or spent, including promotional event rewards. **Display Imperial Fragment Changes** is on by default, with the same color, name, total suffix, and total message options as other currencies. PC and console.
+- Unit Frames: **Player - Display Veterancy Rank Points Bar**, under Custom Unit Frames (Player & Target). Off by default. While a Veterancy season is active and you are in a Veterancy zone, the player alternative bar shows your Rank Points progress and rank icon instead of experience or champion experience. Hover it for your rank and progress. Werewolf, siege, and mount bars still come first. PC and console.
+- Chat Announcements: **Vengeance Announcements** has its own chat, center screen, and alert toggles for equipping a Vengeance loadout. Chat and center screen are on by default, alert is off. Before, this followed the level up announcement options. PC and console.
+- Unit Frames: **/luieaddpets** adds your currently active pets to the custom pet unit frame whitelist, the same as the **Add Currently Active Pets** button. Available while Unit Frames is enabled. PC and console.
+
+### Changes
+
+- Chat Announcements: **Display Collection Status** also marks recipes, motifs, lore books, grimoires, and scribing scripts with a green check when known or a red X when not. It now shows on mail, trade, vendor, bank, and guild store lines as well as loot. PC and console.
+- Settings: Character specific settings are now tied to the character instead of the character name, so they stay with a character after a rename. Existing settings move over automatically. Profile copy lists characters by their last known name. PC and console.
+- Changelog: The scrollbar hides when the selected version fits in the window.
+
+### Fixed
+
+- Action Bar: Picking up the Battleground Chaos Ball (Werewolf or Vampire) hides the back bar, the same as werewolf form. Dropping the ball shows it again. PC and console.
+- Chat Announcements: The guild store listing line prints only when an item is listed, not on other guild store responses.
+- Chat Announcements: **Clear All Filters** for quest kill counter filters opens its confirmation again.
+- Buffs & Debuffs: Feeding Frenzy uses the correct werewolf icon. PC and console.
+- MiniMap: The camera direction arrow uses the world map player arrow art, at the same size as your player arrow. PC and console.
+- Settings: The bar preview in statusbar texture lists uses a thin border.
+- Slash Commands: /report opens the gamepad report player screen in gamepad mode and on console instead of erroring.
+
 ## Version 7.2.8.2
 
 ### New

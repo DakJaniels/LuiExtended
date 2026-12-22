@@ -1,8 +1,8 @@
 -- -----------------------------------------------------------------------------
 --  LuiExtended - dev-only localization coverage (not loaded in release builds)
 -- -----------------------------------------------------------------------------
--- Enable in LuiExtended.addon immediately after lang/_RegisterStrings.lua:
---   lang/_LocalizationCoverage_Dev.lua
+-- Not part of the addon package (repo-root dev/ folder). To use it, temporarily copy it into the addon
+-- folder and list it in LuiExtended.addon immediately after lang/_RegisterStrings.lua.
 -- Optionally call LUIE_ScheduleLocalizationCoverageReport() from pc/console init when auditing.
 
 --- @class (partial) LuiExtended

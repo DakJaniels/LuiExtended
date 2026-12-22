@@ -5,6 +5,7 @@
 
 --- @class (partial) LuiExtended
 local LUIE = LUIE
+local TOPLEFT = TOPLEFT
 
 --- Shared control factories for custom unit frames (no frame-category business rules).
 --- @class LUIE.CustomFramesShared

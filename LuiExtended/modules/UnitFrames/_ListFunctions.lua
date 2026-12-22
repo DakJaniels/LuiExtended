@@ -10,6 +10,8 @@ local ChatOutput = LUIE.ChatOutput
 -- Unit Frames namespace
 --- @class (partial) UnitFrames
 local UnitFrames = LUIE.UnitFrames
+local GetString = GetString
+local ZO_GetChatSystem = ZO_GetChatSystem
 
 -- -----------------------------------------------------------------------------
 function UnitFrames.AddCurrentPetsToCustomList(list)
@@ -25,6 +27,16 @@ function UnitFrames.AddCurrentPetsToCustomList(list)
             end
         end
     end
+end
+
+-- -----------------------------------------------------------------------------
+-- Shared by the settings button and /luieaddpets
+function UnitFrames.AddCurrentPetsToWhitelist()
+    UnitFrames.AddCurrentPetsToCustomList(UnitFrames.SV.whitelist)
+    if UnitFrames.UpdatePetWhitelistMenuChoices then
+        UnitFrames.UpdatePetWhitelistMenuChoices()
+    end
+    UnitFrames.CustomPetUpdate()
 end
 
 -- -----------------------------------------------------------------------------

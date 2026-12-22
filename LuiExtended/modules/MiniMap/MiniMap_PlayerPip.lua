@@ -65,7 +65,8 @@ end
 function PlayerPip:ApplyVisibility()
     local followsPlayer = self.panAndZoom:GetFollowsPlayer()
     local showPlayerPip = MiniMap.SV.showPlayerPip ~= false
-    self.player:SetHidden((not followsPlayer) or (not showPlayerPip))
+    local playerPipHidden = (not showPlayerPip) or (not followsPlayer)
+    self.player:SetHidden(playerPipHidden)
     self.playerCam:SetHidden(not followsPlayer)
     if followsPlayer then
         self.player:SetDrawLayer(DL_OVERLAY)

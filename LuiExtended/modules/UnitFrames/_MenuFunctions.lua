@@ -10,6 +10,8 @@ local LUIE = LUIE
 --- @class (partial) UnitFrames
 local UnitFrames = LUIE.UnitFrames
 local GridOverlay = LUIE.GridOverlay
+local unpack = unpack
+local COMBAT_MECHANIC_FLAGS_HEALTH = COMBAT_MECHANIC_FLAGS_HEALTH
 
 local function ApplyCustomShieldBarLayoutRefresh()
     UnitFrames.CustomFramesApplyAllLayouts(

@@ -14,6 +14,11 @@ local ACTIVATION_HANDLER_NAME = LUIE.name .. "ChatOutput"
 local LIB_CHAT_MESSAGE_FORMATTER_KEY = "LibChatMessage"
 
 local eventManager = GetEventManager()
+local GetString = GetString
+local IsChatSystemAvailableForCurrentPlatform = IsChatSystemAvailableForCurrentPlatform
+local type = type
+local zo_strformat = zo_strformat
+local zo_strsub = zo_strsub
 
 -- -----------------------------------------------------------------------------
 -- Platform / saved vars

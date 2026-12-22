@@ -12,6 +12,9 @@ local UnitFrames = LUIE.UnitFrames
 
 local eventManager = GetEventManager()
 local moduleName = UnitFrames.moduleName
+local zo_clamp = zo_clamp
+local BOTTOMLEFT = BOTTOMLEFT
+local TOPLEFT = TOPLEFT
 
 local ROLL_DODGE_ABILITY_ID = 28549
 local EXPERT_EVASION_COOLDOWN_ABILITY_ID = 151113

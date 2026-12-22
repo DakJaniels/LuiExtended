@@ -10,6 +10,7 @@ local LUIE = LUIE
 local UnitFrames = LUIE.UnitFrames
 
 local eventManager = GetEventManager()
+local pairs = pairs
 
 -- -----------------------------------------------------------------------------
 

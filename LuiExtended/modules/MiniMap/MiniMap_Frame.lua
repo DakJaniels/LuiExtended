@@ -7,6 +7,11 @@
 local LUIE = LUIE
 --- @class (partial) LUIE.MiniMap
 local MiniMap = LUIE.MiniMap
+local zo_max = zo_max
+local BOTTOMLEFT = BOTTOMLEFT
+local BOTTOMRIGHT = BOTTOMRIGHT
+local CENTER = CENTER
+local TOPLEFT = TOPLEFT
 
 local DEFAULT_RESIZE_HANDLE_SIZE = 8
 local MINIMAP_FRAME_BACKDROP_PAD = 3
