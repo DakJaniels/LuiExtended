@@ -24,8 +24,8 @@
 --- @field ChatOutput LUIE_ChatOutput
 --- @field ChatOutputClass LUIE_ChatOutput
 local LUIE = LUIE
-LUIE.version = "7.2.8.5"
-LUIE.addonVersion = 7285
+LUIE.version = "7.2.8.6"
+LUIE.addonVersion = 7286
 
 local platform = GetUIPlatform()
 local GetString = GetString
@@ -380,8 +380,8 @@ local DEVS = readonlytable
         },
         ["@dack_janiels"] =
         {
-            enabled = false,
-            debug = false,
+            enabled = true,
+            debug = true,
         },
         ["@dack_janiels.luie"] =
         {
