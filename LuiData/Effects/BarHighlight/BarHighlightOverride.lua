@@ -530,7 +530,7 @@ local barHighlightOverride =
     [183122] = { newId = 189533, combatTrack = true, duration = 4500, combatTrackRemainOnSlotted = true }, -- Exhausting Fatecarver (magicka)
     [193397] = { combatTrack = true, duration = 4500 },                                                    -- Exhausting Fatecarver (stamina)
     [186366] = { newId = 189533, combatTrack = true, duration = 4500, combatTrackRemainOnSlotted = true }, -- Pragmatic Fatecarver (magicka)
-    [193398] = { newId = 184220, combatTrack = true, duration = 4500 },                                    -- Pragmatic Fatecarver (stamina)
+    [193398] = { combatTrack = true, duration = 4500 },                                                    -- Pragmatic Fatecarver (stamina)
 
     ---------------------------
     -- Two Handed -------------
