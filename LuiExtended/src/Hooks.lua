@@ -16,6 +16,7 @@ local ChatOutput = LUIE.ChatOutput
 -- -----------------------------------------------------------------------------
 
 local GetString = GetString
+local ZO_PostHook = ZO_PostHook
 local zo_strformat = zo_strformat
 
 --- @type table<integer, string>
@@ -55,14 +56,12 @@ end
 function LUIE.API_Hooks()
     -- Friend / ignore chat feedback only when CA or SlashCommands is enabled.
     if LUIE.SV.ChatAnnouncements_Enable or LUIE.SV.SlashCommands_Enable then
-        local zos_RequestFriend = RequestFriend
         -- Hook for request friend so menu option also displays invite message
         -- Menu is true if this request is sent from the Player to Player interaction menu
         --- @param charOrDisplayName string
         --- @param message string?
         --- @param menu boolean?
-        RequestFriend = function (charOrDisplayName, message, menu)
-            zos_RequestFriend(charOrDisplayName, message)
+        ZO_PostHook("RequestFriend", function (charOrDisplayName, message, menu)
             if not menu then
                 message = zo_strformat(GetString(LUIE_STRING_SLASHCMDS_FRIEND_INVITE_MSG), charOrDisplayName)
                 ChatOutput:Print(message, true)
@@ -70,23 +69,19 @@ function LUIE.API_Hooks()
                     ZO_Alert(UI_ALERT_CATEGORY_ERROR, SOUNDS.NONE, message)
                 end
             end
-        end
+        end)
 
-        local zos_AddIgnore = AddIgnore
         -- Hook for request ignore to handle error message if account name is already ignored
         --- @param charOrDisplayName string
-        AddIgnore = function (charOrDisplayName)
-            zos_AddIgnore(charOrDisplayName)
-
+        ZO_PostHook("AddIgnore", function (charOrDisplayName)
             if IsIgnored(charOrDisplayName) then -- Only lists account names, unfortunately
                 ChatOutput:Print(GetString(LUIE_STRING_SLASHCMDS_IGNORE_FAILED_ALREADYIGNORE), true)
                 if LUIE.ChatAnnouncements.SV and LUIE.ChatAnnouncements.SV.Social and LUIE.ChatAnnouncements.SV.Social.FriendIgnoreAlert then
                     ZO_Alert(UI_ALERT_CATEGORY_ERROR, SOUNDS.NONE, (GetString(LUIE_STRING_SLASHCMDS_IGNORE_FAILED_ALREADYIGNORE)))
                 end
                 PlaySound(SOUNDS.GENERAL_ALERT_ERROR)
-                return
             end
-        end
+        end)
     end
 
     LUIE.ApplyProtectedHooks()
