@@ -480,9 +480,9 @@ function ChatAnnouncements.Hooks.RegisterNotify(ctx)
         end
         PlaySound(SOUNDS.GENERAL_ALERT_ERROR)
 
-        eventManager:UnregisterForEvent(moduleName, EVENT_INVENTORY_SINGLE_SLOT_UPDATE)
+        ChatAnnouncements.UnregisterInventorySingleSlotUpdate()
         if ChatAnnouncements.SV.Inventory.Loot or ChatAnnouncements.SV.Inventory.LootShowDisguise then
-            eventManager:RegisterForEvent(moduleName, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, ChatAnnouncements.InventoryUpdate)
+            ChatAnnouncements.RegisterLootInventorySingleSlotUpdate()
         end
         if not (ChatAnnouncements.SV.Inventory.Loot or ChatAnnouncements.SV.Inventory.LootShowDisguise) then
             S.g_inventoryStacks = {}
@@ -543,9 +543,9 @@ function ChatAnnouncements.Hooks.RegisterNotify(ctx)
             end
         end
 
-        eventManager:UnregisterForEvent(moduleName, EVENT_INVENTORY_SINGLE_SLOT_UPDATE)
+        ChatAnnouncements.UnregisterInventorySingleSlotUpdate()
         if ChatAnnouncements.SV.Inventory.Loot or ChatAnnouncements.SV.Inventory.LootShowDisguise then
-            eventManager:RegisterForEvent(moduleName, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, ChatAnnouncements.InventoryUpdate)
+            ChatAnnouncements.RegisterLootInventorySingleSlotUpdate()
         end
         if not (ChatAnnouncements.SV.Inventory.Loot or ChatAnnouncements.SV.Inventory.LootShowDisguise) then
             S.g_inventoryStacks = {}

@@ -46,9 +46,9 @@ function ChatAnnouncements.TradeInviteAccepted(eventId)
         ZO_Alert(UI_ALERT_CATEGORY_ALERT, nil, tradeInviteAcceptedText)
     end
 
-    eventManager:UnregisterForEvent(moduleName, EVENT_INVENTORY_SINGLE_SLOT_UPDATE)
+    ChatAnnouncements.UnregisterInventorySingleSlotUpdate()
     if ChatAnnouncements.SV.Inventory.LootTrade then
-        eventManager:RegisterForEvent(moduleName, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, ChatAnnouncements.InventoryUpdate)
+        ChatAnnouncements.RegisterLootInventorySingleSlotUpdate()
         S.g_inventoryStacks = {}
         ChatAnnouncements.IndexInventory()
     end

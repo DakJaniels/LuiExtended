@@ -38,11 +38,6 @@ local crownRidingIds =
 --- @param inventoryUpdateReason InventoryUpdateReason
 --- @param stackCountChange integer
 function ChatAnnouncements.InventoryUpdate(eventId, bagId, slotId, isNewItem, itemSoundCategory, inventoryUpdateReason, stackCountChange)
-    -- End right now if this is any other reason (durability loss, etc)
-    if inventoryUpdateReason ~= INVENTORY_UPDATE_REASON_DEFAULT then
-        return
-    end
-
     if GetInteractionType() == INTERACTION_PICKPOCKET then
         ChatAnnouncements.MarkPickpocketLootContext()
     end

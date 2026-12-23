@@ -28,6 +28,7 @@ local INFO_PANEL_CLOCK_INTERVAL_MS_STANDARD = INFO_PANEL_INTERVAL_MS_ONE_SECOND
 local GetFrameTimeMilliseconds = GetFrameTimeMilliseconds
 local zo_floor = zo_floor
 local BAG_WORN = BAG_WORN
+local BAG_BACKPACK = BAG_BACKPACK
 local RIGHT = RIGHT
 local ZO_ONE_MINUTE_IN_MILLISECONDS = ZO_ONE_MINUTE_IN_MILLISECONDS
 
@@ -1399,7 +1400,10 @@ function InfoPanel.Initialize(enabled)
     -- * EVENT_LOOT_RECEIVED (*string* _receivedBy_, *string* _itemName_, *integer* _quantity_, *[ItemUISoundCategory|#ItemUISoundCategory]* _soundCategory_, *[LootItemType|#LootItemType]* _lootType_, *bool* _self_, *bool* _isPickpocketLoot_, *string* _questItemIcon_, *integer* _itemId_, *bool* _isStolen_)
     eventManager:RegisterForEvent(moduleName, EVENT_LOOT_RECEIVED, function () InfoPanel.OnBagUpdate() end)
     -- * EVENT_INVENTORY_SINGLE_SLOT_UPDATE (*[Bag|#Bag]* _bagId_, *integer* _slotIndex_, *bool* _isNewItem_, *[ItemUISoundCategory|#ItemUISoundCategory]* _itemSoundCategory_, *integer* _inventoryUpdateReason_, *integer* _stackCountChange_, *string:nilable* _triggeredByCharacterName_, *string:nilable* _triggeredByDisplayName_, *bool* _isLastUpdateForMessage_, *[BonusDropSource|#BonusDropSource]* _bonusDropSource_)
-    eventManager:RegisterForEvent(moduleName, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, InfoPanel.OnInventorySingleSlotUpdate)
+    eventManager:RegisterForEvent(moduleName .. "Worn", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, InfoPanel.OnWornInventorySingleSlotUpdate)
+    eventManager:AddFilterForEvent(moduleName .. "Worn", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_BAG_ID, BAG_WORN)
+    eventManager:RegisterForEvent(moduleName .. "Backpack", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, InfoPanel.OnBackpackInventorySingleSlotUpdate)
+    eventManager:AddFilterForEvent(moduleName .. "Backpack", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_BAG_ID, BAG_BACKPACK)
     -- * EVENT_PLAYER_DEAD
     eventManager:RegisterForEvent(moduleName, EVENT_PLAYER_DEAD, function () InfoPanel.ScheduleArmourUpdate() end)
     -- * EVENT_ACTIVE_WEAPON_PAIR_CHANGED
@@ -1547,15 +1551,22 @@ end
 --- @param isNewItem boolean
 --- @param itemSoundCategory ItemUISoundCategory
 --- @param inventoryUpdateReason integer
-function InfoPanel.OnInventorySingleSlotUpdate(eventId, bagId, slotIndex, isNewItem, itemSoundCategory, inventoryUpdateReason)
-    if bagId == BAG_WORN then
-        if inventoryUpdateReason == INVENTORY_UPDATE_REASON_DURABILITY_CHANGE then
-            InfoPanel.ScheduleArmourUpdate()
-        end
-        if WEAPON_TRACKED_WORN_SLOTS[slotIndex] then
-            InfoPanel.ScheduleWeaponChargesUpdate()
-        end
+function InfoPanel.OnWornInventorySingleSlotUpdate(eventId, bagId, slotIndex, isNewItem, itemSoundCategory, inventoryUpdateReason)
+    if inventoryUpdateReason == INVENTORY_UPDATE_REASON_DURABILITY_CHANGE then
+        InfoPanel.ScheduleArmourUpdate()
     end
+    if WEAPON_TRACKED_WORN_SLOTS[slotIndex] then
+        InfoPanel.ScheduleWeaponChargesUpdate()
+    end
+end
+
+--- @param eventId integer
+--- @param bagId Bag
+--- @param slotIndex integer
+--- @param isNewItem boolean
+--- @param itemSoundCategory ItemUISoundCategory
+--- @param inventoryUpdateReason integer
+function InfoPanel.OnBackpackInventorySingleSlotUpdate(eventId, bagId, slotIndex, isNewItem, itemSoundCategory, inventoryUpdateReason)
     InfoPanel.OnBagUpdate()
 end
 

@@ -87,11 +87,6 @@ end
 --- @param inventoryUpdateReason InventoryUpdateReason
 --- @param stackCountChange integer
 function ChatAnnouncements.InventoryUpdateCraft(eventId, bagId, slotId, isNewItem, itemSoundCategory, inventoryUpdateReason, stackCountChange)
-    -- End right now if this is any other reason (durability loss, etc)
-    if inventoryUpdateReason ~= INVENTORY_UPDATE_REASON_DEFAULT then
-        return
-    end
-
     local ResolveCraftingUsed = LUIE.ResolveCraftingUsed
     local isSmithingDeconstruction = LUIE.IsSmithingDeconstructionContext()
 
