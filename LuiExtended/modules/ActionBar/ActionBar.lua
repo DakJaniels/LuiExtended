@@ -1277,8 +1277,9 @@ function ActionBar.RegisterEvents()
             Backbar.HideAllAbilityActionButtonDropCallouts()
         end
     end)
-    -- Display default UI ultimate text if the LUIE option is enabled.
-    if ActionBar.SV.UltimateLabelEnabled or ActionBar.SV.UltimatePctEnabled then
+    -- Hide the native Ultimate Number only while LUI percentage occupies the ultimate slot.
+    -- Display Ultimate Value sits above the slot, so it can stay on with the native number.
+    if ActionBar.SV.UltimatePctEnabled then
         if not ZO_IsConsoleOrGameCoreUI() then
             SetSetting(GameConstants.SETTING_TYPE_UI, UI_SETTING_ULTIMATE_NUMBER, 0)
         end
