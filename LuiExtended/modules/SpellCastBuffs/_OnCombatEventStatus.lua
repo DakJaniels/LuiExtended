@@ -283,9 +283,6 @@ end
 --- @param overflow integer
 function SpellCastBuffs.OnCombatEventStatus(eventCode, result, isError, abilityName, abilityGraphic, abilityActionSlotType, sourceName, sourceType, targetName, targetType, hitValue, powerType, damageType, log, sourceUnitId, targetUnitId, abilityId, overflow)
     local config = Effects.CombatEventStatusEffects[abilityId]
-    if not config then
-        return
-    end
     if SpellCastBuffs.SV.BlacklistTable[abilityId] or SpellCastBuffs.SV.BlacklistTable[abilityName] then
         return
     end

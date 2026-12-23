@@ -601,6 +601,7 @@ function SpellCastBuffs.Initialize(enabled)
 
     -- Target Events
     eventManager:RegisterForEvent(moduleName, EVENT_TARGET_CHANGED, SpellCastBuffs.OnTargetChange)
+    eventManager:AddFilterForEvent(moduleName, EVENT_TARGET_CHANGED, REGISTER_FILTER_UNIT_TAG, "player")
     eventManager:RegisterForEvent(moduleName, EVENT_RETICLE_TARGET_CHANGED, SpellCastBuffs.OnReticleTargetChanged)
     eventManager:RegisterForEvent(moduleName .. "Disposition", EVENT_DISPOSITION_UPDATE, SpellCastBuffs.OnDispositionUpdate)
     eventManager:AddFilterForEvent(moduleName .. "Disposition", EVENT_DISPOSITION_UPDATE, REGISTER_FILTER_UNIT_TAG, "reticleover")
@@ -625,9 +626,16 @@ function SpellCastBuffs.Initialize(enabled)
     eventManager:AddFilterForEvent(moduleName .. "Event1", EVENT_COMBAT_EVENT, REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER, REGISTER_FILTER_IS_ERROR, false)     -- Target -> Player
     eventManager:AddFilterForEvent(moduleName .. "Event2", EVENT_COMBAT_EVENT, REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER, REGISTER_FILTER_IS_ERROR, false)     -- Player -> Target
     eventManager:AddFilterForEvent(moduleName .. "Event3", EVENT_COMBAT_EVENT, REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER_PET, REGISTER_FILTER_IS_ERROR, false) -- Player Pet -> Target
-    eventManager:RegisterForEvent(moduleName .. "Event4", EVENT_COMBAT_EVENT, SpellCastBuffs.OnCombatAddNameEvent)
-    eventManager:RegisterForEvent(moduleName .. "Status", EVENT_COMBAT_EVENT, SpellCastBuffs.OnCombatEventStatus)
-    eventManager:AddFilterForEvent(moduleName .. "Status", EVENT_COMBAT_EVENT, REGISTER_FILTER_IS_ERROR, false)
+    for addNameAbilityId in pairs(Effects.AddNameOnEvent) do
+        local addNameEventName = moduleName .. "Event4_" .. addNameAbilityId
+        eventManager:RegisterForEvent(addNameEventName, EVENT_COMBAT_EVENT, SpellCastBuffs.OnCombatAddNameEvent)
+        eventManager:AddFilterForEvent(addNameEventName, EVENT_COMBAT_EVENT, REGISTER_FILTER_ABILITY_ID, addNameAbilityId, REGISTER_FILTER_IS_ERROR, false)
+    end
+    for statusAbilityId in pairs(Effects.CombatEventStatusEffects) do
+        local statusEventName = moduleName .. "Status_" .. statusAbilityId
+        eventManager:RegisterForEvent(statusEventName, EVENT_COMBAT_EVENT, SpellCastBuffs.OnCombatEventStatus)
+        eventManager:AddFilterForEvent(statusEventName, EVENT_COMBAT_EVENT, REGISTER_FILTER_ABILITY_ID, statusAbilityId, REGISTER_FILTER_IS_ERROR, false)
+    end
     eventManager:RegisterForEvent(moduleName, EVENT_BOSSES_CHANGED, SpellCastBuffs.AddNameOnBossEngaged)
 
     -- Stealth Events
@@ -664,7 +672,10 @@ function SpellCastBuffs.Initialize(enabled)
     eventManager:RegisterForEvent(moduleName, EVENT_PLAYER_ALIVE, SpellCastBuffs.OnPlayerAlive)
     eventManager:RegisterForEvent(moduleName, EVENT_PLAYER_DEAD, SpellCastBuffs.OnPlayerDead)
     eventManager:RegisterForEvent(moduleName, EVENT_VIBRATION, SpellCastBuffs.OnVibration)
-    eventManager:RegisterForEvent(moduleName, EVENT_UNIT_DEATH_STATE_CHANGED, SpellCastBuffs.OnDeath)
+    eventManager:RegisterForEvent(moduleName .. "DeathPlayer", EVENT_UNIT_DEATH_STATE_CHANGED, SpellCastBuffs.OnDeathPlayer)
+    eventManager:AddFilterForEvent(moduleName .. "DeathPlayer", EVENT_UNIT_DEATH_STATE_CHANGED, REGISTER_FILTER_UNIT_TAG, "player")
+    eventManager:RegisterForEvent(moduleName .. "DeathReticleover", EVENT_UNIT_DEATH_STATE_CHANGED, SpellCastBuffs.OnDeathReticleover)
+    eventManager:AddFilterForEvent(moduleName .. "DeathReticleover", EVENT_UNIT_DEATH_STATE_CHANGED, REGISTER_FILTER_UNIT_TAG, "reticleover")
 
     -- Mount Events
     eventManager:RegisterForEvent(moduleName, EVENT_MOUNTED_STATE_CHANGED, function (_, mounted)
@@ -2558,27 +2569,28 @@ function SpellCastBuffs.AddZoneBuffs()
     end
 end
 
--- Runs on the EVENT_UNIT_DEATH_STATE_CHANGED listener.
--- This handler fires every time a valid unitTag dies or is resurrected
-function SpellCastBuffs.OnDeath(eventCode, unitTag, isDead)
-    -- Wipe buffs
+-- Runs on the EVENT_UNIT_DEATH_STATE_CHANGED listener filtered to "player".
+function SpellCastBuffs.OnDeathPlayer(eventCode, unitTag, isDead)
     if isDead then
-        if unitTag == "player" then
-            -- Clear all player/ground/prominent containers
-            local context = { "player1", "player2", "ground", "promb_ground", "promd_ground", "promb_player", "promd_player" }
-            for _, v in pairs(context) do
-                SpellCastBuffs.EffectsList[v] = {}
-            end
+        -- Clear all player/ground/prominent containers
+        local context = { "player1", "player2", "ground", "promb_ground", "promd_ground", "promb_player", "promd_player" }
+        for _, v in pairs(context) do
+            SpellCastBuffs.EffectsList[v] = {}
+        end
 
-            -- If werewolf is active, reset the icon so it's not removed (otherwise it flashes off for about a second until the trailer function picks up on the fact that no power drain has occurred.
-            if SpellCastBuffs.SV.ShowWerewolf and IsPlayerInWerewolfForm() then
-                SpellCastBuffs.WerewolfState(nil, true, true)
-            end
-        else
-            -- TODO: Do we need to clear prominent target containers here? (Don't think so)
-            for effectType = BUFF_EFFECT_TYPE_BUFF, BUFF_EFFECT_TYPE_DEBUFF do
-                SpellCastBuffs.EffectsList[unitTag .. effectType] = {}
-            end
+        -- If werewolf is active, reset the icon so it's not removed (otherwise it flashes off for about a second until the trailer function picks up on the fact that no power drain has occurred.
+        if SpellCastBuffs.SV.ShowWerewolf and IsPlayerInWerewolfForm() then
+            SpellCastBuffs.WerewolfState(nil, true, true)
+        end
+    end
+end
+
+-- Runs on the EVENT_UNIT_DEATH_STATE_CHANGED listener filtered to "reticleover".
+function SpellCastBuffs.OnDeathReticleover(eventCode, unitTag, isDead)
+    if isDead then
+        -- TODO: Do we need to clear prominent target containers here? (Don't think so)
+        for effectType = BUFF_EFFECT_TYPE_BUFF, BUFF_EFFECT_TYPE_DEBUFF do
+            SpellCastBuffs.EffectsList["reticleover" .. effectType] = {}
         end
     end
 end
@@ -2595,9 +2607,6 @@ end
 -- This handler fires every time someone target changes.
 -- This function is needed in case the player teleports via Way Shrine
 function SpellCastBuffs.OnTargetChange(eventCode, unitTag)
-    if unitTag ~= "player" then
-        return
-    end
     SpellCastBuffs.OnReticleTargetChanged(eventCode)
 end
 

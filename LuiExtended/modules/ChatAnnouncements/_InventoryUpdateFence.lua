@@ -33,11 +33,6 @@ local moduleName = LUIE.name .. "ChatAnnouncements"
 --- @param inventoryUpdateReason InventoryUpdateReason
 --- @param stackCountChange integer
 function ChatAnnouncements.InventoryUpdateFence(eventId, bagId, slotId, isNewItem, itemSoundCategory, inventoryUpdateReason, stackCountChange)
-    -- End right now if this is any other reason (durability loss, etc)
-    if inventoryUpdateReason ~= INVENTORY_UPDATE_REASON_DEFAULT then
-        return
-    end
-
     local receivedBy = ""
     if bagId == BAG_BACKPACK then
         local gainOrLoss

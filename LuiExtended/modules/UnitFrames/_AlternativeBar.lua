@@ -480,7 +480,7 @@ end
 
 -- Runs on the EVENT_EXPERIENCE_UPDATE listener.
 function UnitFrames.OnXPUpdate(eventCode, unitTag, currentExp, maxExp, reason)
-    if unitTag ~= "player" or not UnitFrames.CustomFrames["player"] then
+    if not UnitFrames.CustomFrames["player"] then
         return
     end
     if UnitFrames.CustomFrames["player"].isChampion then
@@ -587,6 +587,7 @@ function UnitFrames.AlternativeBarRegisterEvents()
     eventManager:RegisterForEvent(moduleName, EVENT_LEAVE_RAM_ESCORT, UnitFrames.OnSiege)
     eventManager:RegisterForEvent(moduleName, EVENT_MOUNTED_STATE_CHANGED, UnitFrames.OnMount)
     eventManager:RegisterForEvent(moduleName, EVENT_EXPERIENCE_UPDATE, UnitFrames.OnXPUpdate)
+    eventManager:AddFilterForEvent(moduleName, EVENT_EXPERIENCE_UPDATE, REGISTER_FILTER_UNIT_TAG, "player")
     eventManager:RegisterForEvent(moduleName, EVENT_CHAMPION_POINT_GAINED, UnitFrames.OnChampionPointGained)
     eventManager:RegisterForEvent(moduleName, EVENT_REWARD_TRACK_PROGRESS_GAINED, UnitFrames.OnVeterancyProgressGained)
 end

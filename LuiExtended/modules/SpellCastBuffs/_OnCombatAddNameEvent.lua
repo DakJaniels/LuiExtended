@@ -48,9 +48,6 @@ local Effects = Data.Effects
 --- @param overflow integer
 function SpellCastBuffs.OnCombatAddNameEvent(eventCode, result, isError, abilityName, abilityGraphic, abilityActionSlotType, sourceName, sourceType, targetName, targetType, hitValue, powerType, damageType, log, sourceUnitId, targetUnitId, abilityId, overflow)
     local addNameEntry = Effects.AddNameOnEvent[abilityId]
-    if not addNameEntry then
-        return
-    end
     -- Get the name of the target to apply the buff to
     local name = addNameEntry.name
     local id = addNameEntry.id

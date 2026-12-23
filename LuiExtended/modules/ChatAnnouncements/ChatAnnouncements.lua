@@ -166,6 +166,115 @@ local eventManager = GetEventManager()
 
 local moduleName = LUIE.name .. "ChatAnnouncements"
 
+local inventorySingleSlotUpdateBags =
+{
+    BAG_WORN,
+    BAG_BACKPACK,
+    BAG_VIRTUAL,
+    BAG_BANK,
+    BAG_SUBSCRIBER_BANK,
+    BAG_FURNITURE_VAULT,
+    BAG_HOUSE_BANK_ONE,
+    BAG_HOUSE_BANK_TWO,
+    BAG_HOUSE_BANK_THREE,
+    BAG_HOUSE_BANK_FOUR,
+    BAG_HOUSE_BANK_FIVE,
+    BAG_HOUSE_BANK_SIX,
+    BAG_HOUSE_BANK_SEVEN,
+    BAG_HOUSE_BANK_EIGHT,
+    BAG_HOUSE_BANK_NINE,
+    BAG_HOUSE_BANK_TEN,
+}
+
+local inventoryUpdateLootBags =
+{
+    BAG_WORN,
+    BAG_BACKPACK,
+    BAG_VIRTUAL,
+}
+
+local inventoryUpdateCraftBags =
+{
+    BAG_WORN,
+    BAG_BACKPACK,
+    BAG_BANK,
+    BAG_SUBSCRIBER_BANK,
+    BAG_VIRTUAL,
+}
+
+local inventoryUpdateBankBags =
+{
+    BAG_BACKPACK,
+    BAG_BANK,
+    BAG_SUBSCRIBER_BANK,
+    BAG_FURNITURE_VAULT,
+    BAG_VIRTUAL,
+    BAG_HOUSE_BANK_ONE,
+    BAG_HOUSE_BANK_TWO,
+    BAG_HOUSE_BANK_THREE,
+    BAG_HOUSE_BANK_FOUR,
+    BAG_HOUSE_BANK_FIVE,
+    BAG_HOUSE_BANK_SIX,
+    BAG_HOUSE_BANK_SEVEN,
+    BAG_HOUSE_BANK_EIGHT,
+    BAG_HOUSE_BANK_NINE,
+    BAG_HOUSE_BANK_TEN,
+}
+
+local inventoryUpdateBackpackAndCraftBags =
+{
+    BAG_BACKPACK,
+    BAG_VIRTUAL,
+}
+
+--- @param bagId Bag
+--- @return string
+local function GetInventorySingleSlotUpdateEventName(bagId)
+    return moduleName .. "InventoryBag" .. bagId
+end
+
+--- Unregister every ChatAnnouncements EVENT_INVENTORY_SINGLE_SLOT_UPDATE bag listener.
+function ChatAnnouncements.UnregisterInventorySingleSlotUpdate()
+    for bagIndex = 1, #inventorySingleSlotUpdateBags do
+        local bagId = inventorySingleSlotUpdateBags[bagIndex]
+        eventManager:UnregisterForEvent(GetInventorySingleSlotUpdateEventName(bagId), EVENT_INVENTORY_SINGLE_SLOT_UPDATE)
+    end
+end
+
+--- Register one filtered EVENT_INVENTORY_SINGLE_SLOT_UPDATE listener per bag.
+--- One AddFilterForEvent registration can carry only one REGISTER_FILTER_BAG_ID.
+--- @param callback fun(eventId:integer, bagId:Bag, slotId:integer, isNewItem:boolean, itemSoundCategory:integer, inventoryUpdateReason:InventoryUpdateReason, stackCountChange:integer)
+--- @param bagIds Bag[]
+function ChatAnnouncements.RegisterInventorySingleSlotUpdate(callback, bagIds)
+    ChatAnnouncements.UnregisterInventorySingleSlotUpdate()
+    for bagIndex = 1, #bagIds do
+        local bagId = bagIds[bagIndex]
+        local eventName = GetInventorySingleSlotUpdateEventName(bagId)
+        eventManager:RegisterForEvent(eventName, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, callback)
+        eventManager:AddFilterForEvent(eventName, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_BAG_ID, bagId, REGISTER_FILTER_INVENTORY_UPDATE_REASON, INVENTORY_UPDATE_REASON_DEFAULT)
+    end
+end
+
+function ChatAnnouncements.RegisterLootInventorySingleSlotUpdate()
+    ChatAnnouncements.RegisterInventorySingleSlotUpdate(ChatAnnouncements.InventoryUpdate, inventoryUpdateLootBags)
+end
+
+function ChatAnnouncements.RegisterCraftInventorySingleSlotUpdate()
+    ChatAnnouncements.RegisterInventorySingleSlotUpdate(ChatAnnouncements.InventoryUpdateCraft, inventoryUpdateCraftBags)
+end
+
+function ChatAnnouncements.RegisterBankInventorySingleSlotUpdate()
+    ChatAnnouncements.RegisterInventorySingleSlotUpdate(ChatAnnouncements.InventoryUpdateBank, inventoryUpdateBankBags)
+end
+
+function ChatAnnouncements.RegisterGuildBankInventorySingleSlotUpdate()
+    ChatAnnouncements.RegisterInventorySingleSlotUpdate(ChatAnnouncements.InventoryUpdateGuildBank, inventoryUpdateBackpackAndCraftBags)
+end
+
+function ChatAnnouncements.RegisterFenceInventorySingleSlotUpdate()
+    ChatAnnouncements.RegisterInventorySingleSlotUpdate(ChatAnnouncements.InventoryUpdateFence, inventoryUpdateBackpackAndCraftBags)
+end
+
 ------------------------------------------------
 -- LOCAL (GLOBAL) VARIABLE SETUP ---------------
 ------------------------------------------------
@@ -882,7 +991,7 @@ function ChatAnnouncements.RegisterLootEvents()
     eventManager:UnregisterForEvent(moduleName, EVENT_INVENTORY_ITEM_USED)
     -- QUEST REWARD CONTEXT
     -- INDEX
-    eventManager:UnregisterForEvent(moduleName, EVENT_INVENTORY_SINGLE_SLOT_UPDATE)
+    ChatAnnouncements.UnregisterInventorySingleSlotUpdate()
     -- VENDOR
     eventManager:UnregisterForEvent(moduleName, EVENT_BUYBACK_RECEIPT)
     eventManager:UnregisterForEvent(moduleName, EVENT_BUY_RECEIPT)
@@ -937,7 +1046,7 @@ function ChatAnnouncements.RegisterLootEvents()
     end
     -- INDEX
     if ChatAnnouncements.SV.Inventory.Loot or ChatAnnouncements.SV.Inventory.LootShowDisguise then
-        eventManager:RegisterForEvent(moduleName, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, ChatAnnouncements.InventoryUpdate)
+        ChatAnnouncements.RegisterLootInventorySingleSlotUpdate()
         S.g_equippedStacks = {}
         S.g_inventoryStacks = {}
         ChatAnnouncements.IndexEquipped()
@@ -3363,9 +3472,9 @@ end
 
 --- @param eventId integer
 function ChatAnnouncements.OnMailOpenBox(eventId)
-    eventManager:UnregisterForEvent(moduleName, EVENT_INVENTORY_SINGLE_SLOT_UPDATE)
+    ChatAnnouncements.UnregisterInventorySingleSlotUpdate()
     if ChatAnnouncements.SV.Inventory.LootMail then
-        eventManager:RegisterForEvent(moduleName, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, ChatAnnouncements.InventoryUpdate)
+        ChatAnnouncements.RegisterLootInventorySingleSlotUpdate()
         S.g_inventoryStacks = {}
         ChatAnnouncements.IndexInventory() -- Index Inventory
     end
@@ -3374,9 +3483,9 @@ end
 
 --- @param eventId integer
 function ChatAnnouncements.OnMailCloseBox(eventId)
-    eventManager:UnregisterForEvent(moduleName, EVENT_INVENTORY_SINGLE_SLOT_UPDATE)
+    ChatAnnouncements.UnregisterInventorySingleSlotUpdate()
     if ChatAnnouncements.SV.Inventory.Loot or ChatAnnouncements.SV.Inventory.LootShowDisguise then
-        eventManager:RegisterForEvent(moduleName, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, ChatAnnouncements.InventoryUpdate)
+        ChatAnnouncements.RegisterLootInventorySingleSlotUpdate()
     end
     if not (ChatAnnouncements.SV.Inventory.Loot or ChatAnnouncements.SV.Inventory.LootShowDisguise) then
         S.g_inventoryStacks = {}
@@ -4301,9 +4410,9 @@ end
 --- @param craftSkill TradeskillType
 --- @param sameStation boolean
 function ChatAnnouncements.CraftingOpen(eventId, craftSkill, sameStation)
-    eventManager:UnregisterForEvent(moduleName, EVENT_INVENTORY_SINGLE_SLOT_UPDATE)
+    ChatAnnouncements.UnregisterInventorySingleSlotUpdate()
     if ChatAnnouncements.SV.Inventory.LootCraft then
-        eventManager:RegisterForEvent(moduleName, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, ChatAnnouncements.InventoryUpdateCraft)
+        ChatAnnouncements.RegisterCraftInventorySingleSlotUpdate()
         eventManager:RegisterForEvent(moduleName, EVENT_CRAFT_STARTED, ChatAnnouncements.OnSmithingImprovementCraftStarted)
         eventManager:RegisterForEvent(moduleName, EVENT_CRAFT_COMPLETED, ChatAnnouncements.OnSmithingImprovementCraftCompleted)
         S.g_inventoryStacks = {}
@@ -4317,14 +4426,14 @@ end
 --- @param eventId integer
 --- @param craftSkill TradeskillType
 function ChatAnnouncements.CraftingClose(eventId, craftSkill)
-    eventManager:UnregisterForEvent(moduleName, EVENT_INVENTORY_SINGLE_SLOT_UPDATE)
+    ChatAnnouncements.UnregisterInventorySingleSlotUpdate()
     eventManager:UnregisterForEvent(moduleName, EVENT_CRAFT_STARTED)
     eventManager:UnregisterForEvent(moduleName, EVENT_CRAFT_COMPLETED)
     eventManager:UnregisterForUpdate(moduleName .. "ImprovementResult")
     S.g_improvementAttempt = nil
     S.g_improvementSucceeded = false
     if ChatAnnouncements.SV.Inventory.Loot or ChatAnnouncements.SV.Inventory.LootShowDisguise then
-        eventManager:RegisterForEvent(moduleName, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, ChatAnnouncements.InventoryUpdate)
+        ChatAnnouncements.RegisterLootInventorySingleSlotUpdate()
     end
     if not (ChatAnnouncements.SV.Inventory.Loot or ChatAnnouncements.SV.Inventory.LootShowDisguise) then
         S.g_inventoryStacks = {}
@@ -4336,9 +4445,9 @@ end
 --- @param eventId integer
 --- @param bankBag Bag
 function ChatAnnouncements.BankOpen(eventId, bankBag)
-    eventManager:UnregisterForEvent(moduleName, EVENT_INVENTORY_SINGLE_SLOT_UPDATE)
+    ChatAnnouncements.UnregisterInventorySingleSlotUpdate()
     if ChatAnnouncements.SV.Inventory.LootBank then
-        eventManager:RegisterForEvent(moduleName, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, ChatAnnouncements.InventoryUpdateBank)
+        ChatAnnouncements.RegisterBankInventorySingleSlotUpdate()
         S.g_inventoryStacks = {}
         S.g_bankStacks = {}
         S.g_banksubStacks = {}
@@ -4355,9 +4464,9 @@ end
 
 --- @param eventId integer
 function ChatAnnouncements.BankClose(eventId)
-    eventManager:UnregisterForEvent(moduleName, EVENT_INVENTORY_SINGLE_SLOT_UPDATE)
+    ChatAnnouncements.UnregisterInventorySingleSlotUpdate()
     if ChatAnnouncements.SV.Inventory.Loot or ChatAnnouncements.SV.Inventory.LootShowDisguise then
-        eventManager:RegisterForEvent(moduleName, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, ChatAnnouncements.InventoryUpdate)
+        ChatAnnouncements.RegisterLootInventorySingleSlotUpdate()
     end
     if not (ChatAnnouncements.SV.Inventory.Loot or ChatAnnouncements.SV.Inventory.LootShowDisguise) then
         S.g_inventoryStacks = {}
@@ -4389,13 +4498,13 @@ end
 
 --- @param eventId integer
 function ChatAnnouncements.GuildBankOpen(eventId)
-    eventManager:UnregisterForEvent(moduleName, EVENT_INVENTORY_SINGLE_SLOT_UPDATE)
+    ChatAnnouncements.UnregisterInventorySingleSlotUpdate()
     local selectedGuildBankId = GetSelectedGuildBankId()
     if selectedGuildBankId and selectedGuildBankId ~= 0 then
         S.g_selectedGuildBankId = selectedGuildBankId
     end
     if ChatAnnouncements.SV.Inventory.LootBank then
-        eventManager:RegisterForEvent(moduleName, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, ChatAnnouncements.InventoryUpdateGuildBank)
+        ChatAnnouncements.RegisterGuildBankInventorySingleSlotUpdate()
         S.g_inventoryStacks = {}
         ChatAnnouncements.IndexInventory() -- Index Inventory
     end
@@ -4404,9 +4513,9 @@ end
 --- @param eventId integer
 function ChatAnnouncements.GuildBankClose(eventId)
     S.g_selectedGuildBankId = nil
-    eventManager:UnregisterForEvent(moduleName, EVENT_INVENTORY_SINGLE_SLOT_UPDATE)
+    ChatAnnouncements.UnregisterInventorySingleSlotUpdate()
     if ChatAnnouncements.SV.Inventory.Loot or ChatAnnouncements.SV.Inventory.LootShowDisguise then
-        eventManager:RegisterForEvent(moduleName, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, ChatAnnouncements.InventoryUpdate)
+        ChatAnnouncements.RegisterLootInventorySingleSlotUpdate()
     end
     if not (ChatAnnouncements.SV.Inventory.Loot or ChatAnnouncements.SV.Inventory.LootShowDisguise) then
         S.g_inventoryStacks = {}
@@ -4418,9 +4527,9 @@ end
 --- @param allowLaunder boolean
 function ChatAnnouncements.FenceOpen(eventId, allowSell, allowLaunder)
     S.g_weAreInAFence = true
-    eventManager:UnregisterForEvent(moduleName, EVENT_INVENTORY_SINGLE_SLOT_UPDATE)
+    ChatAnnouncements.UnregisterInventorySingleSlotUpdate()
     if ChatAnnouncements.SV.Inventory.LootVendor then
-        eventManager:RegisterForEvent(moduleName, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, ChatAnnouncements.InventoryUpdateFence)
+        ChatAnnouncements.RegisterFenceInventorySingleSlotUpdate()
         S.g_inventoryStacks = {}
         ChatAnnouncements.IndexInventory() -- Index Inventory
     end
@@ -4433,9 +4542,9 @@ end
 
 --- @param eventId integer
 function ChatAnnouncements.StoreClose(eventId)
-    eventManager:UnregisterForEvent(moduleName, EVENT_INVENTORY_SINGLE_SLOT_UPDATE)
+    ChatAnnouncements.UnregisterInventorySingleSlotUpdate()
     if ChatAnnouncements.SV.Inventory.Loot or ChatAnnouncements.SV.Inventory.LootShowDisguise then
-        eventManager:RegisterForEvent(moduleName, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, ChatAnnouncements.InventoryUpdate)
+        ChatAnnouncements.RegisterLootInventorySingleSlotUpdate()
     end
     if not (ChatAnnouncements.SV.Inventory.Loot or ChatAnnouncements.SV.Inventory.LootShowDisguise) then
         S.g_inventoryStacks = {}
@@ -4454,9 +4563,9 @@ end
 
 --- @param eventId integer
 function ChatAnnouncements.GuildStoreClose(eventId)
-    eventManager:UnregisterForEvent(moduleName, EVENT_INVENTORY_SINGLE_SLOT_UPDATE)
+    ChatAnnouncements.UnregisterInventorySingleSlotUpdate()
     if ChatAnnouncements.SV.Inventory.Loot or ChatAnnouncements.SV.Inventory.LootShowDisguise then
-        eventManager:RegisterForEvent(moduleName, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, ChatAnnouncements.InventoryUpdate)
+        ChatAnnouncements.RegisterLootInventorySingleSlotUpdate()
     end
     if not (ChatAnnouncements.SV.Inventory.Loot or ChatAnnouncements.SV.Inventory.LootShowDisguise) then
         S.g_inventoryStacks = {}
