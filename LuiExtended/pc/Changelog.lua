@@ -39,6 +39,18 @@ local LUIE_CHANGELOG_SCENE_NAME = "LUIE_Changelog"
 -- -----------------------------------------------------------------------------
 local changelogMessages =
 {
+    -- Version Header 7.2.8.7
+    "|cFFA500LuiExtended Version 7.2.8.7|r",
+    "",
+    -- Fix
+    "|cFFFF00Fix:|r",
+    "|t12:12:EsoUI/Art/Miscellaneous/bullet.dds|t Action Bar: |cFFFFFFDisplay Ultimate Value|r no longer turns off the game setting |cFFFFFFUltimate Number|r. That game setting is hidden only while |cFFFFFFDisplay Ultimate Percentage|r is on. PC.",
+    "|t12:12:EsoUI/Art/Miscellaneous/bullet.dds|t Unit Frames: Reload UI no longer errors when Unit Frames is turned off. PC and console.",
+    "",
+    -- Changes
+    "|cFFFF00Changes:|r",
+    "|t12:12:EsoUI/Art/Miscellaneous/bullet.dds|t Chat Announcements and Slash Commands: Friend requests, ignore, declining a Looking For Group ready check, guild invites, and sending or deleting guild mail were updated. Please report any missed messages, failed actions, or other odd behavior with those. PC and console.",
+    "",
     -- Version Header 7.2.8.6
     "|cFFA500LuiExtended Version 7.2.8.6|r",
     "",

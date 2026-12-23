@@ -1,5 +1,16 @@
 # LuiExtended Changelog
 
+## Version 7.2.8.7
+
+### Fixed
+
+- Action Bar: **Display Ultimate Value** no longer turns off the game setting **Ultimate Number**. That game setting is hidden only while **Display Ultimate Percentage** is on. PC.
+- Unit Frames: Reload UI no longer errors when Unit Frames is turned off. PC and console.
+
+### Changes
+
+- Chat Announcements and Slash Commands: Friend requests, ignore, declining a Looking For Group ready check, guild invites, and sending or deleting guild mail were updated. Please report any missed messages, failed actions, or other odd behavior with those. PC and console.
+
 ## Version 7.2.8.6
 
 ### Fixed
