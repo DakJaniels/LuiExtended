@@ -754,7 +754,7 @@ function SpellCastBuffs.Initialize(enabled)
 
     SpellCastBuffs.ApplyDisplayAlpha()
     SpellCastBuffs.MarkDisplayAlphaDirty()
-    if SpellCastBuffs.SV.lockPositionToUnitFrames and LUIE.UnitFrames and LUIE.UnitFrames.CustomFramesApplyInCombat then
+    if SpellCastBuffs.SV.lockPositionToUnitFrames and LUIE.UnitFrames and LUIE.UnitFrames.Enabled and LUIE.UnitFrames.CustomFramesApplyInCombat then
         LUIE.UnitFrames.CustomFramesApplyInCombat(true)
     end
     -- HUD fade fragments can force alpha to 1 after init; /reloadui does not fire PLAYER_ACTIVATED
@@ -762,7 +762,7 @@ function SpellCastBuffs.Initialize(enabled)
                      if SpellCastBuffs.Enabled then
                          SpellCastBuffs.ApplyDisplayAlpha()
                          SpellCastBuffs.MarkDisplayAlphaDirty()
-                         if SpellCastBuffs.SV.lockPositionToUnitFrames and LUIE.UnitFrames and LUIE.UnitFrames.CustomFramesApplyInCombat then
+                         if SpellCastBuffs.SV.lockPositionToUnitFrames and LUIE.UnitFrames and LUIE.UnitFrames.Enabled and LUIE.UnitFrames.CustomFramesApplyInCombat then
                              LUIE.UnitFrames.CustomFramesApplyInCombat(true)
                          end
                      end
@@ -771,7 +771,7 @@ function SpellCastBuffs.Initialize(enabled)
                      if SpellCastBuffs.Enabled then
                          SpellCastBuffs.ApplyDisplayAlpha()
                          SpellCastBuffs.MarkDisplayAlphaDirty()
-                         if SpellCastBuffs.SV.lockPositionToUnitFrames and LUIE.UnitFrames and LUIE.UnitFrames.CustomFramesApplyInCombat then
+                         if SpellCastBuffs.SV.lockPositionToUnitFrames and LUIE.UnitFrames and LUIE.UnitFrames.Enabled and LUIE.UnitFrames.CustomFramesApplyInCombat then
                              LUIE.UnitFrames.CustomFramesApplyInCombat(true)
                          end
                      end
@@ -2850,6 +2850,9 @@ end
 --- @return boolean
 function SpellCastBuffs.ShouldUnitFramesOwnContainerAlpha(containerKey)
     if not SpellCastBuffs.SV.lockPositionToUnitFrames then
+        return false
+    end
+    if not LUIE.UnitFrames or not LUIE.UnitFrames.Enabled then
         return false
     end
     return containerKey == "player1"

@@ -323,7 +323,7 @@ function SpellCastBuffs.CreateSettings()
             end,
             setFunc = function (value)
                 Settings.lockPositionToUnitFrames = value
-                if LUIE.UnitFrames and LUIE.UnitFrames.CustomFramesApplyInCombat then
+                if LUIE.UnitFrames and LUIE.UnitFrames.Enabled and LUIE.UnitFrames.CustomFramesApplyInCombat then
                     LUIE.UnitFrames.CustomFramesApplyInCombat(true)
                 end
                 SpellCastBuffs.ApplyDisplayAlpha()

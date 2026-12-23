@@ -3950,6 +3950,9 @@ end
 --- @param containerKey string
 --- @return number|nil nil when not a locked player/target buff container
 function UnitFrames.GetSpellCastBuffsLockedContainerAlpha(containerKey)
+    if not UnitFrames.Enabled then
+        return nil
+    end
     if containerKey == "player1" or containerKey == "player2" then
         local idle = CustomFramesComputeOocIdle(UnitFrames.SV.PlayerOocAlphaPower)
         return idle and (0.01 * UnitFrames.SV.PlayerOocAlpha) or (0.01 * UnitFrames.SV.PlayerIncAlpha)
@@ -3964,6 +3967,9 @@ end
 -- This function reduces opacity of custom frames when player is out of combat and has full attributes
 --- @param force boolean|nil When true, always reapply alpha/buffs (e.g. LAM changed SV); skips idle-only cache.
 function UnitFrames.CustomFramesApplyInCombat(force)
+    if not UnitFrames.Enabled then
+        return
+    end
     local playerIdle = CustomFramesComputeOocIdle(UnitFrames.SV.PlayerOocAlphaPower)
     local targetIdle = CustomFramesComputeOocIdle(UnitFrames.SV.TargetOocAlphaPower)
 
