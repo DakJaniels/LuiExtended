@@ -14,6 +14,7 @@ local PlaySound = PlaySound
 local ZO_CachedStrFormat = ZO_CachedStrFormat
 local zo_iconFormat = zo_iconFormat
 local ZO_PreHook = ZO_PreHook
+local ZO_PostHook = ZO_PostHook
 local zo_strformat = zo_strformat
 local CENTER_SCREEN_ANNOUNCE_TYPE_RAID_TRIAL = CENTER_SCREEN_ANNOUNCE_TYPE_RAID_TRIAL
 local UI_ALERT_CATEGORY_ALERT = UI_ALERT_CATEGORY_ALERT
@@ -944,11 +945,8 @@ function ChatAnnouncements.Hooks.RegisterGroup(ctx)
             return true -- Prevent original from running
         end
     end)
-    -- Replace the default DeclineLFGReadyCheckNotification function to display the message that we are not in queue any longer + LFG activity join event.
-    local zos_DeclineLFGReadyCheckNotification = DeclineLFGReadyCheckNotification
-    DeclineLFGReadyCheckNotification = function (self)
-        zos_DeclineLFGReadyCheckNotification()
-
+    -- Display the message that we are not in queue any longer + LFG activity join event.
+    ZO_PostHook("DeclineLFGReadyCheckNotification", function ()
         local message = (lfgreadycheckcancelreason3Text)
         S.g_showRCUpdates = true
         S.g_weDeclinedTheQueue = true
@@ -962,5 +960,5 @@ function ChatAnnouncements.Hooks.RegisterGroup(ctx)
         if ChatAnnouncements.SV.Group.GroupLFGQueueAlert then
             ZO_Alert(UI_ALERT_CATEGORY_ALERT, nil, message)
         end
-    end
+    end)
 end

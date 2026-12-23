@@ -683,18 +683,17 @@ function ChatAnnouncements.Hooks.RegisterGuild(ctx)
     eventManager:RegisterForEvent(EVENT_NAMESPACE, EVENT_GUILD_MEMBER_DEMOTE_SUCCESSFUL, ChatAnnouncements.GuildMemberDemoteSuccessful)
 
     -- Hook for Guild Invite function used from Guild Menu
-    --- @diagnostic disable-next-line: missing-global-doc
-    ZO_TryGuildInvite = function (guildId, displayName)
+    ZO_PreHook("ZO_TryGuildInvite", function (guildId, displayName)
         -- TODO: Update when more alerts are added to CA
         if not DoesPlayerHaveGuildPermission(guildId, GUILD_PERMISSION_INVITE) then
             ZO_AlertEvent(EVENT_SOCIAL_ERROR, SOCIAL_RESULT_NO_INVITE_PERMISSION)
-            return
+            return true
         end
 
         -- TODO: Update when more alerts are added to CA
         if GetNumGuildMembers(guildId) == MAX_GUILD_MEMBERS then
             ZO_AlertEvent(EVENT_SOCIAL_ERROR, SOCIAL_RESULT_NO_ROOM)
-            return
+            return true
         end
 
         local guildName = GetGuildName(guildId)
@@ -717,6 +716,7 @@ function ChatAnnouncements.Hooks.RegisterGuild(ctx)
             end
 
             ZO_ConsoleAttemptInteractOrError(GuildInviteCallback, displayName, ZO_PLAYER_CONSOLE_INFO_REQUEST_DONT_BLOCK, ZO_CONSOLE_CAN_COMMUNICATE_ERROR_ALERT, ZO_ID_REQUEST_TYPE_DISPLAY_NAME, displayName)
+            return true
         else
             -- TODO: This needs fixed in the API so that character names are also factored in here. This check here is just about pointless as it stands.
             if IsIgnored(displayName) then
@@ -727,7 +727,7 @@ function ChatAnnouncements.Hooks.RegisterGuild(ctx)
                     ZO_Alert(UI_ALERT_CATEGORY_ALERT, nil, ignoreErrorGuildText)
                 end
                 PlaySound(SOUNDS.GENERAL_ALERT_ERROR)
-                return
+                return true
             end
 
             GuildInvite(guildId, displayName)
@@ -737,8 +737,9 @@ function ChatAnnouncements.Hooks.RegisterGuild(ctx)
             if ChatAnnouncements.SV.Social.GuildAlert then
                 ZO_Alert(UI_ALERT_CATEGORY_ALERT, nil, zo_strformat(guildRosterInvitedMessageFormat, displayName, guildNameAllianceAlert))
             end
+            return true
         end
-    end
+    end)
 
     -- Called when changing guilds in the Guild tab
     GUILD_SHARED_INFO.SetGuildId = function (self, guildId)
@@ -818,27 +819,19 @@ function ChatAnnouncements.Hooks.RegisterGuild(ctx)
         end
     end
 
-    local origRequestSendGuildMail = RequestSendGuildMail
-    local function CapturePendingGuildMailSend(guildId, subject, message, ...)
+    ZO_PreHook("RequestSendGuildMail", function (guildId, subject, message, ...)
         local rankIds = { ... }
         S.pendingGuildMailSend = { guildId = guildId, subject = subject, rankIds = rankIds }
-        return origRequestSendGuildMail(guildId, subject, message, ...)
-    end
-    --- @diagnostic disable-next-line: duplicate-set-field, missing-global-doc
-    RequestSendGuildMail = CapturePendingGuildMailSend
+    end)
 
-    local origRequestDeleteGuildMail = RequestDeleteGuildMail
-    local function CapturePendingGuildMailDelete(guildMailId)
+    ZO_PreHook("RequestDeleteGuildMail", function (guildMailId)
         if IsValidGuildMail(guildMailId) then
             local guildId, subject = GetGuildMailItemInfo(guildMailId)
             S.pendingGuildMailDelete = { guildMailId = guildMailId, guildId = guildId, subject = subject }
         else
             S.pendingGuildMailDelete = { guildMailId = guildMailId }
         end
-        return origRequestDeleteGuildMail(guildMailId)
-    end
-    --- @diagnostic disable-next-line: duplicate-set-field, missing-global-doc
-    RequestDeleteGuildMail = CapturePendingGuildMailDelete
+    end)
 
     local function BuildGuildMailSentMessages(guildId, subject, rankIds)
         local guildNameAlliance, guildNameAllianceAlert = GetGuildFormattedNames(guildId)
