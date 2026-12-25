@@ -28,7 +28,7 @@ local ipairs = ipairs
 local tostring = tostring
 local ZO_ClearTable = ZO_ClearTable
 local TOPLEFT = TOPLEFT
-local AbilityTooltip = AbilityTooltip
+local SkillTooltip = SkillTooltip
 -- Companion bar: five actives (FIRST..ULTIMATE-1) plus ultimate at ACTION_BAR_ULTIMATE_SLOT_INDEX + 1 (see ActionBar.lua).
 local FIRST_SLOT = ACTION_BAR_FIRST_NORMAL_SLOT_INDEX + 1
 local LAST_SLOT = ACTION_BAR_ULTIMATE_SLOT_INDEX + 1
@@ -37,8 +37,10 @@ local ICON_SPACING = 2
 local ROW_BELOW_GAP = 2
 local UPDATE_INTERVAL_MS = 100
 -- Ignore sub-tick remaining jitter. A real refresh (new end time) jumps by more than this.
-local EFFECT_REFRESH_RESTART_MS = 250
+local COOLDOWN_REFRESH_RESTART_MS = 250
 local UPDATE_NAME = moduleName .. "CompanionAbilityTrackTick"
+-- ZOS companion skill tooltips pass this caster tag into AddAbilityStats / GetAbilityCooldown.
+local COMPANION_CASTER_UNIT_TAG = "companion"
 
 --- @alias UnitFrames.CompanionAbilitySlotKind "hotbar" | "builtin"
 
@@ -77,10 +79,29 @@ end
 
 --- @return UnitFrames.CompanionAbilityTrackSettings
 local function GetCompanionAbilityTrackSettings()
-    if not UnitFrames.SV.CompanionAbilityTrack then
-        UnitFrames.SV.CompanionAbilityTrack = ZO_ShallowTableCopy(UnitFrames.Defaults.CompanionAbilityTrack)
+    local defaults = UnitFrames.Defaults.CompanionAbilityTrack
+    local settings = UnitFrames.SV.CompanionAbilityTrack
+    if not settings then
+        settings = ZO_ShallowTableCopy(defaults)
+        UnitFrames.SV.CompanionAbilityTrack = settings
+        return settings
     end
-    return UnitFrames.SV.CompanionAbilityTrack
+    if settings.iconSize == nil then
+        settings.iconSize = defaults.iconSize
+    end
+    if settings.iconSpacing == nil then
+        settings.iconSpacing = defaults.iconSpacing
+    end
+    if settings.showEffectTimer == nil then
+        settings.showEffectTimer = defaults.showEffectTimer
+    end
+    if settings.showStacks == nil then
+        settings.showStacks = defaults.showStacks
+    end
+    if settings.showBuiltinInterrupt == nil then
+        settings.showBuiltinInterrupt = defaults.showBuiltinInterrupt
+    end
+    return settings
 end
 
 --- @param iconSize integer
@@ -90,11 +111,11 @@ local function GetSlotLabelFont(iconSize)
     return LUIE.Font.Resolve(appearance.fontFace, zo_max(12, iconSize - 6), appearance.fontStyle)
 end
 
---- @param timeStarted number|nil
---- @param timeEnding number|nil
+--- @param timeStarted number
+--- @param timeEnding number
 --- @return integer|nil
 local function GetAuraDurationMs(timeStarted, timeEnding)
-    if not timeStarted or not timeEnding or timeEnding <= timeStarted then
+    if timeEnding <= timeStarted then
         return nil
     end
     return zo_floor((timeEnding - timeStarted) * 1000 + 0.5)
@@ -102,12 +123,12 @@ end
 
 --- @param unitTag string
 --- @param abilityIds integer[]
---- @param track UnitFrames.CompanionAbilityTrack|nil
+--- @param track UnitFrames.CompanionAbilityTrack
 --- @return integer|nil bestRemainingMs
 --- @return integer|nil bestStacks
 --- @return integer|nil bestDurationMs
 local function GetBestRemainingMsAndStacksFromUnitBuffScan(unitTag, abilityIds, track)
-    if not unitTag or not DoesUnitExist(unitTag) or not abilityIds or #abilityIds == 0 then
+    if not DoesUnitExist(unitTag) then
         return nil, nil, nil
     end
 
@@ -123,9 +144,7 @@ local function GetBestRemainingMsAndStacksFromUnitBuffScan(unitTag, abilityIds, 
         local _, timeStarted, timeEnding, _, stackCount, _, _, _, _, _, buffAbilityId = GetUnitBuffInfo(unitTag, buffIndex)
         if abilityIdLookup[buffAbilityId] then
             local durationMs = GetAuraDurationMs(timeStarted, timeEnding)
-            if track then
-                track:SetAuraCacheEntry(unitTag, buffAbilityId, timeEnding, stackCount, durationMs)
-            end
+            track:SetAuraCacheEntry(unitTag, buffAbilityId, timeEnding, stackCount, durationMs)
             local remainingS = timeEnding - GetFrameTimeSeconds()
             local remainingMs
             if remainingS > 0 then
@@ -169,67 +188,37 @@ local function BuildTrackBuffSourcesFromEntry(entry)
     return sources
 end
 
---- @param container object
---- @return boolean
-local function ValidateSlotControls(container)
-    if not container then
-        return false
-    end
-    if BUILTIN_INTERRUPT_ABILITY_ID and not container:GetNamedChild("_SlotBuiltinInterrupt") then
-        return false
-    end
-    for slotIndex = FIRST_SLOT, LAST_SLOT do
-        if not container:GetNamedChild("_Slot" .. tostring(slotIndex)) then
-            return false
-        end
-    end
-    return true
-end
-
---- @param container object
---- @param slotIndex integer
---- @return object|nil
-local function GetHotbarSlotBackdrop(container, slotIndex)
-    if not container then
-        return nil
-    end
-    return container:GetNamedChild("_Slot" .. tostring(slotIndex))
-end
-
 -- -----------------------------------------------------------------------------
 -- UnitFrames.CompanionAbilitySlot
 -- -----------------------------------------------------------------------------
 
 --- @class UnitFrames.CompanionAbilitySlot : ZO_Object
 --- @field backdrop object
---- @field icon object|nil
---- @field effectCooldown object|nil
---- @field durationLabel object|nil
---- @field stackLabel object|nil
+--- @field icon object
+--- @field abilityCooldown object
+--- @field durationLabel object
+--- @field stackLabel object
 --- @field options UnitFrames.CompanionAbilitySlotOptions
 --- @field slottedId integer|nil
 --- @field actionSlotIndex integer|nil
---- @field shownEffectRemainingMs integer|nil
+--- @field shownCooldownRemainingMs integer|nil
 local CompanionAbilitySlot = ZO_Object:Subclass()
 UnitFrames.CompanionAbilitySlot = CompanionAbilitySlot
 
---- @param backdrop object|nil
+--- @param backdrop object
 --- @param options UnitFrames.CompanionAbilitySlotOptions
---- @return UnitFrames.CompanionAbilitySlot|nil
+--- @return UnitFrames.CompanionAbilitySlot
 function CompanionAbilitySlot:New(backdrop, options)
-    if not backdrop or not options then
-        return nil
-    end
     local slot = ZO_Object.New(self)
     slot.backdrop = backdrop
     slot.icon = backdrop:GetNamedChild("_Icon")
-    slot.effectCooldown = backdrop:GetNamedChild("_EffectCooldown")
+    slot.abilityCooldown = backdrop:GetNamedChild("_Cooldown")
     slot.durationLabel = backdrop:GetNamedChild("_Duration")
     slot.stackLabel = backdrop:GetNamedChild("_Stack")
     slot.options = options
     slot.slottedId = nil
     slot.actionSlotIndex = options.kind == "hotbar" and options.slotIndex or nil
-    slot.shownEffectRemainingMs = nil
+    slot.shownCooldownRemainingMs = nil
     slot:InitializeDisplay()
     slot:SetupTooltip()
     return slot
@@ -237,149 +226,174 @@ end
 
 function CompanionAbilitySlot:InitializeDisplay()
     local labelFont = GetSlotLabelFont(24)
-    if self.durationLabel then
-        self.durationLabel:SetDrawTier(DT_HIGH)
-        self.durationLabel:SetFont(labelFont)
-        self.durationLabel:SetHidden(true)
-    end
-    if self.stackLabel then
-        self.stackLabel:SetDrawTier(DT_HIGH)
-        self.stackLabel:SetFont(labelFont)
-    end
-    if self.effectCooldown then
-        self.effectCooldown:SetHidden(true)
-    end
+    self.durationLabel:SetDrawTier(DT_HIGH)
+    self.durationLabel:SetFont(labelFont)
+    self.durationLabel:SetHidden(true)
+    self.stackLabel:SetDrawTier(DT_HIGH)
+    self.stackLabel:SetFont(labelFont)
+    self.abilityCooldown:SetHidden(true)
     self.backdrop:SetMouseEnabled(true)
 end
 
 --- @param iconSize integer
 function CompanionAbilitySlot:ApplyDimensions(iconSize)
     self.backdrop:SetDimensions(iconSize, iconSize)
-    if self.icon then
-        self.icon:SetDimensions(iconSize - 2, iconSize - 2)
-    end
+    self.icon:SetDimensions(iconSize - 2, iconSize - 2)
 end
 
 --- @param iconSize integer
 function CompanionAbilitySlot:ApplyLabelFonts(iconSize)
     local labelFont = GetSlotLabelFont(iconSize)
-    if self.durationLabel then
-        self.durationLabel:SetFont(labelFont)
+    self.durationLabel:SetFont(labelFont)
+    self.stackLabel:SetFont(labelFont)
+end
+
+--- @param label string
+--- @param value string
+local function AddCompanionAbilityTooltipStatLine(label, value)
+    SkillTooltip:AddLine(string.format("%s: %s", label, value), "ZoFontGame")
+end
+
+--- @param abilityId integer
+local function ShowCompanionAbilityTooltip(control, abilityId)
+    InitializeTooltip(SkillTooltip, control, BOTTOM, 0, -4, TOP)
+    -- Skills menu uses SetCompanionSkill (CompanionSkillsData.lua). Bash is a built-in
+    -- interrupt, not a companion skill-line ability, so SetCompanionSkill adds "Unlocked at Rank 1."
+    if COMPANION_SKILLS_DATA_MANAGER:GetSkillDataByAbilityId(abilityId) then
+        SkillTooltip:SetCompanionSkill(abilityId)
+        return
     end
-    if self.stackLabel then
-        self.stackLabel:SetFont(labelFont)
+
+    -- SkillTooltip is a native Tooltip control. GetStyle / AddAbilityStats are ZO_Tooltip methods.
+    local NO_OVERRIDE_RANK = nil
+    SkillTooltip:AddLine(zo_strformat(SI_ABILITY_NAME, GetAbilityName(abilityId, COMPANION_CASTER_UNIT_TAG)), "ZoFontWinH2")
+
+    if not IsAbilityPassive(abilityId) then
+        local channeled, castDurationMs = GetAbilityCastInfo(abilityId, NO_OVERRIDE_RANK, COMPANION_CASTER_UNIT_TAG)
+        if castDurationMs then
+            local castTimeLabel = channeled and GetString(SI_ABILITY_TOOLTIP_CHANNEL_TIME_LABEL) or GetString(SI_ABILITY_TOOLTIP_CAST_TIME_LABEL)
+            local castTimeFormat = channeled and TIME_FORMAT_STYLE_CHANNEL_TIME or TIME_FORMAT_STYLE_CAST_TIME
+            AddCompanionAbilityTooltipStatLine(castTimeLabel, ZO_FormatTimeMilliseconds(castDurationMs, castTimeFormat, TIME_FORMAT_PRECISION_TENTHS_RELEVANT, TIME_FORMAT_DIRECTION_NONE))
+        end
+
+        local targetDescription = GetAbilityTargetDescription(abilityId, NO_OVERRIDE_RANK, COMPANION_CASTER_UNIT_TAG)
+        if targetDescription and targetDescription ~= "" then
+            AddCompanionAbilityTooltipStatLine(GetString(SI_ABILITY_TOOLTIP_TARGET_TYPE_LABEL), targetDescription)
+        end
+
+        local _, maxRangeCM = GetAbilityRange(abilityId, NO_OVERRIDE_RANK, COMPANION_CASTER_UNIT_TAG)
+        if maxRangeCM and maxRangeCM > 0 then
+            AddCompanionAbilityTooltipStatLine(GetString(SI_ABILITY_TOOLTIP_RANGE_LABEL), zo_strformat(SI_ABILITY_TOOLTIP_RANGE, FormatFloatRelevantFraction(maxRangeCM / 100)))
+        end
+
+        local durationMs = GetAbilityDuration(abilityId, NO_OVERRIDE_RANK, COMPANION_CASTER_UNIT_TAG)
+        if durationMs and durationMs > 0 then
+            AddCompanionAbilityTooltipStatLine(GetString(SI_ABILITY_TOOLTIP_DURATION_LABEL), ZO_FormatTimeMilliseconds(durationMs, TIME_FORMAT_STYLE_DURATION, TIME_FORMAT_PRECISION_TENTHS_RELEVANT, TIME_FORMAT_DIRECTION_NONE))
+        end
+
+        local cooldownMs = GetAbilityCooldown(abilityId, COMPANION_CASTER_UNIT_TAG)
+        if cooldownMs and cooldownMs > 0 then
+            AddCompanionAbilityTooltipStatLine(GetString(SI_ABILITY_TOOLTIP_COOLDOWN), ZO_FormatTimeMilliseconds(cooldownMs, TIME_FORMAT_STYLE_DURATION, TIME_FORMAT_PRECISION_TENTHS_RELEVANT, TIME_FORMAT_DIRECTION_NONE))
+        end
+    end
+
+    local description = GetAbilityDescription(abilityId, NO_OVERRIDE_RANK, COMPANION_CASTER_UNIT_TAG)
+    if description ~= "" then
+        ZO_Tooltip_AddDivider(SkillTooltip)
+        SkillTooltip:AddLine(description, "ZoFontGame")
     end
 end
 
 function CompanionAbilitySlot:SetupTooltip()
     local slot = self
-    if self.options.kind == "hotbar" then
-        self.backdrop:SetHandler("OnMouseEnter", function (control)
-            if IsInGamepadPreferredMode() then
-                return
-            end
-            local idx = slot.actionSlotIndex
-            if not idx or GetSlotType(idx, HOTBAR) == ACTION_TYPE_NOTHING then
-                return
-            end
-            InitializeTooltip(AbilityTooltip, control, BOTTOM, 0, -4, TOP)
-            AbilityTooltip:SetAction(idx, HOTBAR)
-        end)
-    elseif self.options.kind == "builtin" and self.options.abilityId then
-        local abilityId = self.options.abilityId
-        self.backdrop:SetHandler("OnMouseEnter", function (control)
-            if IsInGamepadPreferredMode() then
-                return
-            end
-            InitializeTooltip(AbilityTooltip, control, BOTTOM, 0, -4, TOP)
-            AbilityTooltip:SetAbilityId(abilityId)
-        end)
-    end
+    self.backdrop:SetHandler("OnMouseEnter", function (control)
+        if IsInGamepadPreferredMode() then
+            return
+        end
+        local abilityId = slot.slottedId or slot.options.abilityId
+        if not abilityId or abilityId == 0 then
+            return
+        end
+        ShowCompanionAbilityTooltip(control, abilityId)
+    end)
     self.backdrop:SetHandler("OnMouseExit", function ()
-        ClearTooltip(AbilityTooltip)
+        ClearTooltip(SkillTooltip)
     end)
 end
 
 --- @param settings UnitFrames.CompanionAbilityTrackSettings
---- @param effectRemainingMs integer|nil
 --- @param stacks integer|nil
 --- @param maxStacks integer|nil
---- @param effectDurationMs integer|nil
-function CompanionAbilitySlot:ApplyEffectVisual(settings, effectRemainingMs, stacks, maxStacks, effectDurationMs)
-    local showTimer = settings.showEffectTimer and effectRemainingMs and effectRemainingMs > 0
-    local previousRemainingMs = self.shownEffectRemainingMs
-    if showTimer then
-        self.shownEffectRemainingMs = effectRemainingMs
+function CompanionAbilitySlot:ApplyStackVisual(settings, stacks, maxStacks)
+    if settings.showStacks and stacks and stacks > 0 then
+        if maxStacks and maxStacks > 0 then
+            self.stackLabel:SetText(string.format("%d/%d", stacks, maxStacks))
+        else
+            self.stackLabel:SetText(tostring(stacks))
+        end
+        self.stackLabel:SetHidden(false)
     else
-        self.shownEffectRemainingMs = nil
+        self.stackLabel:SetHidden(true)
+    end
+end
+
+--- @param settings UnitFrames.CompanionAbilityTrackSettings
+--- @param cooldownRemainingMs integer|nil
+--- @param cooldownDurationMs integer|nil
+function CompanionAbilitySlot:ApplyCooldownVisual(settings, cooldownRemainingMs, cooldownDurationMs)
+    local showCooldown = settings.showEffectTimer and cooldownRemainingMs and cooldownRemainingMs > 0
+    local previousRemainingMs = self.shownCooldownRemainingMs
+    if showCooldown then
+        self.shownCooldownRemainingMs = cooldownRemainingMs
+    else
+        self.shownCooldownRemainingMs = nil
     end
 
-    if self.effectCooldown then
-        if showTimer then
-            self.effectCooldown:SetHidden(false)
-            local durationMs = effectDurationMs or effectRemainingMs
-            if durationMs < effectRemainingMs then
-                durationMs = effectRemainingMs
-            end
-            -- StartCooldown restarts the sweep from scratch. ZO_BuffDebuffStyleObject:UpdateDuration
-            -- only starts when GetDuration() == 0 (BuffDebuffStyles.lua). Calling it every tick with
-            -- remaining as the duration pins the overlay at full.
-            local cooldownDuration = self.effectCooldown:GetDuration() or 0
-            local effectRefreshed = previousRemainingMs and effectRemainingMs > (previousRemainingMs + EFFECT_REFRESH_RESTART_MS)
-            if cooldownDuration == 0 or effectRefreshed then
-                self.effectCooldown:StartCooldown(effectRemainingMs, durationMs, CD_TYPE_VERTICAL, CD_TIME_TYPE_TIME_UNTIL, false)
-            end
-            if self.icon then
-                self.icon:SetColor(1, 1, 1, 1)
-            end
-        else
-            self.effectCooldown:ResetCooldown()
-            self.effectCooldown:SetHidden(true)
-            if self.icon then
-                if effectRemainingMs and effectRemainingMs > 0 then
-                    self.icon:SetColor(1, 1, 1, 1)
-                else
-                    self.icon:SetColor(0.85, 0.85, 0.85, 1)
-                end
-            end
+    if showCooldown then
+        self.abilityCooldown:SetHidden(false)
+        local durationMs = cooldownDurationMs or cooldownRemainingMs
+        if durationMs < cooldownRemainingMs then
+            durationMs = cooldownRemainingMs
         end
+        -- StartCooldown restarts the sweep from scratch. Only start when idle or the remaining time jumped.
+        local overlayDurationMs = self.abilityCooldown:GetDuration()
+        local cooldownRestarted = previousRemainingMs and cooldownRemainingMs > (previousRemainingMs + COOLDOWN_REFRESH_RESTART_MS)
+        if overlayDurationMs == 0 or cooldownRestarted then
+            self.abilityCooldown:StartCooldown(cooldownRemainingMs, durationMs, CD_TYPE_RADIAL, nil, false)
+        end
+        local labelSeconds = zo_ceil(cooldownRemainingMs * 0.001)
+        self.durationLabel:SetText(tostring(labelSeconds))
+        self.durationLabel:SetHidden(false)
+        self.icon:SetColor(0.85, 0.85, 0.85, 1)
+    else
+        self.abilityCooldown:ResetCooldown()
+        self.abilityCooldown:SetHidden(true)
+        self.durationLabel:SetText("")
+        self.durationLabel:SetHidden(true)
+        self.icon:SetColor(1, 1, 1, 1)
     end
+end
 
-    if self.durationLabel then
-        if showTimer then
-            local labelSeconds = zo_ceil(effectRemainingMs * 0.001)
-            if labelSeconds > 0 then
-                self.durationLabel:SetText(tostring(labelSeconds))
-                self.durationLabel:SetHidden(false)
-            else
-                self.durationLabel:SetText("")
-                self.durationLabel:SetHidden(true)
-            end
-        else
-            self.durationLabel:SetText("")
-            self.durationLabel:SetHidden(true)
-        end
-    end
+--- @param track UnitFrames.CompanionAbilityTrack
+--- @param settings UnitFrames.CompanionAbilityTrackSettings
+--- @param stacks integer|nil
+--- @param maxStacks integer|nil
+function CompanionAbilitySlot:ApplySlotTimers(track, settings, stacks, maxStacks)
+    self:ApplyStackVisual(settings, stacks, maxStacks)
 
-    if self.stackLabel then
-        if settings.showStacks and stacks and stacks > 0 then
-            if maxStacks and maxStacks > 0 then
-                self.stackLabel:SetText(string.format("%d/%d", stacks, maxStacks))
-            else
-                self.stackLabel:SetText(tostring(stacks))
-            end
-            self.stackLabel:SetHidden(false)
-        else
-            self.stackLabel:SetHidden(true)
-        end
+    local cooldownRemainingMs
+    local cooldownDurationMs
+    if self.slottedId then
+        cooldownRemainingMs, cooldownDurationMs = track:ResolveCooldownRemaining(self.slottedId)
     end
+    self:ApplyCooldownVisual(settings, cooldownRemainingMs, cooldownDurationMs)
 end
 
 --- @param track UnitFrames.CompanionAbilityTrack
 --- @param settings UnitFrames.CompanionAbilityTrackSettings
 --- @param rowVisible boolean
 function CompanionAbilitySlot:Update(track, settings, rowVisible)
-    if not rowVisible or not settings then
+    if not rowVisible then
         self.backdrop:SetHidden(true)
         return
     end
@@ -393,112 +407,66 @@ function CompanionAbilitySlot:Update(track, settings, rowVisible)
     end
 end
 
---- @param track UnitFrames.CompanionAbilityTrack
---- @param settings UnitFrames.CompanionAbilityTrackSettings
---- @param rowVisible boolean
-function CompanionAbilitySlot:UpdateEffect(track, settings, rowVisible)
-    if not rowVisible or not settings or self.backdrop:IsHidden() then
-        return
-    end
-
-    if self.options.kind == "builtin" then
-        self:UpdateBuiltinEffect(track, settings)
-    else
-        self:UpdateHotbarEffect(track, settings)
-    end
-end
-
 --- @param settings UnitFrames.CompanionAbilityTrackSettings
 function CompanionAbilitySlot:UpdateBuiltinStatic(settings)
-    if not BUILTIN_INTERRUPT_ABILITY_ID or settings.showBuiltinInterrupt == false then
-        self.backdrop:SetHidden(true)
-        return
-    end
-
-    local slottedId = BUILTIN_INTERRUPT_ABILITY_ID
-    local entry = CompanionAbilityTrackData[slottedId]
-    if not entry or not entry.builtInInterrupt then
+    if not settings.showBuiltinInterrupt then
         self.backdrop:SetHidden(true)
         return
     end
 
     self.backdrop:SetHidden(false)
-    self.slottedId = slottedId
+    self.slottedId = BUILTIN_INTERRUPT_ABILITY_ID
     self.actionSlotIndex = nil
-
-    local icon = GetAbilityIcon(slottedId)
-    if self.icon then
-        if icon and icon ~= "" then
-            self.icon:SetTexture(icon)
-            self.icon:SetColor(1, 1, 1, 1)
-        else
-            self.icon:SetTexture(ZO_NO_TEXTURE_FILE)
-        end
-    end
+    self.icon:SetTexture(GetAbilityIcon(BUILTIN_INTERRUPT_ABILITY_ID))
+    self.icon:SetColor(1, 1, 1, 1)
 end
 
 --- @param track UnitFrames.CompanionAbilityTrack
 --- @param settings UnitFrames.CompanionAbilityTrackSettings
 --- @param allowBuffScan boolean|nil
 function CompanionAbilitySlot:UpdateBuiltinEffect(track, settings, allowBuffScan)
-    if not BUILTIN_INTERRUPT_ABILITY_ID or settings.showBuiltinInterrupt == false then
+    if not settings.showBuiltinInterrupt or self.backdrop:IsHidden() then
         return
     end
 
-    local slottedId = BUILTIN_INTERRUPT_ABILITY_ID
-    local entry = CompanionAbilityTrackData[slottedId]
-    if not entry or not entry.builtInInterrupt or self.backdrop:IsHidden() then
-        return
-    end
+    local entry = CompanionAbilityTrackData[BUILTIN_INTERRUPT_ABILITY_ID]
+    local internalRemainingMs, stacks, internalDurationMs = track:ResolveEffectRemaining(BUILTIN_INTERRUPT_ABILITY_ID, entry, allowBuffScan)
+    self:ApplyStackVisual(settings, stacks, entry.maxStacks)
 
-    local effectRemainingMs, stacks, effectDurationMs = track:ResolveEffectRemaining(slottedId, entry, allowBuffScan == true)
-    self:ApplyEffectVisual(settings, effectRemainingMs, stacks, entry.maxStacks, effectDurationMs)
+    local cooldownRemainingMs, cooldownDurationMs = track:ResolveCooldownRemaining(BUILTIN_INTERRUPT_ABILITY_ID)
+    if cooldownRemainingMs and cooldownRemainingMs > 0 then
+        self:ApplyCooldownVisual(settings, cooldownRemainingMs, cooldownDurationMs)
+    else
+        self:ApplyCooldownVisual(settings, internalRemainingMs, internalDurationMs)
+    end
 end
 
 --- @param settings UnitFrames.CompanionAbilityTrackSettings
 function CompanionAbilitySlot:UpdateHotbarStatic(settings)
     local slotIndex = self.options.slotIndex
-    if not slotIndex then
-        self.backdrop:SetHidden(true)
-        return
-    end
-
     self.backdrop:SetHidden(false)
     self.actionSlotIndex = slotIndex
 
     if IsActionSlotLocked(slotIndex, HOTBAR) then
-        if self.icon then
-            self.icon:SetTexture("EsoUI/Art/actionbar/quickslotBG.dds")
-            self.icon:SetColor(0.4, 0.4, 0.4, 0.8)
-        end
+        self.icon:SetTexture("EsoUI/Art/actionbar/quickslotBG.dds")
+        self.icon:SetColor(0.4, 0.4, 0.4, 0.8)
         self.slottedId = nil
         return
     end
 
     if GetSlotType(slotIndex, HOTBAR) == ACTION_TYPE_NOTHING or not IsSlotUsed(slotIndex, HOTBAR) then
-        if self.icon then
-            self.icon:SetTexture(ZO_NO_TEXTURE_FILE)
-        end
+        self.icon:SetTexture(ZO_NO_TEXTURE_FILE)
         self.slottedId = nil
         return
     end
 
     local slottedId = LUIE.GetSlotTrueBoundId(slotIndex, HOTBAR)
-    if slottedId and slottedId > 0 then
+    if slottedId > 0 then
         self.slottedId = slottedId
-        if self.icon then
-            local icon = GetAbilityIcon(slottedId)
-            if icon and icon ~= "" then
-                self.icon:SetTexture(icon)
-            else
-                self.icon:SetTexture(GetSlotTexture(slotIndex, HOTBAR))
-            end
-        end
+        self.icon:SetTexture(GetAbilityIcon(slottedId))
     else
         self.slottedId = nil
-        if self.icon then
-            self.icon:SetTexture(GetSlotTexture(slotIndex, HOTBAR))
-        end
+        self.icon:SetTexture(GetSlotTexture(slotIndex, HOTBAR))
     end
 end
 
@@ -507,30 +475,25 @@ end
 --- @param allowBuffScan boolean|nil
 function CompanionAbilitySlot:UpdateHotbarEffect(track, settings, allowBuffScan)
     local slotIndex = self.options.slotIndex
-    if not slotIndex or self.backdrop:IsHidden() then
+    if self.backdrop:IsHidden() then
         return
     end
 
-    if IsActionSlotLocked(slotIndex, HOTBAR) then
-        self:ApplyEffectVisual(settings, nil, nil, nil)
-        return
-    end
-
-    if GetSlotType(slotIndex, HOTBAR) == ACTION_TYPE_NOTHING or not IsSlotUsed(slotIndex, HOTBAR) then
-        self:ApplyEffectVisual(settings, nil, nil, nil)
+    if IsActionSlotLocked(slotIndex, HOTBAR) or GetSlotType(slotIndex, HOTBAR) == ACTION_TYPE_NOTHING or not IsSlotUsed(slotIndex, HOTBAR) then
+        self:ApplySlotTimers(track, settings, nil, nil)
         return
     end
 
     local slottedId = self.slottedId
     local entry = slottedId and CompanionAbilityTrackData[slottedId]
-    local effectRemainingMs
     local stacks
-    local effectDurationMs
-    if entry and slottedId then
-        effectRemainingMs, stacks, effectDurationMs = track:ResolveEffectRemaining(slottedId, entry, allowBuffScan == true)
+    local maxStacks
+    if entry then
+        stacks = select(2, track:ResolveEffectRemaining(slottedId, entry, allowBuffScan))
+        maxStacks = entry.maxStacks
     end
 
-    self:ApplyEffectVisual(settings, effectRemainingMs, stacks, entry and entry.maxStacks, effectDurationMs)
+    self:ApplySlotTimers(track, settings, stacks, maxStacks)
 end
 
 --- @param track UnitFrames.CompanionAbilityTrack
@@ -540,7 +503,7 @@ function CompanionAbilitySlot:NeedsEffectTick(track)
         return false
     end
 
-    if self.shownEffectRemainingMs then
+    if self.shownCooldownRemainingMs then
         return true
     end
 
@@ -549,7 +512,11 @@ function CompanionAbilitySlot:NeedsEffectTick(track)
         return false
     end
 
-    return track:SlottedIdNeedsEffectTick(slottedId, CompanionAbilityTrackData[slottedId])
+    if self.options.kind == "builtin" then
+        return track:BuiltinInterruptNeedsTick()
+    end
+
+    return track:SlottedIdNeedsEffectTick(slottedId)
 end
 
 -- -----------------------------------------------------------------------------
@@ -573,15 +540,12 @@ function CompanionAbilityRow:New(container)
     return row
 end
 
---- @return table|nil
---- @return object|nil healthBackdrop
+--- @return table
+--- @return object healthBackdrop
 function CompanionAbilityRow:GetCompanionFrame()
     local frame = UnitFrames.CustomFrames["companion"]
-    if not frame then
-        return nil, nil
-    end
     local health = frame[COMBAT_MECHANIC_FLAGS_HEALTH]
-    return frame, health and health.backdrop
+    return frame, health.backdrop
 end
 
 --- @return boolean
@@ -603,7 +567,7 @@ end
 --- @return integer
 function CompanionAbilityRow:GetRowIconCount(settings)
     local count = LAST_SLOT - FIRST_SLOT + 1
-    if settings.showBuiltinInterrupt ~= false and BUILTIN_INTERRUPT_ABILITY_ID then
+    if settings.showBuiltinInterrupt then
         count = count + 1
     end
     return count
@@ -611,23 +575,15 @@ end
 
 --- @param settings UnitFrames.CompanionAbilityTrackSettings
 function CompanionAbilityRow:ApplyLayout(settings)
-    if not settings or not self.container then
-        return
-    end
-
-    local iconSize = settings.iconSize or 24
-    local spacing = settings.iconSpacing or ICON_SPACING
+    local iconSize = settings.iconSize
+    local spacing = settings.iconSpacing
     local iconCount = self:GetRowIconCount(settings)
     local rowWidth = (iconSize * iconCount) + (spacing * zo_max(0, iconCount - 1))
     self.container:SetDimensions(rowWidth, iconSize)
 
     local frame, healthBackdrop = self:GetCompanionFrame()
-    if not healthBackdrop then
-        return
-    end
-
     local anchorBelow = healthBackdrop
-    if frame and frame[COMBAT_MECHANIC_FLAGS_HEALTH] and frame[COMBAT_MECHANIC_FLAGS_HEALTH].shieldbackdrop then
+    if frame[COMBAT_MECHANIC_FLAGS_HEALTH].shieldbackdrop then
         anchorBelow = frame[COMBAT_MECHANIC_FLAGS_HEALTH].shieldbackdrop
     end
 
@@ -636,38 +592,34 @@ function CompanionAbilityRow:ApplyLayout(settings)
 
     local prevBackdrop
     local interruptSlot = self.slots[self.interruptSlotKey]
-    if interruptSlot and settings.showBuiltinInterrupt ~= false then
+    if settings.showBuiltinInterrupt then
         interruptSlot:ApplyDimensions(iconSize)
         interruptSlot:ApplyLabelFonts(iconSize)
         interruptSlot.backdrop:ClearAnchors()
         interruptSlot.backdrop:SetAnchor(TOPLEFT, self.container, TOPLEFT, 0, 0)
         prevBackdrop = interruptSlot.backdrop
-    elseif interruptSlot then
+    else
         interruptSlot.backdrop:SetHidden(true)
     end
 
     for slotIndex = FIRST_SLOT, LAST_SLOT do
         local slot = self.slots[slotIndex]
-        if slot then
-            slot:ApplyDimensions(iconSize)
-            slot:ApplyLabelFonts(iconSize)
-            slot.backdrop:ClearAnchors()
-            if prevBackdrop then
-                slot.backdrop:SetAnchor(LEFT, prevBackdrop, RIGHT, spacing, 0)
-            else
-                slot.backdrop:SetAnchor(TOPLEFT, self.container, TOPLEFT, 0, 0)
-            end
-            prevBackdrop = slot.backdrop
+        slot:ApplyDimensions(iconSize)
+        slot:ApplyLabelFonts(iconSize)
+        slot.backdrop:ClearAnchors()
+        if prevBackdrop then
+            slot.backdrop:SetAnchor(LEFT, prevBackdrop, RIGHT, spacing, 0)
+        else
+            slot.backdrop:SetAnchor(TOPLEFT, self.container, TOPLEFT, 0, 0)
         end
+        prevBackdrop = slot.backdrop
     end
 end
 
 --- @param row UnitFrames.CompanionAbilityRow
---- @param settings UnitFrames.CompanionAbilityTrackSettings|nil
+--- @param settings UnitFrames.CompanionAbilityTrackSettings
 --- @return boolean rowVisible
 local function GetCompanionAbilityRowVisibility(row, settings)
-    settings = settings or GetCompanionAbilityTrackSettings()
-
     if not row:IsFeatureEnabled() then
         row.container:SetHidden(true)
         return false
@@ -683,54 +635,42 @@ local function GetCompanionAbilityRowVisibility(row, settings)
 end
 
 --- @param track UnitFrames.CompanionAbilityTrack
---- @param settings UnitFrames.CompanionAbilityTrackSettings|nil
+--- @param settings UnitFrames.CompanionAbilityTrackSettings
 function CompanionAbilityRow:RefreshAllStatic(track, settings)
-    settings = settings or GetCompanionAbilityTrackSettings()
-    local rowVisible = GetCompanionAbilityRowVisibility(self, settings)
-    if not rowVisible then
-        return
-    end
-
-    local interruptSlot = self.slots[self.interruptSlotKey]
-    if interruptSlot then
-        interruptSlot:UpdateBuiltinStatic(settings)
-    end
-
-    for slotIndex = FIRST_SLOT, LAST_SLOT do
-        local slot = self.slots[slotIndex]
-        if slot then
-            slot:UpdateHotbarStatic(settings)
-        end
-    end
-end
-
---- @param track UnitFrames.CompanionAbilityTrack
---- @param settings UnitFrames.CompanionAbilityTrackSettings|nil
---- @param allowBuffScan boolean|nil
-function CompanionAbilityRow:RefreshAllEffects(track, settings, allowBuffScan)
-    settings = settings or GetCompanionAbilityTrackSettings()
     if not GetCompanionAbilityRowVisibility(self, settings) then
         return
     end
 
-    local rowVisible = true
-    local scanBuffs = allowBuffScan == true
+    self.slots[self.interruptSlotKey]:UpdateBuiltinStatic(settings)
+
+    for slotIndex = FIRST_SLOT, LAST_SLOT do
+        self.slots[slotIndex]:UpdateHotbarStatic(settings)
+    end
+end
+
+--- @param track UnitFrames.CompanionAbilityTrack
+--- @param settings UnitFrames.CompanionAbilityTrackSettings
+--- @param allowBuffScan boolean|nil
+function CompanionAbilityRow:RefreshAllEffects(track, settings, allowBuffScan)
+    if not GetCompanionAbilityRowVisibility(self, settings) then
+        return
+    end
 
     local interruptSlot = self.slots[self.interruptSlotKey]
-    if interruptSlot and (scanBuffs or interruptSlot:NeedsEffectTick(track)) then
-        interruptSlot:UpdateBuiltinEffect(track, settings, scanBuffs)
+    if allowBuffScan or interruptSlot:NeedsEffectTick(track) then
+        interruptSlot:UpdateBuiltinEffect(track, settings, allowBuffScan)
     end
 
     for slotIndex = FIRST_SLOT, LAST_SLOT do
         local slot = self.slots[slotIndex]
-        if slot and (scanBuffs or slot:NeedsEffectTick(track)) then
-            slot:UpdateHotbarEffect(track, settings, scanBuffs)
+        if allowBuffScan or slot:NeedsEffectTick(track) then
+            slot:UpdateHotbarEffect(track, settings, allowBuffScan)
         end
     end
 end
 
 --- @param track UnitFrames.CompanionAbilityTrack
---- @param settings UnitFrames.CompanionAbilityTrackSettings|nil
+--- @param settings UnitFrames.CompanionAbilityTrackSettings
 function CompanionAbilityRow:RefreshAll(track, settings)
     self:RefreshAllStatic(track, settings)
     self:RefreshAllEffects(track, settings, false)
@@ -741,9 +681,6 @@ end
 function CompanionAbilityRow:RefreshHotbarSlot(track, slotIndex)
     local settings = GetCompanionAbilityTrackSettings()
     local slot = self.slots[slotIndex]
-    if not slot then
-        return
-    end
     local rowVisible = self:ShouldShow()
     if not self:IsFeatureEnabled() or not rowVisible then
         slot.backdrop:SetHidden(true)
@@ -757,25 +694,16 @@ end
 --- @param allowBuffScan boolean|nil
 function CompanionAbilityRow:RefreshSlottedAbilityEffect(track, slottedId, allowBuffScan)
     local settings = GetCompanionAbilityTrackSettings()
-    local rowVisible = self:ShouldShow()
-    if not self:IsFeatureEnabled() or not rowVisible then
+    if not self:IsFeatureEnabled() or not self:ShouldShow() then
         return
     end
 
-    local scanBuffs = allowBuffScan == true
     if slottedId == BUILTIN_INTERRUPT_ABILITY_ID then
-        local interruptSlot = self.slots[self.interruptSlotKey]
-        if interruptSlot then
-            interruptSlot:UpdateBuiltinEffect(track, settings, scanBuffs)
-        end
+        self.slots[self.interruptSlotKey]:UpdateBuiltinEffect(track, settings, allowBuffScan)
     end
     for slotIndex = FIRST_SLOT, LAST_SLOT do
-        local boundId = LUIE.GetSlotTrueBoundId(slotIndex, HOTBAR)
-        if boundId == slottedId then
-            local slot = self.slots[slotIndex]
-            if slot then
-                slot:UpdateHotbarEffect(track, settings, scanBuffs)
-            end
+        if LUIE.GetSlotTrueBoundId(slotIndex, HOTBAR) == slottedId then
+            self.slots[slotIndex]:UpdateHotbarEffect(track, settings, allowBuffScan)
         end
     end
 end
@@ -784,15 +712,13 @@ end
 --- @param slottedId integer
 function CompanionAbilityRow:RefreshSlottedAbility(track, slottedId)
     if slottedId == BUILTIN_INTERRUPT_ABILITY_ID then
+        local settings = GetCompanionAbilityTrackSettings()
         local interruptSlot = self.slots[self.interruptSlotKey]
-        if interruptSlot then
-            interruptSlot:UpdateBuiltinStatic(GetCompanionAbilityTrackSettings())
-            interruptSlot:UpdateBuiltinEffect(track, GetCompanionAbilityTrackSettings(), false)
-        end
+        interruptSlot:UpdateBuiltinStatic(settings)
+        interruptSlot:UpdateBuiltinEffect(track, settings, false)
     end
     for slotIndex = FIRST_SLOT, LAST_SLOT do
-        local boundId = LUIE.GetSlotTrueBoundId(slotIndex, HOTBAR)
-        if boundId == slottedId then
+        if LUIE.GetSlotTrueBoundId(slotIndex, HOTBAR) == slottedId then
             self:RefreshHotbarSlot(track, slotIndex)
         end
     end
@@ -807,13 +733,15 @@ end
 --- @field row UnitFrames.CompanionAbilityRow|nil
 --- @field trackIdToSlotted table<integer, integer>
 --- @field slottedIds table<integer, boolean>
---- @field groundTrackToSlotted table<integer, integer>
 --- @field combatTrackEndMs table<integer, integer>
 --- @field combatTrackDurationMs table<integer, integer>
+--- @field combatCooldownEndMs table<integer, integer>
+--- @field combatCooldownDurationMs table<integer, integer>
 --- @field slottedIdsWithReticleoverTrack table<integer, boolean>
 --- @field auraCacheByKey table<string, UnitFrames.CompanionAuraCacheEntry>
 --- @field eventsRegistered boolean
 --- @field updateTickRegistered boolean
+--- @field hasteResetGeneration integer
 local CompanionAbilityTrack = ZO_Object:Subclass()
 UnitFrames.CompanionAbilityTrack = CompanionAbilityTrack
 
@@ -829,13 +757,15 @@ function CompanionAbilityTrack:New()
     track.row = nil
     track.trackIdToSlotted = {}
     track.slottedIds = {}
-    track.groundTrackToSlotted = {}
     track.combatTrackEndMs = {}
     track.combatTrackDurationMs = {}
+    track.combatCooldownEndMs = {}
+    track.combatCooldownDurationMs = {}
     track.slottedIdsWithReticleoverTrack = {}
     track.auraCacheByKey = {}
     track.eventsRegistered = false
     track.updateTickRegistered = false
+    track.hasteResetGeneration = 0
     return track
 end
 
@@ -851,7 +781,6 @@ end
 function CompanionAbilityTrack:BuildLookupTables()
     ZO_ClearTable(self.slottedIds)
     ZO_ClearTable(self.trackIdToSlotted)
-    ZO_ClearTable(self.groundTrackToSlotted)
     ZO_ClearTable(self.slottedIdsWithReticleoverTrack)
 
     for slottedId, entry in pairs(CompanionAbilityTrackData) do
@@ -874,12 +803,10 @@ function CompanionAbilityTrack:BuildLookupTables()
             end
         end
         if entry.groundTrackId then
-            self.groundTrackToSlotted[entry.groundTrackId] = slottedId
             self.trackIdToSlotted[entry.groundTrackId] = slottedId
         end
         if entry.groundTrackIds then
             for _, groundId in ipairs(entry.groundTrackIds) do
-                self.groundTrackToSlotted[groundId] = slottedId
                 self.trackIdToSlotted[groundId] = slottedId
             end
         end
@@ -897,9 +824,6 @@ end
 
 --- @param unitTag string
 function CompanionAbilityTrack:ClearAuraCacheForUnitTag(unitTag)
-    if not unitTag then
-        return
-    end
     local prefix = unitTag .. "\31"
     for cacheKey in pairs(self.auraCacheByKey) do
         if zo_strsub(cacheKey, 1, #prefix) == prefix then
@@ -977,7 +901,7 @@ end
 --- @param bestDurationMs integer|nil
 --- @param unitTag string
 --- @param abilityIds integer[]
---- @param allowBuffScan boolean
+--- @param allowBuffScan boolean|nil
 --- @return integer|nil
 --- @return integer|nil
 --- @return integer|nil
@@ -1001,17 +925,18 @@ function CompanionAbilityTrack:ConsiderUnitBuffsForEffect(bestRemaining, bestSta
 end
 
 --- @param slottedId integer
---- @param entry CompanionAbilityTrackEntry|nil
 --- @return boolean
-function CompanionAbilityTrack:SlottedIdNeedsEffectTick(slottedId, entry)
-    if self.combatTrackEndMs[slottedId] then
+function CompanionAbilityTrack:SlottedIdNeedsEffectTick(slottedId)
+    return self.combatCooldownEndMs[slottedId] ~= nil
+end
+
+--- @return boolean
+function CompanionAbilityTrack:BuiltinInterruptNeedsTick()
+    if self.combatCooldownEndMs[BUILTIN_INTERRUPT_ABILITY_ID] or self.combatTrackEndMs[BUILTIN_INTERRUPT_ABILITY_ID] then
         return true
     end
 
-    if not entry then
-        return false
-    end
-
+    local entry = CompanionAbilityTrackData[BUILTIN_INTERRUPT_ABILITY_ID]
     for _, source in ipairs(BuildTrackBuffSourcesFromEntry(entry)) do
         local remainingMs = self:GetAuraRemainingMsFromCache(source.unitTag, source.abilityId)
         if remainingMs and remainingMs > 0 then
@@ -1031,7 +956,6 @@ function CompanionAbilityTrack:ResolveEffectRemaining(slottedId, entry, allowBuf
     local bestRemaining
     local bestStacks
     local bestDurationMs
-    local scanBuffs = allowBuffScan == true
 
     local abilityIdsByUnitTag = {}
     for _, source in ipairs(BuildTrackBuffSourcesFromEntry(entry)) do
@@ -1044,7 +968,7 @@ function CompanionAbilityTrack:ResolveEffectRemaining(slottedId, entry, allowBuf
     end
 
     for unitTag, abilityIds in pairs(abilityIdsByUnitTag) do
-        bestRemaining, bestStacks, bestDurationMs = self:ConsiderUnitBuffsForEffect(bestRemaining, bestStacks, bestDurationMs, unitTag, abilityIds, scanBuffs)
+        bestRemaining, bestStacks, bestDurationMs = self:ConsiderUnitBuffsForEffect(bestRemaining, bestStacks, bestDurationMs, unitTag, abilityIds, allowBuffScan)
     end
 
     local trackEnd = self.combatTrackEndMs[slottedId]
@@ -1072,11 +996,92 @@ function CompanionAbilityTrack:ClearAllCombatTrackTimers()
 end
 
 --- @param slottedId integer
+--- @return integer|nil cooldownRemainingMs
+--- @return integer|nil cooldownDurationMs
+function CompanionAbilityTrack:ResolveCooldownRemaining(slottedId)
+    local cooldownEndMs = self.combatCooldownEndMs[slottedId]
+    if not cooldownEndMs then
+        return nil, nil
+    end
+
+    local cooldownRemainingMs = cooldownEndMs - GetGameTimeMilliseconds()
+    if cooldownRemainingMs > 0 then
+        return cooldownRemainingMs, self.combatCooldownDurationMs[slottedId]
+    end
+
+    self:ClearCombatCooldown(slottedId)
+    return nil, nil
+end
+
+--- @param slottedId integer
+function CompanionAbilityTrack:ClearCombatCooldown(slottedId)
+    self.combatCooldownEndMs[slottedId] = nil
+    self.combatCooldownDurationMs[slottedId] = nil
+end
+
+function CompanionAbilityTrack:ClearAllCombatCooldowns()
+    self.hasteResetGeneration = self.hasteResetGeneration + 1
+    ZO_ClearTable(self.combatCooldownEndMs)
+    ZO_ClearTable(self.combatCooldownDurationMs)
+end
+
+--- @param keepSlottedId integer
+function CompanionAbilityTrack:ClearOtherCombatCooldowns(keepSlottedId)
+    local slottedIdsToClear = {}
+    for slottedId in pairs(self.combatCooldownEndMs) do
+        if slottedId ~= keepSlottedId then
+            slottedIdsToClear[#slottedIdsToClear + 1] = slottedId
+        end
+    end
+    for _, slottedId in ipairs(slottedIdsToClear) do
+        self:ClearCombatCooldown(slottedId)
+    end
+    self:RefreshAllEffects(false)
+end
+
+--- @param hasteAbilityId integer
+function CompanionAbilityTrack:ScheduleHasteCooldownReset(hasteAbilityId)
+    self.hasteResetGeneration = self.hasteResetGeneration + 1
+    local resetGeneration = self.hasteResetGeneration
+    local _, castTimeMs = GetAbilityCastInfo(hasteAbilityId, nil, COMPANION_CASTER_UNIT_TAG)
+    local track = self
+    local function ResetOtherCooldowns()
+        if track.hasteResetGeneration ~= resetGeneration then
+            return
+        end
+        track:ClearOtherCombatCooldowns(hasteAbilityId)
+    end
+    if castTimeMs and castTimeMs > 0 then
+        zo_callLater(ResetOtherCooldowns, castTimeMs)
+    else
+        ResetOtherCooldowns()
+    end
+end
+
+--- @param slottedId integer
+function CompanionAbilityTrack:StartCombatCooldown(slottedId)
+    local existingEndMs = self.combatCooldownEndMs[slottedId]
+    if existingEndMs then
+        local remainingMs = existingEndMs - GetGameTimeMilliseconds()
+        if remainingMs > 0 then
+            return
+        end
+    end
+
+    local durationMs = GetAbilityCooldown(slottedId, COMPANION_CASTER_UNIT_TAG)
+    if durationMs and durationMs > 0 then
+        self.combatCooldownEndMs[slottedId] = GetGameTimeMilliseconds() + durationMs
+        self.combatCooldownDurationMs[slottedId] = durationMs
+        self:SyncUpdateTick()
+    end
+end
+
+--- @param slottedId integer
 --- @param trackAbilityId integer
 --- @param hitValue integer
 function CompanionAbilityTrack:StartCombatTrackTimer(slottedId, trackAbilityId, hitValue)
     local durationMs = hitValue
-    if not durationMs or durationMs < 500 then
+    if durationMs < 500 then
         durationMs = GetAbilityDuration(trackAbilityId)
     end
     if durationMs and durationMs > 0 then
@@ -1088,11 +1093,7 @@ end
 
 --- @param frameData table
 function CompanionAbilityTrack:BindSlotControls(frameData)
-    local companionControl = frameData.control
-    local container = companionControl and companionControl:GetNamedChild("_CompanionAbilities")
-    if not container or not ValidateSlotControls(container) then
-        return
-    end
+    local container = frameData.control:GetNamedChild("_CompanionAbilities")
 
     if not self.row then
         self.row = CompanionAbilityRow:New(container)
@@ -1102,35 +1103,27 @@ function CompanionAbilityTrack:BindSlotControls(frameData)
     container:SetDrawTier(DT_MEDIUM)
 
     local settings = GetCompanionAbilityTrackSettings()
-    local iconSize = settings.iconSize or 24
+    local iconSize = settings.iconSize
 
-    if BUILTIN_INTERRUPT_ABILITY_ID then
+    if not self.row.slots[BUILTIN_INTERRUPT_SLOT_KEY] then
         local interruptBackdrop = container:GetNamedChild("_SlotBuiltinInterrupt")
-        if interruptBackdrop and not self.row.slots[BUILTIN_INTERRUPT_SLOT_KEY] then
-            self.row.slots[BUILTIN_INTERRUPT_SLOT_KEY] = CompanionAbilitySlot:New(interruptBackdrop,
-                                                                                  {
-                                                                                      kind = "builtin",
-                                                                                      abilityId = BUILTIN_INTERRUPT_ABILITY_ID,
-                                                                                  })
-            local interruptSlot = self.row.slots[BUILTIN_INTERRUPT_SLOT_KEY]
-            if interruptSlot then
-                interruptSlot:ApplyLabelFonts(iconSize)
-            end
-        end
+        self.row.slots[BUILTIN_INTERRUPT_SLOT_KEY] = CompanionAbilitySlot:New(interruptBackdrop,
+                                                                              {
+                                                                                  kind = "builtin",
+                                                                                  abilityId = BUILTIN_INTERRUPT_ABILITY_ID,
+                                                                              })
+        self.row.slots[BUILTIN_INTERRUPT_SLOT_KEY]:ApplyLabelFonts(iconSize)
     end
 
     for slotIndex = FIRST_SLOT, LAST_SLOT do
         if not self.row.slots[slotIndex] then
-            local backdrop = GetHotbarSlotBackdrop(container, slotIndex)
+            local backdrop = container:GetNamedChild("_Slot" .. tostring(slotIndex))
             self.row.slots[slotIndex] = CompanionAbilitySlot:New(backdrop,
                                                                  {
                                                                      kind = "hotbar",
                                                                      slotIndex = slotIndex,
                                                                  })
-            local slot = self.row.slots[slotIndex]
-            if slot then
-                slot:ApplyLabelFonts(iconSize)
-            end
+            self.row.slots[slotIndex]:ApplyLabelFonts(iconSize)
         end
     end
 
@@ -1143,7 +1136,7 @@ end
 
 --- @param frameData table
 function CompanionAbilityTrack:CreateControls(frameData)
-    if not frameData or frameData.companionAbilities then
+    if frameData.companionAbilities then
         return
     end
     self:BindSlotControls(frameData)
@@ -1170,7 +1163,7 @@ function CompanionAbilityTrack:RefreshAllEffects(allowBuffScan)
     if not self.row then
         return
     end
-    self.row:RefreshAllEffects(self, GetCompanionAbilityTrackSettings(), allowBuffScan == true)
+    self.row:RefreshAllEffects(self, GetCompanionAbilityTrackSettings(), allowBuffScan)
     self:SyncUpdateTick()
 end
 
@@ -1207,7 +1200,7 @@ function CompanionAbilityTrack:RefreshSlottedAbilityEffect(slottedId, allowBuffS
     if not self.row then
         return
     end
-    self.row:RefreshSlottedAbilityEffect(self, slottedId, allowBuffScan == true)
+    self.row:RefreshSlottedAbilityEffect(self, slottedId, allowBuffScan)
     self:SyncUpdateTick()
 end
 
@@ -1226,9 +1219,7 @@ function CompanionAbilityTrack:GetCompanionFrameExtraHeight()
     if not self.row or not self.row:IsFeatureEnabled() then
         return 0
     end
-    local settings = GetCompanionAbilityTrackSettings()
-    local iconSize = settings.iconSize or 24
-    return iconSize + ROW_BELOW_GAP
+    return GetCompanionAbilityTrackSettings().iconSize + ROW_BELOW_GAP
 end
 
 function CompanionAbilityTrack:NeedsUpdateTick()
@@ -1236,18 +1227,11 @@ function CompanionAbilityTrack:NeedsUpdateTick()
         return false
     end
 
-    if next(self.combatTrackEndMs) ~= nil then
+    if next(self.combatCooldownEndMs) ~= nil then
         return true
     end
 
-    local frameTimeSeconds = GetFrameTimeSeconds()
-    for _, cached in pairs(self.auraCacheByKey) do
-        if cached.endTimeSeconds > frameTimeSeconds then
-            return true
-        end
-    end
-
-    return false
+    return self:BuiltinInterruptNeedsTick()
 end
 
 function CompanionAbilityTrack:UnregisterUpdateTick()
@@ -1297,7 +1281,7 @@ function CompanionAbilityTrack:OnActionSlotEffectUpdate(hotbarCategory, actionSl
         return
     end
     local slottedId = LUIE.GetSlotTrueBoundId(actionSlotIndex, HOTBAR)
-    if slottedId and slottedId > 0 then
+    if slottedId > 0 then
         self:RefreshSlottedAbility(slottedId)
     else
         self:RefreshSlot(actionSlotIndex)
@@ -1332,13 +1316,13 @@ function CompanionAbilityTrack:OnReticleTargetChanged()
 
     self:ClearAuraCacheForUnitTag("reticleover")
 
-    if BUILTIN_INTERRUPT_ABILITY_ID and self.slottedIdsWithReticleoverTrack[BUILTIN_INTERRUPT_ABILITY_ID] then
+    if self.slottedIdsWithReticleoverTrack[BUILTIN_INTERRUPT_ABILITY_ID] then
         self:RefreshSlottedAbilityEffect(BUILTIN_INTERRUPT_ABILITY_ID, true)
     end
 
     for slotIndex = FIRST_SLOT, LAST_SLOT do
         local boundId = LUIE.GetSlotTrueBoundId(slotIndex, HOTBAR)
-        if boundId and self.slottedIdsWithReticleoverTrack[boundId] then
+        if self.slottedIdsWithReticleoverTrack[boundId] then
             self:RefreshSlottedAbilityEffect(boundId, true)
         end
     end
@@ -1349,6 +1333,7 @@ end
 function CompanionAbilityTrack:OnActiveCompanionStateChanged(newState, oldState)
     if newState ~= COMPANION_STATE_ACTIVE then
         self:ClearAllCombatTrackTimers()
+        self:ClearAllCombatCooldowns()
         self:ClearAuraCache()
     end
     self:RefreshAll()
@@ -1362,6 +1347,7 @@ function CompanionAbilityTrack:OnCompanionSummonResult(summonResult)
         self:RefreshAll()
     else
         self:ClearAllCombatTrackTimers()
+        self:ClearAllCombatCooldowns()
         self:ClearAuraCache()
         self:RefreshAll()
     end
@@ -1385,6 +1371,15 @@ end
 --- @param hitValue integer
 --- @param abilityId integer
 function CompanionAbilityTrack:OnCombatEventCompanion(result, hitValue, abilityId)
+    if result == ACTION_RESULT_BEGIN and self.slottedIds[abilityId] then
+        self:StartCombatCooldown(abilityId)
+        local entry = CompanionAbilityTrackData[abilityId]
+        if entry.resetsOtherCooldowns then
+            self:ScheduleHasteCooldownReset(abilityId)
+        end
+        self:RefreshSlottedAbilityEffect(abilityId)
+    end
+
     local slottedFromTrack = self.trackIdToSlotted[abilityId]
     if not slottedFromTrack then
         return
@@ -1429,7 +1424,7 @@ function CompanionAbilityTrack:RegisterEvents()
         local function OnEffectChangedEvent(eventId, changeType, effectSlot, effectName, unitTag, beginTime, endTime, stackCount, iconName, deprecatedBuffType, effectType, abilityType, statusEffectType, unitName, unitId, abilityId, sourceType)
             track:OnEffectChanged(changeType, unitTag, beginTime, endTime, stackCount, abilityId)
         end
-        local effectUnitTags = { "companion", "reticleover", "player" }
+        local effectUnitTags = { "companion", "reticleover", "player", "reticleovertarget", "reticleovercompanion" }
         for index, unitTag in ipairs(effectUnitTags) do
             local effectHandler = handler .. "Effect" .. tostring(index)
             eventManager:RegisterForEvent(effectHandler, EVENT_EFFECT_CHANGED, OnEffectChangedEvent)
@@ -1439,17 +1434,11 @@ function CompanionAbilityTrack:RegisterEvents()
 
     local function RegisterCombatEvents()
         eventManager:RegisterForEvent(handler .. "CombatFade", EVENT_COMBAT_EVENT, function (eventId, result, isError, abilityName, abilityGraphic, abilityActionSlotType, sourceName, sourceType, targetName, targetType, hitValue, powerType, damageType, log, sourceUnitId, targetUnitId, abilityId, overflow)
-            if isError then
-                return
-            end
             track:OnCombatEventEffectFaded(result, abilityId)
         end)
         eventManager:AddFilterForEvent(handler .. "CombatFade", EVENT_COMBAT_EVENT, REGISTER_FILTER_IS_ERROR, false)
 
         eventManager:RegisterForEvent(handler .. "CombatCompanion", EVENT_COMBAT_EVENT, function (eventId, result, isError, abilityName, abilityGraphic, abilityActionSlotType, sourceName, sourceType, targetName, targetType, hitValue, powerType, damageType, log, sourceUnitId, targetUnitId, abilityId, overflow)
-            if isError then
-                return
-            end
             track:OnCombatEventCompanion(result, hitValue, abilityId)
         end)
         eventManager:AddFilterForEvent(handler .. "CombatCompanion", EVENT_COMBAT_EVENT, REGISTER_FILTER_SOURCE_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER_COMPANION, REGISTER_FILTER_IS_ERROR, false)
@@ -1465,6 +1454,7 @@ function CompanionAbilityTrack:RegisterEvents()
         end)
         eventManager:RegisterForEvent(handler, EVENT_COMPANION_DEACTIVATED, function (eventId)
             track:ClearAllCombatTrackTimers()
+            track:ClearAllCombatCooldowns()
             track:ClearAuraCache()
             track:RefreshAll()
         end)
@@ -1489,7 +1479,7 @@ function CompanionAbilityTrack:Initialize()
     if frame then
         if not frame.companionAbilities then
             self:CreateControls(frame)
-        elseif frame.companionAbilities.container and not self.row then
+        elseif not self.row then
             self:BindSlotControls(frame)
             self:ApplyLayout()
         end

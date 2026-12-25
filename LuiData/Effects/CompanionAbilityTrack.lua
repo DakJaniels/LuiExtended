@@ -26,6 +26,7 @@ local Effects = Data.Effects
 --- @field alternateUnitTag string|nil Unit tag for alternateTrackId (e.g. "reticleover")
 --- @field extraTrackIds integer[]|nil Additional companion buff ids (e.g. 213450 with Perigean)
 --- @field builtInInterrupt boolean|nil Always show on UF row (not on assignable hotbar slots 3–7)
+--- @field resetsOtherCooldowns boolean|nil On cast, clear cooldown timers for every other slotted ability
 
 --- @class (partial) CompanionAbilityTrack
 --- @field [integer] CompanionAbilityTrackEntry
@@ -853,8 +854,11 @@ local companionAbilityTrack =
     -- Armor - Light (skillLineId 186); passive Flow (157728) not tracked on UF
     ---------------------------------------------------------------------------
 
-    -- Haste (156340): resets other CDs; no track id in log (CD from BEGIN)
-    [156340] = {},
+    -- Haste (156340): resets cooldown of all other abilities; no track id in log (CD from BEGIN)
+    [156340] =
+    {
+        resetsOtherCooldowns = true,
+    },
 
     ---------------------------------------------------------------------------
     -- Armor - Medium (skillLineId 187); passive Flexibility (157729) not tracked on UF
